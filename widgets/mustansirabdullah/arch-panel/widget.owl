@@ -2,7 +2,7 @@ widget "arch-panel" {
   meta {
     owl: 29
     description: "Your phone the way fastfetch would ink it: the system, the hardware and the space on three screens, a tap apart, with the Arch logo"
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "system"
   }
@@ -100,6 +100,7 @@ widget "arch-panel" {
   let archGb = 1073741824
   let archShell = lx.shell == null ? "…" : join(split(lx.shell, ".").take(2), ".")
   let archChip = sys.cpu.soc == "s5e8835" ? "exynos 1380" : lower(sys.cpu.soc ?? "…")
+  let archCores = clamp(num(sys.cpu.cores, 8), 1, 16)
   let archDiskAll = round(num(sys.storage.total, 0) / archGb)
   let archDiskUsed = round(num(sys.storage.used, 0) / archGb)
   let archMemAll = round(num(sys.memory.total, 0) / archGb * 4)
@@ -157,13 +158,10 @@ widget "arch-panel" {
               rect(t[2] + 12, t[3] - 6, t[1] + 14, 12, fill: background)
               text(t[0], t[2] + 19, t[3] + 9 - 31 * tagUp, size: 31, font: tag, align: start, color: foreground)
             }
-            // Four fast cores and four slow ones.
-            for i in range(4) {
-              rect(44 + i * 27, 210, 20, 56, fill: foreground)
-              rect(157.5 + i * 27, 231.5, 17, 33, stroke: accent, width: 3)
-            }
-            text("4 x ${sys.cpu.maxMhz == null ? "…" : fixed(sys.cpu.maxMhz / 1000, 1)} ghz", 400, 225, size: 23.8, font: hand, align: end, color: foreground)
-            text("4 x 2.0 ghz", 400, 257, size: 23.8, font: hand, align: end, color: accent)
+            // One bar a core.
+            for i in range(archCores) { rect(44 + i * 216 / archCores, 210, 162 / archCores, 56, fill: foreground) }
+            text("${sys.cpu.cores ?? "…"} cores", 400, 225, size: 23.8, font: hand, align: end, color: foreground)
+            text("${sys.cpu.maxMhz == null ? "…" : fixed(sys.cpu.maxMhz / 1000, 1)} ghz", 400, 257, size: 23.8, font: hand, align: end, color: accent)
             for i in range(29) { rect(44 + i * 12.2, 346, 8, 32, fill: i < round(29 * num(archBatt.level, 0) / 100) ? foreground : archDim) }
             text("${archBatt.level ?? "…"}%", 44, 403, size: 31.2, font: hand, align: start, color: foreground)
             text(archBatt.status == null ? "" : archBatt.status, 400, 403, size: 27.5, font: hand, align: end, color: accent)
