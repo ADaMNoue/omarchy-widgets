@@ -5,9 +5,10 @@
 // block between DATA and END DATA. At rest nothing reads `time` (once the lighter
 // set is made, in the first five seconds), so nothing is drawn.
 face "small-world" {
-  meta { owl: 33; version: "1.0"; license: "MIT"; category: "home"
+  meta { owl: 33; version: "1.0.1"; license: "MIT"; category: "home"
     description: "Home is a little planet: roll it to your day, people, music, weather, apps and phone. Tap a building and it grows to tell you more." }
   edge: true
+  padding: 0
   // full rate only while the world moves; the record alone turns as well at half of it
   fps: !(rolling || zm || spinning || (held && !idle)) ? 1 : kSaver || !(rolling || zm || held) ? 30 : 60
   // THEME
