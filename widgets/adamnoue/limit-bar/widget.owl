@@ -116,7 +116,7 @@ widget "limit bar" {
           resp=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -fsS --max-time 15 -K - https://api.deepseek.com/user/balance 2>/dev/null)
         fi
         if printf '%s' "$resp" | jq -e '.balance_infos | length > 0' >/dev/null 2>&1; then
-          info=$(printf '%s' "$resp" | jq -c '.balance_infos[0]')
+          info=$(printf '%s' "$resp" | jq -c '.balance_infos as $b | (($b | map(select(((.total_balance // "0") | tonumber? // 0) != 0)) | first) // ($b | map(select(.currency == "CNY")) | first) // $b[0])')
           avail=$(printf '%s' "$resp" | jq -r '.is_available // false')
           cur=$(printf '%s' "$info" | jq -r '.currency // "CNY"')
           bal=$(printf '%s' "$info" | jq -r '.total_balance // "0"')
@@ -247,7 +247,7 @@ widget "limit bar" {
   let fxUsd = fxData != null && fxData.rates != null ? num(fxData.rates.USD ?? 0, 0) : 0
   let fxUsdRub = fxRub > 0 && fxUsd > 0 ? fxRub / fxUsd : fxFileUsdRub
   let dsInfos = otherProvider == "deepseek" && otherData != null && otherData.balance_infos != null ? otherData.balance_infos : []
-  let dsInfo = find(dsInfos, b => b.currency == "CNY") ?? (len(dsInfos) > 0 ? dsInfos[0] : null)
+  let dsInfo = find(dsInfos, b => num(b.total_balance ?? 0, 0) != 0) ?? find(dsInfos, b => b.currency == "CNY") ?? (len(dsInfos) > 0 ? dsInfos[0] : null)
   let dsOrig = dsInfo == null ? 0 : num(dsInfo.total_balance ?? 0, 0)
   let dsCur = dsInfo == null ? "CNY" : (dsInfo.currency ?? "CNY")
   let orOrig = otherProvider == "openrouter" && otherData != null ? max(num(otherData.data.total_credits ?? 0, 0) - num(otherData.data.total_usage ?? 0, 0), 0) : 0
