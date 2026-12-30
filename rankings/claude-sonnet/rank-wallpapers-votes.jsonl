@@ -63,3 +63,13 @@
 {"a": "kurai021/japanese-ink", "b": "simonschubert/one-line", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 6, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
 {"a": "kurai021/japanese-ink", "b": "simonschubert/silk", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 6, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
 {"a": "kurai021/japanese-ink", "b": "aikudev/my-cat", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 6, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}
+{"a": "lev333-loh/golden-sunshower", "b": "v-neonshift/pixel-metropolis", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "lev333-loh/golden-sunshower", "b": "simonschubert/fireflies", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "lev333-loh/golden-sunshower", "b": "kurai021/japanese-ink", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "B"}, "round": 7, "model": "claude-sonnet", "looks": 0.5, "useful": 0.5}
+{"a": "lev333-loh/golden-sunshower", "b": "aikudev/hilltop-2001", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "lev333-loh/golden-sunshower", "b": "simonschubert/paper-dunes", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "lev333-loh/golden-sunshower", "b": "simonschubert/rainy-window", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "lev333-loh/golden-sunshower", "b": "simonschubert/event-horizon", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "lev333-loh/golden-sunshower", "b": "shrekisss/alice-violet", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "lev333-loh/golden-sunshower", "b": "simonschubert/one-line", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "lev333-loh/golden-sunshower", "b": "aikudev/my-cat", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "A"}, "round": 7, "model": "claude-sonnet", "looks": 1.0, "useful": 0.5}

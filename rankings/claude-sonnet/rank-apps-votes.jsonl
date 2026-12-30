@@ -1358,3 +1358,13 @@
 {"a": "sedekus/omaprojects", "b": "gustig/money-manager", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
 {"a": "sedekus/omaprojects", "b": "madness807/libre", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "sedekus/omaprojects", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 62, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "aikudev/pyide", "b": "xonars/owl-guide", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 63, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/pyide", "b": "ghostonthe3rdfloor/ollama", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 63, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/pyide", "b": "sedekus/omaprojects", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 63, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/pyide", "b": "simonschubert/linux-commands", "ab": {"looks": "A", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 1.0, "useful": 0.0}
+{"a": "aikudev/pyide", "b": "shafiqimtiaz/omagit", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 63, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "aikudev/pyide", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 63, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/pyide", "b": "liapunartem/agy-chat", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 63, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "aikudev/pyide", "b": "simonschubert/hn", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
+{"a": "aikudev/pyide", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "aikudev/pyide", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
