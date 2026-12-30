@@ -2,7 +2,7 @@ widget "burj-khalifa" {
   meta {
     owl: 29
     description: "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "world"
   }
@@ -71,11 +71,13 @@ widget "burj-khalifa" {
   state turned = 218
   state closer = 0.7
   state held = false
-  // A tap waits a moment, in case a second one comes: waiting is its number till then.
-  state taps = 0
+  // A tap waits a moment, in case a second one comes. The clock only runs meanwhile, and can jump as it
+  // starts, so its first two steps count for a tenth of a second at most.
   state waiting = 0
-  state waited = ""
-  on waited { if trim("${value}") == "${waiting}" { waiting = 0 } }
+  state waited = 0
+  state steps = 0
+  let tick = waiting > 0 ? time : 0
+  on tick { if waiting > 0 { steps = steps + 1; waited = waited + clamp(value - old, 0, steps > 2 ? 1 : 0.1); if waited > 0.45 { waiting = 0 } } }
   state fingers = 0
   state how = ""
   state from = {x: 0, y: 0, gap: 1, t: 0, z: 1}
@@ -299,7 +301,7 @@ widget "burj-khalifa" {
   Box {
     fill: true
     ripple: false
-    onTap: { if waiting > 0 { waiting = 0; held = true; haptic() } else { taps = taps + 1; waiting = taps; waited = run("sleep .3; echo ${int(taps)}") } }
+    onTap: { if waiting > 0 { waiting = 0; held = true; haptic() } else { waited = 0; steps = 0; waiting = 1 } }
     Shader {
       width: W / rough
       height: H / rough
@@ -344,7 +346,7 @@ widget "burj-khalifa" {
               if len(touches) == 0 {
                 fingers = 0
                 if how == "tap" {
-                  if waiting > 0 { waiting = 0; held = false; haptic() } else { taps = taps + 1; waiting = taps; waited = run("sleep .3; echo ${int(taps)}") }
+                  if waiting > 0 { waiting = 0; held = false; haptic() } else { waited = 0; steps = 0; waiting = 1 }
                 }
                 how = ""
               } else {
