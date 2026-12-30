@@ -1,0 +1,161 @@
+app "AI WorkStation Mobile" {
+  meta {
+    owl: 31
+    description: "Mobile client for the OpenCode AI agent: chats, topics, tool activity, limits, dashboard and attachments"
+    version: "0.0.1"
+    license: "MIT"
+    category: "productivity"
+  }
+
+  requires { pacman: ["python", "curl", "git", "chromium"] }
+
+  strings {
+    en {
+      subtitle: "Mobile client for OpenCode AI agents"
+      aboutTitle: "About"
+      about: "AI WorkStation Mobile is a local client for the OpenCode AI agent (Build and other agents). It runs a small local server on 127.0.0.1:8741 and opens a Chromium window with chats, tool activity, usage limits and widgets."
+      featuresTitle: "Features"
+      features: "• Chats and topics with streaming answers\n• Activity panel with tools, permissions and forms\n• Top limit bar: active model, balance and daily/weekly spend\n• Photo and file attachments, emoji picker\n• Dashboard: clock, weather, calendar and crypto chart\n• Themes, fonts, panel appearance and connection settings\n• Built-in donation link and QR code"
+      requirementsTitle: "Requirements"
+      requirements: "• Linux under Omalauncher (Arch Linux ARM)\n• OpenCode installed and its background service running\n• Python 3, curl, git, Chromium\n• For Russian keyboard input: Chrome for Testing 161 (see below)"
+      russianTitle: "Russian keyboard input"
+      russian: "In Chromium 159 and older under Wayland, Cyrillic typed on the system keyboard does not reach the page (omalauncher issue #411: spare xkb keymap slots are past evdev KEY_MAX and Chromium ignores keymap updates). For working Russian input use Chrome for Testing 161: install it to /opt/chromium-161 and point /usr/local/bin/chromium to /opt/chromium-161/chrome. The app's run.sh already passes the Chrome for Testing config and hides its testing infobar."
+      installNote: "Install or update the app from GitHub, then open it. The repository and full description are on GitHub."
+      open: "▶ Open AI WorkStation Mobile"
+      install: "⬇ Install AI WorkStation Mobile"
+      update: "⟳ Update AI WorkStation Mobile"
+      github: "Open repository on GitHub"
+      donate: "❤ Support the project (DonationAlerts)"
+      installed: "Installed"
+      notInstalled: "Not installed yet"
+      statusLabel: "Status:"
+      footnote: "Version 0.0.1b · MIT · Author: Adam Noue"
+    }
+    ru {
+      subtitle: "Мобильный клиент для ИИ-агента OpenCode"
+      aboutTitle: "О приложении"
+      about: "AI WorkStation Mobile — локальный клиент для ИИ-агента OpenCode (агент Build и другие). Запускает небольшой сервер на 127.0.0.1:8741 и открывает окно Chromium с чатами, ходом работы, лимитами и виджетами."
+      featuresTitle: "Возможности"
+      features: "• Чаты и темы с потоковыми ответами\n• Панель «Ход работы»: инструменты, разрешения и формы\n• Верхняя панель лимитов: активная модель, баланс и расход за день/неделю\n• Вложения фото и файлов, выбор эмодзи\n• Дашборд: часы, погода, календарь и график крипто-пары\n• Темы, шрифты, оформление панелей и настройки подключения\n• Встроенная ссылка и QR-код для доната"
+      requirementsTitle: "Требования"
+      requirements: "• Linux под Omalauncher (Arch Linux ARM)\n• Установленный OpenCode и запущенный фоновый сервис\n• Python 3, curl, git, Chromium\n• Для русского ввода с клавиатуры: Chrome for Testing 161 (см. ниже)"
+      russianTitle: "Проблема с русским вводом"
+      russian: "В Chromium 159 и ниже под Wayland русские буквы с системной клавиатуры не доходят до страницы (issue omalauncher #411: запасные слоты xkb-раскладки выше evdev KEY_MAX, а Chromium не перечитывает keymap). Для рабочего русского ввода нужен Chrome for Testing 161: установите его в /opt/chromium-161 и направьте /usr/local/bin/chromium на /opt/chromium-161/chrome. В run.sh уже передаётся конфиг Chrome for Testing и скрыта тестовая плашка."
+      installNote: "Установите или обновите приложение с GitHub, затем откройте его. Полное описание и репозиторий — на GitHub."
+      open: "▶ Открыть AI WorkStation Mobile"
+      install: "⬇ Установить AI WorkStation Mobile"
+      update: "⟳ Обновить AI WorkStation Mobile"
+      github: "Открыть репозиторий на GitHub"
+      donate: "❤ Поддержать проект (DonationAlerts)"
+      installed: "Установлено"
+      notInstalled: "Ещё не установлено"
+      statusLabel: "Статус:"
+      footnote: "Версия 0.0.1b · MIT · Автор: Adam Noue"
+    }
+  }
+
+  title: ""
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#17324D"/>
+    <rect x="42" y="50" width="112" height="112" rx="24" fill="#1793D1"/>
+    <rect x="100" y="104" width="114" height="114" rx="24" fill="#3DFF8A"/>
+    <path d="M68 88l16 14-16 14" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="94" y="124" width="22" height="10" rx="5" fill="#FFFFFF"/>
+    <path d="M128 146l20 18-20 18" fill="none" stroke="#0B2530" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="158" y="188" width="24" height="10" rx="5" fill="#0B2530"/>
+  </svg>"""
+
+  source installed = cmd("test -x /root/.local/share/ai-workstation-mobile/run.sh && echo yes || echo no") every 1m
+  let isInstalled = installed == "yes"
+
+  Column {
+    gap: 10
+    padding: 16
+    scroll: true
+    background: background
+
+    Row {
+      gap: 12
+      align: center
+      Box {
+        width: 54; height: 54; radius: 14
+        background: accent
+        align: center
+        Text { text: "AI"; fontSize: 20; fontWeight: 800; color: background }
+      }
+      Column {
+        gap: 2
+        weight: 1
+        Text { text: "AI WorkStation Mobile"; fontSize: 24; fontWeight: 800; color: foreground }
+        Text { text: str.subtitle; fontSize: 12.5; color: muted }
+      }
+    }
+
+    Row {
+      gap: 8
+      padding: 10
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      Text { text: str.statusLabel; fontSize: 13; color: muted }
+      Text { text: isInstalled ? str.installed : str.notInstalled; fontSize: 13; fontWeight: 700; color: isInstalled ? accent : foreground; weight: 1 }
+    }
+
+    if isInstalled {
+      Button { text: str.open; onTap: app("/root/.local/share/ai-workstation-mobile/run.sh") }
+    } else {
+      Button { text: str.install; onTap: run("if [ -d /root/.local/share/ai-workstation-mobile/.git ]; then git -C /root/.local/share/ai-workstation-mobile pull --ff-only; else git clone --depth 1 https://github.com/ADaMNoue/ai-workstation-mobile.git /root/.local/share/ai-workstation-mobile; fi") }
+    }
+    Button { text: str.update; onTap: run("if [ -d /root/.local/share/ai-workstation-mobile/.git ]; then git -C /root/.local/share/ai-workstation-mobile pull --ff-only; else git clone --depth 1 https://github.com/ADaMNoue/ai-workstation-mobile.git /root/.local/share/ai-workstation-mobile; fi") }
+    Button { text: str.github; onTap: url("https://github.com/ADaMNoue/ai-workstation-mobile") }
+    Button { text: str.donate; onTap: url("https://www.donationalerts.com/r/adamnoue") }
+    Text { text: str.installNote; fontSize: 12; color: muted }
+
+    Column {
+      gap: 4
+      padding: 10
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      Text { text: str.aboutTitle; fontSize: 14; fontWeight: 800; color: foreground }
+      Text { text: str.about; fontSize: 12.5; color: muted }
+    }
+
+    Column {
+      gap: 4
+      padding: 10
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      Text { text: str.featuresTitle; fontSize: 14; fontWeight: 800; color: foreground }
+      Text { text: str.features; fontSize: 12.5; color: muted }
+    }
+
+    Column {
+      gap: 4
+      padding: 10
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      Text { text: str.requirementsTitle; fontSize: 14; fontWeight: 800; color: foreground }
+      Text { text: str.requirements; fontSize: 12.5; color: muted }
+    }
+
+    Column {
+      gap: 4
+      padding: 10
+      background: surface
+      border: 1
+      borderColor: border
+      radius: 8 * corners
+      Text { text: str.russianTitle; fontSize: 14; fontWeight: 800; color: foreground }
+      Text { text: str.russian; fontSize: 12.5; color: muted }
+    }
+
+    Text { text: str.footnote; fontSize: 11; color: muted; align: center }
+  }
+}

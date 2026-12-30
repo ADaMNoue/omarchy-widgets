@@ -1,0 +1,47 @@
+# AI WorkStation Mobile
+
+Mobile client for the [OpenCode](https://github.com/SimonSchubert/omalauncher) AI agent for Omalauncher.
+
+AI WorkStation Mobile runs a small local server on `127.0.0.1:8741` and opens a Chromium window with
+chats, topics, tool activity, usage limits and home-screen widgets. The OWL app is a launcher and
+installer for that Linux application: it checks whether the app is installed, can install or update
+it from https://github.com/ADaMNoue/ai-workstation-mobile, opens it, and links to the repository and
+DonationAlerts.
+
+## Features
+
+- Chats and topics with streaming answers, forms, permissions and stop button.
+- Activity panel ("Ход работы") with reasoning, tool calls and events.
+- Top limit bar: active model selector, DeepSeek balance in rubles, daily and weekly spend.
+- Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
+- Dashboard: clock, weather, calendar tasks and Binance crypto chart.
+- Themes, fonts, panel appearance and connection settings (OpenCode or OpenAI-compatible API).
+- Built-in donation link and QR code in settings and sidebar.
+
+## Requirements
+
+- Omalauncher Linux (Arch Linux ARM under proot).
+- `python`, `curl`, `git`, `chromium` (declared in `requires`).
+- OpenCode installed and its background service running for full chat functionality.
+
+## Important: Russian keyboard input and Chromium for Testing 161
+
+In Chromium 159 and older under Wayland, Cyrillic typed on the system keyboard never reaches web
+pages: omalauncher injects characters outside the base US layout through spare xkb keymap slots
+above `evdev KEY_MAX`, which Chromium drops, and Chromium does not re-read keymap updates
+(see omalauncher issue #411: https://github.com/SimonSchubert/omalauncher/issues/411).
+
+To get working Russian input, use **Chrome for Testing 161**:
+
+- install it to `/opt/chromium-161` (for example
+  `npx @puppeteer/browsers install chrome@161.0.8219.4 --path /opt/chromium-161` or download from
+  https://googlechromelabs.github.io/chrome-for-testing/);
+- make `/usr/local/bin/chromium` point to `/opt/chromium-161/chrome`;
+- the app's `run.sh` already passes `chrome-for-testing-config.json` and flags that hide the Chrome
+  for Testing infobar.
+
+With Chromium for Testing 161 Russian input from the system keyboard works normally.
+
+## Interface languages
+
+All visible text is localized in `strings`: English is the default set, Russian is included.
