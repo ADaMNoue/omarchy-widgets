@@ -5,9 +5,9 @@ widget "File Spider" {
   minSize: 3x3
   padding: 0
   background: transparent
-  fps: modes.saver ? 15 : (len(active) > 0 ? 60 : 30)
+  fps: modes.saver ? 10 : (len(active) > 0 ? 30 : 20)
 
-  meta { owl: 21; description: "Neon spider over a folder globe and folder/command tiles. Installed agents orbit quietly; an active CLI wakes the spider to hunt commands, idle it hangs and spins. Tap Globe/Tiles."; version: "5.5"; license: "MIT"; category: "productivity" }
+  meta { owl: 21; description: "Neon spider over a folder globe and folder/command tiles. Installed agents orbit quietly; an active CLI wakes the spider to hunt commands, idle it hangs and spins. Tap Globe/Tiles."; version: "5.6"; license: "MIT"; category: "productivity" }
 
   requires { pacman: ["python"] }
 
@@ -234,6 +234,9 @@ out({"folder": folder, "name": clean(base, 64), "nodes": nodes, "edges": edges, 
   // android.agents lists installed coding agents only; it has no live session
   // or activity state. Show them quietly; with no live activity the spider
   // stays idle, swinging from the top of the widget.
+  // Leaning on the theme's foreground, so the spider also shows on a light theme.
+  let LEG = mix("#8fe0cf", foreground, 0.35)
+  let SHIN = mix("#b9f2e6", foreground, 0.35)
   let AGENT_COLS = ["#5ad7f2", "#ff5fc8", "#f5c451", "#8fe0cf", "#8f9bff", "#ff9f6b"]
   let installedRows = (ag.installed ?? []).map((a, i) => ({
     id: 100000 + i,
@@ -270,6 +273,7 @@ HOLD = 9.0
 CPU_ON = 15.0
 IO_ON = 3.0
 STEP = 0.75
+REST = 3.0
 HOLD_CMD = 20.0
 WRAPPERS = {"bash", "sh", "zsh", "fish", "dash", "ash"}
 
@@ -351,6 +355,8 @@ def owners(procs):
 
 last = {}
 prev = {}
+prev_at = time.monotonic()
+active = []
 seen_cmd = set()
 cmd_list = []
 cmd_last_id = int(time.time() * 1000)
@@ -360,6 +366,8 @@ while True:
         procs = scan()
         owner, rootpids = owners(procs)
         now = time.monotonic()
+        took = max(0.1, now - prev_at)
+        prev_at = now
         metrics = {}
         for pid, b in owner.items():
             _, _, _, cpu, rchar, wchar, _ = procs[pid]
@@ -372,8 +380,8 @@ while True:
         prev = {pid: (b, procs[pid][3], procs[pid][4], procs[pid][5]) for pid, b in owner.items()}
         rates = {}
         for b, m in metrics.items():
-            cp = m[0] / CLK / STEP * 100.0
-            io = (m[1] + m[2]) / 1024.0 / STEP
+            cp = m[0] / CLK / took * 100.0
+            io = (m[1] + m[2]) / 1024.0 / took
             rates[b] = cp + io / 10.0
             if cp >= CPU_ON or io >= IO_ON:
                 last[b] = now
@@ -404,7 +412,8 @@ while True:
             last_line = line
     except Exception:
         pass
-    time.sleep(STEP)
+    # Look often only while an agent works; every look reads all of /proc.
+    time.sleep(STEP if active else REST)
 """
   source live = stream("python3 -I -u -c ${sh(livePy)} ${sh(installedBins)}") json
   let liveAct = live ?? {}
@@ -1581,14 +1590,14 @@ while True:
 
           // Eight long jointed legs: mint upper, lighter thinner lower, pink joints/feet.
           for q in pose {
-            line(q.hipx, q.hipy, q.kneex, q.kneey, stroke: "#8fe0cf", width: 3, cap: "round")
-            line(q.kneex, q.kneey, q.footx, q.footy, stroke: "#b9f2e6", width: 2, cap: "round")
+            line(q.hipx, q.hipy, q.kneex, q.kneey, stroke: LEG, width: 3, cap: "round")
+            line(q.kneex, q.kneey, q.footx, q.footy, stroke: SHIN, width: 2, cap: "round")
             circle(q.kneex, q.kneey, 3.2, fill: "#ff6b9d")
             circle(q.footx, q.footy, q.grip ? 4 : 2.6, fill: "#ff6b9d")
           }
 
           // Slim tapered dark body, mint outline, ringed dot.
-          path(bodyPts, closed: true, fill: "#0d2a2c", stroke: "#8fe0cf", width: 2)
+          path(bodyPts, closed: true, fill: "#0d2a2c", stroke: LEG, width: 2)
           circle(ringPt.x, ringPt.y, 4.5, fill: "#8fe0cf")
           circle(ringPt.x, ringPt.y, 2, fill: "#05070b")
           }
@@ -1718,8 +1727,8 @@ while True:
             let lbend = max(20, 66 - sqrt(ldx * ldx + ldy * ldy) * 0.25)
             let lkx = lhipx + ldx / 2 + cos(lout) * lbend * 0.45
             let lky = lhipy + ldy / 2 + sin(lout) * lbend * 0.45 - lbend
-            line(lhipx, lhipy, lkx, lky, stroke: "#8fe0cf", width: 2.6, cap: "round")
-            line(lkx, lky, l.x, l.y, stroke: "#b9f2e6", width: 1.7, cap: "round")
+            line(lhipx, lhipy, lkx, lky, stroke: LEG, width: 2.6, cap: "round")
+            line(lkx, lky, l.x, l.y, stroke: SHIN, width: 1.7, cap: "round")
             circle(lkx, lky, 2.8, fill: "#ff6b9d")
             let ltg = find(gTargets, t => t.key == l.grip)
             let lfootCol = l.grip != "" && ltg != null ? (ltg.failed ? red : ltg.col) : "#ff6b9d"
@@ -1733,7 +1742,7 @@ while True:
           let b3y = gbyy + gsn * -17 + gcs * 7
           let b4x = gbxx + gcs * -17 - gsn * -7
           let b4y = gbyy + gsn * -17 + gcs * -7
-          path([[b1x, b1y], [b2x, b2y], [b3x, b3y], [b4x, b4y]], closed: true, fill: "#0d2a2c", stroke: "#8fe0cf", width: 2)
+          path([[b1x, b1y], [b2x, b2y], [b3x, b3y], [b4x, b4y]], closed: true, fill: "#0d2a2c", stroke: LEG, width: 2)
           let ex = gbxx + gcs * -10
           let ey = gbyy + gsn * -10
           circle(ex, ey, 4, fill: "#8fe0cf")
