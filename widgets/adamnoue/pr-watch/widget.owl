@@ -5,7 +5,7 @@ widget "pr watch" {
   meta {
     owl: 31
     description: "Watch a GitHub pull request: status, CI checks, review comments and remarks, with refresh and open-in-GitHub buttons"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "dev"
   }
@@ -135,14 +135,15 @@ widget "pr watch" {
       exit 0
     fi
     sha=$(jq -r '.head.sha // empty' "$dir/pr" 2>/dev/null)
-    json_file "$api/pulls/$num/reviews?per_page=100" "$dir/reviews" '[]'
-    json_file "$api/pulls/$num/comments?per_page=100" "$dir/rc" '[]'
-    json_file "$api/issues/$num/comments?per_page=100" "$dir/ic" '[]'
+    json_file "$api/pulls/$num/reviews?per_page=100" "$dir/reviews" '[]' &
+    json_file "$api/pulls/$num/comments?per_page=100" "$dir/rc" '[]' &
+    json_file "$api/issues/$num/comments?per_page=100" "$dir/ic" '[]' &
     if [ -n "$sha" ]; then
-      json_file "$api/actions/runs?head_sha=$sha&per_page=100" "$dir/runs" '{"workflow_runs":[]}'
+      json_file "$api/actions/runs?head_sha=$sha&per_page=100" "$dir/runs" '{"workflow_runs":[]}' &
     else
       printf '%s' '{"workflow_runs":[]}' > "$dir/runs"
     fi
+    wait
     jq -cn --slurpfile pr "$dir/pr" --slurpfile reviews "$dir/reviews" --slurpfile rc "$dir/rc" --slurpfile ic "$dir/ic" --slurpfile runs "$dir/runs" '
       ($pr[0] | if type == "object" then . else {} end) as $p
       | ($reviews[0] | if type == "array" then . else [] end) as $rv
