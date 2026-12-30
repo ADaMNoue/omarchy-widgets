@@ -14,6 +14,91 @@ widget "limit bar" {
 
   requires { pacman: ["sqlite", "coreutils", "jq", "curl", "opencode"] }
 
+  strings {
+    en {
+      titleModels: "Models"
+      titleSettings: "Settings"
+      tabModels: "Models"
+      tabSettings: "Settings"
+      settingsTitle: "Settings"
+      otherAccount: "Other account"
+      connectedNamed: name => "Connected other account: ${name}"
+      connected: "Connected other account"
+      usingOpencode: "Currently using the OpenCode account"
+      checking: "Checking connection…"
+      connectionOk: "Connection works"
+      connectionError: "Connection error — check the key"
+      accountName: "Account name (for you)"
+      accountNamePlaceholder: "For example: Home or Work"
+      apiKeyDeepSeek: "DeepSeek API key"
+      apiKeyOpenRouter: "OpenRouter API key"
+      apiKeyMoonshot: "Moonshot (Kimi) API key"
+      keyNew: "Enter key and press Enter"
+      keySaved: "Key saved — enter a new one to replace"
+      connect: "Connect"
+      backOpencode: "Back to OpenCode"
+      disconnectOther: "Disconnect other accounts"
+      keysNote: "Keys are stored encrypted on the phone and never written to the widget file. DeepSeek, OpenRouter and Moonshot (Kimi) are supported."
+      tankMaxTitle: "Aquarium scale maximum"
+      tankFull: (max, cur) => "Full tank = ${max} ₽. Currently in tank: ${cur}."
+      tankCustomPlaceholder: "Custom amount, ₽"
+      apply: "Apply"
+      tankMinNote: "Minimum is 1000 ₽. The value is saved in the widget settings."
+      displayTitle: "Balance display"
+      displayNow: v => "Currently selected: ${v}"
+      displayNote: "Balance currency (₽, ¥, $) or the aquarium fill percentage of the maximum."
+      modelsTitle: "Models and limit"
+      activeModel: name => "Active: ${name}"
+      modelsAvailable: n => "Models available: ${n}"
+      availWord: "available"
+      unavailWord: "unavailable"
+      detailsCredits: (amount, available) => "DeepSeek balance: ${amount} · ${available ? str.availWord : str.unavailWord}"
+      dailyLimit: (capText, pct) => "Daily limit: ${capText} (${pct}%)"
+      modelsHint: "Tap a model to make it the default in OpenCode."
+    }
+    ru {
+      titleModels: "Модели"
+      titleSettings: "Настройки"
+      tabModels: "Модели"
+      tabSettings: "Настройки"
+      settingsTitle: "Настройки"
+      otherAccount: "Другой аккаунт"
+      connectedNamed: name => "Подключён другой аккаунт: ${name}"
+      connected: "Подключён другой аккаунт"
+      usingOpencode: "Сейчас используется аккаунт из OpenCode"
+      checking: "Проверка подключения…"
+      connectionOk: "Подключение работает"
+      connectionError: "Ошибка подключения — проверьте ключ"
+      accountName: "Название аккаунта (для себя)"
+      accountNamePlaceholder: "Например: Мама или Работа"
+      apiKeyDeepSeek: "API-ключ DeepSeek"
+      apiKeyOpenRouter: "API-ключ OpenRouter"
+      apiKeyMoonshot: "API-ключ Moonshot (Kimi)"
+      keyNew: "Введите ключ и нажмите Enter"
+      keySaved: "Ключ сохранён — введите новый, чтобы заменить"
+      connect: "Подключить"
+      backOpencode: "Вернуть OpenCode"
+      disconnectOther: "Отключить другие аккаунты"
+      keysNote: "Ключи хранятся зашифрованно на телефоне и не попадают в файл виджета. Поддерживаются DeepSeek, OpenRouter и Moonshot (Kimi)."
+      tankMaxTitle: "Максимум шкалы аквариума"
+      tankFull: (max, cur) => "Полный аквариум = ${max} ₽. Сейчас в аквариуме: ${cur}."
+      tankCustomPlaceholder: "Своя сумма, ₽"
+      apply: "Применить"
+      tankMinNote: "Минимум — 1000 ₽. Значение сохраняется в настройках виджета."
+      displayTitle: "Отображение баланса"
+      displayNow: v => "Сейчас выбрано: ${v}"
+      displayNote: "Валюта баланса (₽, ¥, $) или процент заполнения аквариума от максимума."
+      modelsTitle: "Модели и лимит"
+      activeModel: name => "Активная: ${name}"
+      modelsAvailable: n => "Доступно моделей: ${n}"
+      availWord: "можно тратить"
+      unavailWord: "недоступен"
+      detailsCredits: (amount, available) => "Баланс DeepSeek: ${amount} · ${available ? str.availWord : str.unavailWord}"
+      dailyLimit: (capText, pct) => "Дневной лимит: ${capText} (${pct}%)"
+      modelsHint: "Нажми на модель, чтобы сделать её активной по умолчанию в OpenCode."
+    }
+  }
+
   source limit = cmd("""
     cfg=$HOME/.config/opencode/opencode.json
     m=$(jq -r '
@@ -27,10 +112,10 @@ widget "limit bar" {
         key=$(opencode auth export 2>/dev/null | jq -r '.[] | select(.integrationID=="deepseek") | .value.key // empty' | head -1)
         resp=""
         if [ -n "$key" ]; then
-          resp=$(curl -fsS --max-time 15 https://api.deepseek.com/user/balance -H "Authorization: Bearer $key" 2>/dev/null)
+          resp=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -fsS --max-time 15 -K - https://api.deepseek.com/user/balance 2>/dev/null)
         fi
         if printf '%s' "$resp" | jq -e '.balance_infos | length > 0' >/dev/null 2>&1; then
-          info=$(printf '%s' "$resp" | jq -c '([.balance_infos[] | select(.currency=="CNY")] | first) // .balance_infos[0]')
+          info=$(printf '%s' "$resp" | jq -c '.balance_infos[0]')
           avail=$(printf '%s' "$resp" | jq -r '.is_available // false')
           cur=$(printf '%s' "$info" | jq -r '.currency // "CNY"')
           bal=$(printf '%s' "$info" | jq -r '.total_balance // "0"')
@@ -45,8 +130,15 @@ widget "limit bar" {
             read -r rate usdrate < "$HOME/.cache/limit-bar/rub-rate"
           fi
           if [ -n "$rate" ]; then
-            compact=$(awk -v b="${bal:-0}" -v r="$rate" 'BEGIN { printf "%.1fк", (b*r)/1000 }')
-            rub=$(awk -v b="${bal:-0}" -v r="$rate" 'BEGIN { printf "%.2f", b*r }')
+            r="$rate"
+            if [ "$cur" = "USD" ]; then r="$usdrate"; fi
+            if [ -n "$r" ]; then
+              compact=$(awk -v b="${bal:-0}" -v r="$r" 'BEGIN { v=b*r; if (v >= 1000 || v <= -1000) printf "%.1fk", v/1000; else printf "%.2f", v }')
+              rub=$(awk -v b="${bal:-0}" -v r="$r" 'BEGIN { printf "%.2f", b*r }')
+            else
+              compact=""
+              rub="0"
+            fi
             jq -nc --arg disp "$compact" --arg short "$compact" --argjson rub "$rub" --argjson ok "$avail" --arg orig "$bal" --arg origcur "$cur" --argjson rate "$rate" --argjson usdrate "${usdrate:-0}" \
               '{kind:"credits", available:$ok, currency:"RUB", symbol:"₽", display:$disp, short:$short, balance:$rub, orig_balance:($orig|tonumber? // 0), orig_currency:$origcur, rate_cny_rub:$rate, rate_usd_rub:$usdrate, cap:0, used:0, avail:$rub}'
           else
@@ -80,7 +172,7 @@ widget "limit bar" {
 
   state aquariumMax = 10000 persist
   state maxDraft = "10000"
-  state balanceDisplay = "rub" persist
+  state balanceDisplay = "orig" persist
   state screenTab = "models"
   state accountMode = "opencode" persist
   state otherName = "" persist
@@ -194,22 +286,24 @@ widget "limit bar" {
   let usdBalance = origCurrency == "USD" ? origBalance : (origCurrency == "CNY" && rateCnyRub > 0 && rateUsdRub > 0 ? origBalance * rateCnyRub / rateUsdRub : origBalance)
   let tankMax = max(aquariumMax, 1000)
   let waterRatio = clamp(isCredits ? balanceRub / tankMax : ratio, 0, 1)
-  let rubValueText = fixed(balanceRub / 1000, 1) + "к₽"
-  let cnyValueText = fixed(cnyBalance / 1000, 1) + "к¥"
-  let usdValueText = "$" + fixed(usdBalance / 1000, 1) + "к"
+  let rubValueText = balanceRub >= 1000 ? fixed(balanceRub / 1000, 1) + "k₽" : fixed(balanceRub, 2) + "₽"
+  let cnyValueText = cnyBalance >= 1000 ? fixed(cnyBalance / 1000, 1) + "k¥" : fixed(cnyBalance, 2) + "¥"
+  let usdValueText = usdBalance >= 1000 ? "$" + fixed(usdBalance / 1000, 1) + "k" : "$" + fixed(usdBalance, 2)
   let rubFullText = fixed(balanceRub, 2) + "₽"
   let cnyFullText = fixed(cnyBalance, 2) + "¥"
   let usdFullText = "$" + fixed(usdBalance, 2)
+  let origValueText = origCurrency == "USD" ? usdValueText : (origCurrency == "CNY" ? cnyValueText : rubValueText)
+  let origFullText = origCurrency == "USD" ? usdFullText : (origCurrency == "CNY" ? cnyFullText : rubFullText)
   let pctValueText = "${round(waterRatio * 100)}%"
-  let balanceDisplayText = balanceDisplay == "cny" ? cnyValueText : (balanceDisplay == "usd" ? usdValueText : (balanceDisplay == "percent" ? pctValueText : rubValueText))
-  let balanceFullText = balanceDisplay == "cny" ? cnyFullText : (balanceDisplay == "usd" ? usdFullText : (balanceDisplay == "percent" ? pctValueText : rubFullText))
+  let balanceDisplayText = balanceDisplay == "cny" ? cnyValueText : (balanceDisplay == "usd" ? usdValueText : (balanceDisplay == "percent" ? pctValueText : (balanceDisplay == "rub" ? rubValueText : origValueText)))
+  let balanceFullText = balanceDisplay == "cny" ? cnyFullText : (balanceDisplay == "usd" ? usdFullText : (balanceDisplay == "percent" ? pctValueText : (balanceDisplay == "rub" ? rubFullText : origFullText)))
   let current = cfgModel == "" || cfgModel == null ? "opencode/big-pickle" : trim(cfgModel)
   let active = find(models, m => m.id == current)
   let short = active == null ? replace(current, "opencode/", "") : active.name
   let letter = current == "deepseek/deepseek-flash" ? "DsF" : upper(take(short, 3))
   let capText = "${used}/${cap}"
   let valueText = isCredits ? balanceDisplayText : "${pct}%"
-  let detailText = isCredits ? "Баланс DeepSeek: ${balanceFullText} · ${available ? "можно тратить" : "недоступен"}" : "Дневной лимит: ${capText} (${pct}%)"
+  let detailText = isCredits ? str.detailsCredits(balanceFullText, available) : str.dailyLimit(capText, pct)
 
   Column {
     fill: true
@@ -268,7 +362,7 @@ widget "limit bar" {
   }
 
   screen {
-    title: screenTab == "settings" ? "Настройки" : "Модели"
+    title: screenTab == "settings" ? str.titleSettings : str.titleModels
     Column {
       fill: true
       gap: 10
@@ -278,7 +372,7 @@ widget "limit bar" {
       Row {
         fill: width
         gap: 8
-        for st in [{id: "models", label: "Модели"}, {id: "settings", label: "Настройки"}] key st.id {
+        for st in [{id: "models", label: str.tabModels}, {id: "settings", label: str.tabSettings}] key st.id {
           let on = screenTab == st.id
           Box {
             weight: 1
@@ -294,7 +388,7 @@ widget "limit bar" {
       }
 
       if screenTab == "settings" {
-        Text { text: "Настройки"; style: title }
+        Text { text: str.settingsTitle; style: title }
 
         Column {
           fill: width
@@ -304,9 +398,9 @@ widget "limit bar" {
           background: surface
           border: 1
           borderColor: alpha(border, 0.5)
-          Text { text: "Другой аккаунт"; fontSize: 13; fontWeight: 600; color: foreground }
+          Text { text: str.otherAccount; fontSize: 13; fontWeight: 600; color: foreground }
           Text {
-            text: accountMode == "custom" && otherKeySet ? (otherName != "" ? "Подключён другой аккаунт: ${otherName}" : "Подключён другой аккаунт") : "Сейчас используется аккаунт из OpenCode"
+            text: accountMode == "custom" && otherKeySet ? (otherName != "" ? str.connectedNamed(otherName) : str.connected) : str.usingOpencode
             fontSize: 11
             color: muted
           }
@@ -329,23 +423,23 @@ widget "limit bar" {
           }
           if accountMode == "custom" && otherKeySet {
             Text {
-              text: otherSource == null ? "Проверка подключения…" : (otherOk ? "Подключение работает" : "Ошибка подключения — проверьте ключ")
+              text: otherSource == null ? str.checking : (otherOk ? str.connectionOk : str.connectionError)
               fontSize: 10
               fontWeight: 600
               color: otherSource == null ? muted : (otherOk ? green : red)
             }
           }
-          Text { text: "Название аккаунта (для себя)"; fontSize: 9; color: muted }
+          Text { text: str.accountName; fontSize: 9; color: muted }
           Input {
             text: otherName
-            placeholder: "Например: Мама или Работа"
+            placeholder: str.accountNamePlaceholder
             onChange: otherName = value
           }
-          Text { text: otherProvider == "deepseek" ? "API-ключ DeepSeek" : (otherProvider == "openrouter" ? "API-ключ OpenRouter" : "API-ключ Moonshot (Kimi)"); fontSize: 9; color: muted }
+          Text { text: otherProvider == "deepseek" ? str.apiKeyDeepSeek : (otherProvider == "openrouter" ? str.apiKeyOpenRouter : str.apiKeyMoonshot); fontSize: 9; color: muted }
           if otherProvider == "deepseek" {
             Input {
               password: true
-              placeholder: deepseekKey == null ? "Введите ключ и нажмите Enter" : "Ключ сохранён — введите новый, чтобы заменить"
+              placeholder: deepseekKey == null ? str.keyNew : str.keySaved
               onSubmit: {
                 if trim(value) != "" {
                   deepseekKey = trim(value)
@@ -356,7 +450,7 @@ widget "limit bar" {
           } else if otherProvider == "openrouter" {
             Input {
               password: true
-              placeholder: openrouterKey == null ? "Введите ключ и нажмите Enter" : "Ключ сохранён — введите новый, чтобы заменить"
+              placeholder: openrouterKey == null ? str.keyNew : str.keySaved
               onSubmit: {
                 if trim(value) != "" {
                   openrouterKey = trim(value)
@@ -367,7 +461,7 @@ widget "limit bar" {
           } else {
             Input {
               password: true
-              placeholder: moonshotKey == null ? "Введите ключ и нажмите Enter" : "Ключ сохранён — введите новый, чтобы заменить"
+              placeholder: moonshotKey == null ? str.keyNew : str.keySaved
               onSubmit: {
                 if trim(value) != "" {
                   moonshotKey = trim(value)
@@ -389,7 +483,7 @@ widget "limit bar" {
                   accountMode = "custom"
                 }
               }
-              Text { text: "Подключить"; fontSize: 11; fontWeight: 700; color: otherKeySet ? background : alpha(background, 0.6); align: center }
+              Text { text: str.connect; fontSize: 11; fontWeight: 700; color: otherKeySet ? background : alpha(background, 0.6); align: center }
             }
             if accountMode == "custom" {
               Box {
@@ -400,7 +494,7 @@ widget "limit bar" {
                 border: 1
                 borderColor: alpha(border, 0.55)
                 onTap: accountMode = "opencode"
-                Text { text: "Вернуть OpenCode"; fontSize: 11; fontWeight: 600; color: foreground; align: center }
+                Text { text: str.backOpencode; fontSize: 11; fontWeight: 600; color: foreground; align: center }
               }
             }
           }
@@ -413,10 +507,10 @@ widget "limit bar" {
               border: 1
               borderColor: alpha(red, 0.35)
               onTap: { deepseekKey = null; openrouterKey = null; moonshotKey = null; accountMode = "opencode"; otherName = "" }
-              Text { text: "Отключить другие аккаунты"; fontSize: 10; fontWeight: 600; color: red; align: center }
+              Text { text: str.disconnectOther; fontSize: 10; fontWeight: 600; color: red; align: center }
             }
           }
-          Text { text: "Ключи хранятся зашифрованно на телефоне и не попадают в файл виджета. Поддерживаются DeepSeek, OpenRouter и Moonshot (Kimi)."; fontSize: 9; color: muted }
+          Text { text: str.keysNote; fontSize: 9; color: muted }
         }
 
         Column {
@@ -427,8 +521,8 @@ widget "limit bar" {
           background: surface
           border: 1
           borderColor: alpha(border, 0.5)
-          Text { text: "Максимум шкалы аквариума"; fontSize: 13; fontWeight: 600; color: foreground }
-          Text { text: "Полный аквариум = ${tankMax} ₽. Сейчас в аквариуме: ${balanceFullText}."; fontSize: 11; color: muted }
+          Text { text: str.tankMaxTitle; fontSize: 13; fontWeight: 600; color: foreground }
+          Text { text: str.tankFull(tankMax, balanceFullText); fontSize: 11; color: muted }
           Row {
             gap: 6
             for p in [5000, 10000, 20000, 50000] key p {
@@ -453,7 +547,7 @@ widget "limit bar" {
               width: 160
               height: 38
               text: maxDraft
-              placeholder: "Своя сумма, ₽"
+              placeholder: str.tankCustomPlaceholder
               onChange: maxDraft = value
               onSubmit: {
                 let n = round(num(value, 0))
@@ -474,10 +568,10 @@ widget "limit bar" {
                   maxDraft = "${n}"
                 }
               }
-              Text { text: "Применить"; fontSize: 11; fontWeight: 700; color: background; align: center }
+              Text { text: str.apply; fontSize: 11; fontWeight: 700; color: background; align: center }
             }
           }
-          Text { text: "Минимум — 1000 ₽. Значение сохраняется в настройках виджета."; fontSize: 10; color: muted }
+          Text { text: str.tankMinNote; fontSize: 10; color: muted }
         }
 
         Column {
@@ -488,11 +582,11 @@ widget "limit bar" {
           background: surface
           border: 1
           borderColor: alpha(border, 0.5)
-          Text { text: "Отображение баланса"; fontSize: 13; fontWeight: 600; color: foreground }
-          Text { text: "Сейчас выбрано: ${balanceFullText}"; fontSize: 11; color: muted }
+          Text { text: str.displayTitle; fontSize: 13; fontWeight: 600; color: foreground }
+          Text { text: str.displayNow(balanceFullText); fontSize: 11; color: muted }
           Row {
             gap: 6
-            for bd in [{id: "rub", label: "₽"}, {id: "cny", label: "¥"}, {id: "usd", label: "$"}, {id: "percent", label: "%"}] key bd.id {
+            for bd in [{id: "orig", label: origCurrency == "USD" ? "$" : (origCurrency == "CNY" ? "¥" : "₽")}, {id: "rub", label: "₽"}, {id: "cny", label: "¥"}, {id: "usd", label: "$"}, {id: "percent", label: "%"}] key bd.id {
               let onBd = balanceDisplay == bd.id
               Box {
                 weight: 1
@@ -506,13 +600,13 @@ widget "limit bar" {
               }
             }
           }
-          Text { text: "Валюта баланса (₽, ¥, $) или процент заполнения аквариума от максимума."; fontSize: 10; color: muted }
+          Text { text: str.displayNote; fontSize: 10; color: muted }
         }
       } else {
-        Text { text: "Модели и лимит"; style: title }
-        Text { text: "Активная: ${short}"; style: body; color: muted }
+        Text { text: str.modelsTitle; style: title }
+        Text { text: str.activeModel(short); style: body; color: muted }
         Text { text: detailText; style: small; color: muted }
-        Text { text: "Доступно моделей: ${len(models)}"; style: small; color: muted }
+        Text { text: str.modelsAvailable(len(models)); style: small; color: muted }
 
         for m in models key m.id {
           let on = m.id == current
@@ -542,7 +636,7 @@ widget "limit bar" {
           }
         }
 
-        Text { text: "Нажми на модель, чтобы сделать её активной по умолчанию в OpenCode."; style: small; color: muted }
+        Text { text: str.modelsHint; style: small; color: muted }
       }
     }
   }

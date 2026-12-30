@@ -14,4 +14,4 @@ Tap the tile to open the expanded view with two tabs:
   into the widget file.
 
 Requires OpenCode (the `opencode` package) with the OpenCode service running. Packages used
-by its commands are declared in `requires`. The interface text is in Russian.
+by its commands are declared in `requires`. The interface text is localized in `strings`: English is the default set, with Russian included.
