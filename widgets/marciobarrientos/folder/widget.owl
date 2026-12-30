@@ -1,5 +1,5 @@
 widget "folder" {
-  meta { owl: 9; description: "Folder of Android apps: custom title, reorder, 3-5 columns, border and corners. Optional duplicate/sync buttons write copies of this widget file into the widgets folder."; version: "1.1.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 9; description: "Folder of Android apps: custom title, reorder, 3-5 columns, border and corners. Optional duplicate/sync buttons write copies of this widget file into the widgets folder."; version: "1.1.2"; license: "MIT"; category: "productivity" }
   size: 6x3
   minSize: 3x2
 
@@ -86,7 +86,7 @@ widget "folder" {
   }
 
   screen {
-    title: folderMain ? "folder · v1.1.1" : "folder · v1.1.1 (copy)"
+    title: folderMain ? "folder · v1.1.2" : "folder · v1.1.2 (copy)"
     Box {
     Column {
       scroll: true
@@ -180,7 +180,7 @@ widget "folder" {
         gap: 8
         fill: width
         if !folderMain {
-          Button { text: "sync widget"; weight: 1; onTap: { synced = true; run("n=${int(copyN)}; d=~/.config/omalauncher/widgets; m=$(grep -l '^  let folderMain = true$' $d/*.owl | head -1); case $m in ?*) ;; *) exit 1;; esac; f=$d/$n-folder.owl; pg=$(grep -m1 '^  page:' $f | tr -dc 0-9); { head -1 $f; tail -n +2 $m | sed -e 's/^  order: .*$/  order: '$n'/' -e 's/^  page: .*$/  page: '$pg'/' -e 's/^  let folderMain = true$/  let folderMain = false/' -e 's/^  let copyN = 0$/  let copyN = '$n'/'; } > $f.tmp && mv $f.tmp $f") } }
+          Button { text: "sync widget"; weight: 1; onTap: { synced = true; run("n=${int(copyN)}; d=~/.config/omalauncher/widgets; m=$(grep -l '^  let folderMain = true$' $d/*.owl | head -1); case $m in ?*) ;; *) exit 1;; esac; f=$d/$n-folder.owl; pg=$(grep -oE '^  (size:.*; *)?page: *[0-9]+' $f | head -1 | grep -oE '[0-9]+$'); s=\"; order: $n\"; case $pg in ?*) s=\"; page: $pg$s\";; esac; { head -1 $f; tail -n +2 $m | sed -e '/^  order: /d' -e '/^  page: /d' -e '/^  size: /s/;.*//' -e \"/^  size: /s/$/$s/\" -e 's/^  let folderMain = true$/  let folderMain = false/' -e 's/^  let copyN = 0$/  let copyN = '$n'/'; } > $f.tmp && mv $f.tmp $f") } }
         }
         Button { text: "duplicate widget"; weight: 1; onTap: askCopy = true }
       }
@@ -211,7 +211,7 @@ widget "folder" {
           Row {
             gap: 8
             Button { text: "cancel"; weight: 1; onTap: askCopy = false }
-            Button { text: "create"; weight: 1; onTap: { askCopy = false; run("p=${int(copyPage)}; d=~/.config/omalauncher/widgets; m=$(grep -l '^  let folderMain = true$' $d/*.owl | head -1); case $m in ?*) ;; *) exit 1;; esac; for n in $(seq 31 99); do f=$d/$n-folder.owl; [ -e $f ] || break; done; sed -e 's/^  order: .*$/  order: '$n'/' -e 's/^  page: .*$/  page: '$p'/' -e 's/^  let folderMain = true$/  let folderMain = false/' -e 's/^  let copyN = 0$/  let copyN = '$n'/' $m > $f.tmp && mv $f.tmp $f"); madeCopy = true } }
+            Button { text: "create"; weight: 1; onTap: { askCopy = false; run("p=${int(copyPage)}; d=~/.config/omalauncher/widgets; m=$(grep -l '^  let folderMain = true$' $d/*.owl | head -1); case $m in ?*) ;; *) exit 1;; esac; for n in $(seq 31 99); do f=$d/$n-folder.owl; [ -e $f ] || break; done; sed -e '/^  order: /d' -e '/^  page: /d' -e '/^  size: /s/;.*//' -e '/^  size: /s/$/; page: '$p'; order: '$n'/' -e 's/^  let folderMain = true$/  let folderMain = false/' -e 's/^  let copyN = 0$/  let copyN = '$n'/' $m > $f.tmp && mv $f.tmp $f"); madeCopy = true } }
           }
         }
       }
