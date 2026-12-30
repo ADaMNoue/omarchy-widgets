@@ -7,4 +7,4 @@ repository (`owner/repo`) and PR number.
 
 It uses GitHub's public REST API without a token. Unauthenticated requests are limited by
 GitHub (60 requests per hour per IP); the widget refreshes every 10 minutes and also has a
-manual refresh button. The interface text is in Russian.
+manual refresh button. The interface text is localized in `strings`: English is the default set, with Russian included.

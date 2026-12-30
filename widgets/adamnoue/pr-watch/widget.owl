@@ -12,31 +12,220 @@ widget "pr watch" {
 
   requires { pacman: ["curl", "jq"] }
 
-  state repo = "SimonSchubert/omarchy-widgets" persist
-  state prNumber = "1350" persist
-  state editRepo = "SimonSchubert/omarchy-widgets"
-  state editPr = "1350"
+  strings {
+    en {
+      loading: "Loading GitHub status…"
+      offline: "GitHub is temporarily unavailable"
+      retry: "Will check again in 10 minutes"
+      noRemarks: "No remarks yet"
+      merged: "PR merged 🎉"
+      waitingApproval: "Waiting for CI approval by maintainer"
+      waitingReview: "Waiting for checks or review"
+      closed: "PR closed"
+      reviewFix: "review · changes requested"
+      reviewOk: "review · approved"
+      review: "review"
+      line: "line comment"
+      comment: "comment"
+      noText: "(no text)"
+      more: n => "+${n} more — open the card"
+      refresh: "⟳ Refresh"
+      open: "Open ↗"
+      openPr: "Open PR ↗"
+      openComment: "Open comment ↗"
+      lastChange: ago => "Last PR change: ${ago}"
+      watchPr: "Which PR to watch"
+      repoLabel: "Repository (owner/repo)"
+      repoPlaceholder: "owner/repo"
+      numberLabel: "PR number"
+      numberPlaceholder: "1350"
+      apply: "Apply"
+      hintTitle: "No PR selected"
+      hintText: "Enter a repository and PR number to start watching."
+      checking: "Checking…"
+      unavailable: "Offline"
+      mergedState: "Merged"
+      draftState: "Draft"
+      openState: "Open"
+      closedState: "Closed"
+      emptyState: "Not selected"
+      ciChecking: "CI: …"
+      ciSuccess: "CI: ✅ passed"
+      ciFailure: "CI: ❌ failed"
+      ciRunning: "CI: ⏳ running"
+      ciApproval: "CI: ⏳ approval needed"
+      ciNone: "CI: no checks"
+      prFallback: "PR"
+      changes: n => " · changes requested: ${n}"
+      changesShort: n => "fix: ${n}"
+      remarksCount: n => n == 1 ? "1 remark" : "${n} remarks"
+      ago: s => "${s} ago"
+    }
+    ru {
+      loading: "Загружаю статус GitHub…"
+      offline: "GitHub временно недоступен"
+      retry: "Проверит снова через 10 минут"
+      noRemarks: "Замечаний пока нет"
+      merged: "PR принят 🎉"
+      waitingApproval: "Ждёт одобрения CI мейнтейнером"
+      waitingReview: "Ждёт проверки или ревью"
+      closed: "PR закрыт"
+      reviewFix: "ревью · требуют исправить"
+      reviewOk: "ревью · одобрено"
+      review: "ревью"
+      line: "комментарий к строке"
+      comment: "комментарий"
+      noText: "(без текста)"
+      more: n => "Ещё ${n} — откройте карточку"
+      refresh: "⟳ Обновить"
+      open: "Открыть ↗"
+      openPr: "Открыть PR ↗"
+      openComment: "Открыть комментарий ↗"
+      lastChange: ago => "Последнее изменение PR: ${ago}"
+      watchPr: "Какой PR отслеживать"
+      repoLabel: "Репозиторий (owner/repo)"
+      repoPlaceholder: "owner/repo"
+      numberLabel: "Номер PR"
+      numberPlaceholder: "1350"
+      apply: "Применить"
+      hintTitle: "PR не выбран"
+      hintText: "Укажите репозиторий и номер PR, чтобы начать отслеживание."
+      checking: "Проверка…"
+      unavailable: "Нет связи"
+      mergedState: "Принят"
+      draftState: "Черновик"
+      openState: "Открыт"
+      closedState: "Закрыт"
+      emptyState: "Не выбран"
+      ciChecking: "CI: …"
+      ciSuccess: "CI: ✅ пройдено"
+      ciFailure: "CI: ❌ ошибка"
+      ciRunning: "CI: ⏳ идёт"
+      ciApproval: "CI: ⏳ нужно одобрение"
+      ciNone: "CI: нет проверок"
+      prFallback: "PR"
+      changes: n => " · требуют исправления: ${n}"
+      changesShort: n => "исправить: ${n}"
+      remarksCount: n => n % 10 == 1 && n % 100 != 11 ? "${n} замечание" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "${n} замечания" : "${n} замечаний")
+      ago: s => "${s} назад"
+    }
+  }
 
-  source pr = cmd("set -u\napi=\"https://api.github.com/repos/\"${sh(repo)}\nget() { curl -fsS --max-time 15 -H \"Accept: application/vnd.github+json\" -H \"User-Agent: omalauncher-pr-watch\" \"$1\" 2>/dev/null; }\npr=$(get \"$api/pulls/\"${sh(prNumber)}) || { echo '{\"ok\":false,\"error\":\"github\"}'; exit 0; }\nsha=$(printf '%s' \"$pr\" | jq -r '.head.sha // empty' 2>/dev/null)\nreviews=$(get \"$api/pulls/\"${sh(prNumber)}/reviews) || reviews='[]'\nrc=$(get \"$api/pulls/\"${sh(prNumber)}/comments) || rc='[]'\nic=$(get \"$api/issues/\"${sh(prNumber)}/comments) || ic='[]'\nruns='{\"workflow_runs\":[]}'\nif [ -n \"$sha\" ]; then\n  runs=$(get \"$api/actions/runs?head_sha=$sha&per_page=10\") || runs='{\"workflow_runs\":[]}'\nfi\njq -cn --argjson pr \"$pr\" --argjson reviews \"$reviews\" --argjson rc \"$rc\" --argjson ic \"$ic\" --argjson runs \"$runs\" '\n  ($pr | if type == \"object\" then . else {} end) as $p\n  | (($reviews | if type == \"array\" then . else [] end)) as $rv\n  | (($rc | if type == \"array\" then . else [] end)) as $line\n  | (($ic | if type == \"array\" then . else [] end)) as $issue\n  | (($runs.workflow_runs // []) | if type == \"array\" then . else [] end) as $wr\n  | (\n      ($issue | map({\n        author: (.user.login // \"?\"),\n        kind: \"comment\",\n        state: \"\",\n        path: \"\",\n        body: (.body // \"\"),\n        preview: ((.body // \"\") | gsub(\"\\\\s+\"; \" \") | .[0:220]),\n        created: (.created_at // \"\"),\n        url: (.html_url // \"\")\n      }))\n      + ($line | map({\n        author: (.user.login // \"?\"),\n        kind: \"line\",\n        state: \"\",\n        path: (if (.path // \"\") != \"\" then ((.path // \"\") + (if ((.line // .original_line) // null) != null then \":\" + (((.line // .original_line) | tostring)) else \"\" end)) else \"\" end),\n        body: (.body // \"\"),\n        preview: ((.body // \"\") | gsub(\"\\\\s+\"; \" \") | .[0:220]),\n        created: (.created_at // \"\"),\n        url: (.html_url // \"\")\n      }))\n      + ($rv | map(select(((.body // \"\") | length) > 0 or .state == \"CHANGES_REQUESTED\" or .state == \"APPROVED\" or .state == \"DISMISSED\")) | map({\n        author: (.user.login // \"?\"),\n        kind: \"review\",\n        state: (.state // \"\"),\n        path: \"\",\n        body: (.body // \"\"),\n        preview: ((.body // \"\") | gsub(\"\\\\s+\"; \" \") | .[0:220]),\n        created: ((.submitted_at // .submitted_at // \"\")),\n        url: (.html_url // \"\")\n      }))\n    ) as $all\n  | (($wr | sort_by(.created_at // \"\") | reverse | .[0]) // {}) as $run\n  | ($run.conclusion // \"\") as $runConclusion\n  | ($run.status // \"\") as $runStatus\n  | (if $runConclusion == \"failure\" or $runConclusion == \"timed_out\" or $runConclusion == \"startup_failure\" then \"failure\"\n     elif $runStatus == \"in_progress\" or $runStatus == \"queued\" or $runStatus == \"waiting\" or $runStatus == \"requested\" or $runStatus == \"pending\" then \"running\"\n     elif $runConclusion == \"action_required\" then \"action_required\"\n     elif $runConclusion == \"success\" then \"success\"\n     else \"none\" end) as $ci\n  | {\n      ok: true,\n      state: ($p.state // \"unknown\"),\n      merged: ($p.merged // false),\n      draft: ($p.draft // false),\n      mergeable: ($p.mergeable_state // \"\"),\n      updated: ($p.updated_at // \"\"),\n      remarks: ($all | sort_by(.created // \"\") | reverse),\n      count: ($all | length),\n      changes: ([$all[] | select(.state == \"CHANGES_REQUESTED\")] | length),\n      review_state: (($rv | map(select(.state == \"CHANGES_REQUESTED\" or .state == \"APPROVED\")) | sort_by(.submitted_at // \"\") | reverse | .[0].state) // \"\"),\n      ci: $ci\n    }\n'") every 10m json timeout 30s
+  state repo = "" persist
+  state prNumber = "" persist
+  state editRepo = ""
+  state editPr = ""
+
+  source pr = cmd("set -u\nrepo=${sh(repo)}\nnum=${sh(prNumber)}\n" + """
+    if [ -z "$repo" ] || [ -z "$num" ]; then
+      echo '{"ok":true,"empty":true,"remarks":[],"count":0,"changes":0,"ci":"none"}'
+      exit 0
+    fi
+    api="https://api.github.com/repos/$repo"
+    dir=$(mktemp -d)
+    trap 'rm -rf "$dir"' EXIT
+    get() { curl -fsS --max-time 20 -H "Accept: application/vnd.github+json" -H "User-Agent: omalauncher-pr-watch" "$1"; }
+    json_file() {
+      if ! get "$1" > "$2" 2>/dev/null || [ ! -s "$2" ]; then
+        printf '%s' "${3:-[]}" > "$2"
+      fi
+    }
+    if ! get "$api/pulls/$num?per_page=100" > "$dir/pr" 2>/dev/null || [ ! -s "$dir/pr" ]; then
+      echo '{"ok":false,"error":"github"}'
+      exit 0
+    fi
+    sha=$(jq -r '.head.sha // empty' "$dir/pr" 2>/dev/null)
+    json_file "$api/pulls/$num/reviews?per_page=100" "$dir/reviews" '[]'
+    json_file "$api/pulls/$num/comments?per_page=100" "$dir/rc" '[]'
+    json_file "$api/issues/$num/comments?per_page=100" "$dir/ic" '[]'
+    if [ -n "$sha" ]; then
+      json_file "$api/actions/runs?head_sha=$sha&per_page=100" "$dir/runs" '{"workflow_runs":[]}'
+    else
+      printf '%s' '{"workflow_runs":[]}' > "$dir/runs"
+    fi
+    jq -cn --slurpfile pr "$dir/pr" --slurpfile reviews "$dir/reviews" --slurpfile rc "$dir/rc" --slurpfile ic "$dir/ic" --slurpfile runs "$dir/runs" '
+      ($pr[0] | if type == "object" then . else {} end) as $p
+      | ($reviews[0] | if type == "array" then . else [] end) as $rv
+      | ($rc[0] | if type == "array" then . else [] end) as $line
+      | ($ic[0] | if type == "array" then . else [] end) as $issue
+      | (($runs[0].workflow_runs // []) | if type == "array" then . else [] end) as $wr
+      | (
+          ($issue | map({
+            author: (.user.login // "?"),
+            kind: "comment",
+            state: "",
+            path: "",
+            body: (.body // ""),
+            preview: ((.body // "") | gsub("\\s+"; " ") | .[0:220]),
+            created: (.created_at // ""),
+            url: (.html_url // "")
+          }))
+          + ($line | map({
+            author: (.user.login // "?"),
+            kind: "line",
+            state: "",
+            path: (if (.path // "") != "" then ((.path // "") + (if ((.line // .original_line) // null) != null then ":" + (((.line // .original_line) | tostring)) else "" end)) else "" end),
+            body: (.body // ""),
+            preview: ((.body // "") | gsub("\\s+"; " ") | .[0:220]),
+            created: (.created_at // ""),
+            url: (.html_url // "")
+          }))
+          + ($rv | map(select(((.body // "") | length) > 0 or .state == "CHANGES_REQUESTED" or .state == "APPROVED" or .state == "DISMISSED")) | map({
+            author: (.user.login // "?"),
+            kind: "review",
+            state: (.state // ""),
+            path: "",
+            body: (.body // ""),
+            preview: ((.body // "") | gsub("\\s+"; " ") | .[0:220]),
+            created: ((.submitted_at // .submitted_at // "")),
+            url: (.html_url // "")
+          }))
+        ) as $all
+      | (($wr | sort_by(.created_at // "") | reverse | .[0]) // {}) as $run
+      | ($run.conclusion // "") as $runConclusion
+      | ($run.status // "") as $runStatus
+      | (if $runConclusion == "failure" or $runConclusion == "timed_out" or $runConclusion == "startup_failure" then "failure"
+         elif $runStatus == "in_progress" or $runStatus == "queued" or $runStatus == "waiting" or $runStatus == "requested" or $runStatus == "pending" then "running"
+         elif $runConclusion == "action_required" then "action_required"
+         elif $runConclusion == "success" then "success"
+         else "none" end) as $ci
+      | {
+          ok: true,
+          empty: false,
+          state: ($p.state // "unknown"),
+          merged: ($p.merged // false),
+          draft: ($p.draft // false),
+          mergeable: ($p.mergeable_state // ""),
+          updated: ($p.updated_at // ""),
+          remarks: ($all | sort_by(.created // "") | reverse),
+          count: ($all | length),
+          changes: ([$all[] | select(.state == "CHANGES_REQUESTED")] | length),
+          review_state: (($rv | map(select(.state == "CHANGES_REQUESTED" or .state == "APPROVED")) | sort_by(.submitted_at // "") | reverse | .[0].state) // ""),
+          ci: $ci
+        }
+    '
+  
+  """) every 10m json timeout 30s
   source now = clock every 1m
 
   let repoTrim = trim(repo)
   let repoParts = split(repoTrim, "/")
   let repoShort = len(repoParts) > 1 ? repoParts[1] : repoTrim
-  let prLabel = "PR #${prNumber}"
-  let prUrl = "https://github.com/${repoTrim}/pull/${prNumber}"
+  let prNum = trim(prNumber)
+  let prLabel = prNum == "" ? str.prFallback : "PR #${prNum}"
+  let prUrl = "https://github.com/${repoTrim}/pull/${prNum}"
   let ok = pr != null && pr.ok == true
-  let remarks = ok && pr.remarks != null ? pr.remarks : []
+  let empty = ok && pr.empty == true
+  let remarks = ok && !empty && pr.remarks != null ? pr.remarks : []
   let remarkCount = len(remarks)
-  let stateText = pr == null ? "Проверка…" : (!ok ? "Нет связи" : (pr.merged == true ? "Принят" : (pr.state == "open" ? (pr.draft == true ? "Черновик" : "Открыт") : "Закрыт")))
-  let stateColor = pr == null ? muted : (!ok ? yellow : (pr.merged == true ? green : (pr.state == "open" ? accent : red)))
-  let ciText = pr == null || !ok ? "CI: …" : (pr.ci == "success" ? "CI: ✅ пройдено" : (pr.ci == "failure" ? "CI: ❌ ошибка" : (pr.ci == "running" ? "CI: ⏳ идёт" : (pr.ci == "action_required" ? "CI: ⏳ нужно одобрение" : "CI: нет проверок"))))
-  let ciColor = pr == null || !ok ? muted : (pr.ci == "success" ? green : (pr.ci == "failure" ? red : (pr.ci == "action_required" ? yellow : (pr.ci == "running" ? accent : muted))))
-  let remarkWord = remarkCount % 10 == 1 && remarkCount % 100 != 11 ? "замечание" : (remarkCount % 10 >= 2 && remarkCount % 10 <= 4 && (remarkCount % 100 < 12 || remarkCount % 100 > 14) ? "замечания" : "замечаний")
-  let changesText = ok && pr.changes > 0 ? " · требуют исправления: ${pr.changes}" : ""
-  let changesShort = ok && pr.changes > 0 ? "исправить: ${pr.changes}" : ""
-  let updatedAt = ok ? parseTime(pr.updated ?? "") : null
-  let updatedAgo = updatedAt == null ? "" : "${fmtAgo(updatedAt, now)} назад"
+  let stateText = pr == null ? str.checking : (!ok ? str.unavailable : (empty ? str.emptyState : (pr.merged == true ? str.mergedState : (pr.state == "open" ? (pr.draft == true ? str.draftState : str.openState) : str.closedState))))
+  let stateColor = pr == null ? muted : (!ok ? yellow : (empty ? muted : (pr.merged == true ? green : (pr.state == "open" ? accent : red))))
+  let ciText = pr == null || !ok || empty ? str.ciChecking : (pr.ci == "success" ? str.ciSuccess : (pr.ci == "failure" ? str.ciFailure : (pr.ci == "running" ? str.ciRunning : (pr.ci == "action_required" ? str.ciApproval : str.ciNone))))
+  let ciColor = pr == null || !ok || empty ? muted : (pr.ci == "success" ? green : (pr.ci == "failure" ? red : (pr.ci == "action_required" ? yellow : (pr.ci == "running" ? accent : muted))))
+  let changesText = ok && !empty && pr.changes > 0 ? str.changes(pr.changes) : ""
+  let changesShort = ok && !empty && pr.changes > 0 ? str.changesShort(pr.changes) : ""
+  let updatedAt = ok && !empty ? parseTime(pr.updated ?? "") : null
+  let updatedAgo = updatedAt == null ? "" : str.ago(fmtAgo(updatedAt, now))
   let short = (tileHeight ?? 999) < 150
 
   onTap: {
@@ -97,10 +286,20 @@ widget "pr watch" {
     }
 
     if pr == null {
-      Text { text: "Загружаю статус GitHub…"; fontSize: 11; color: muted; align: center }
+      Text { text: str.loading; fontSize: 11; color: muted; align: center }
     } else if !ok {
-      Text { text: "GitHub временно недоступен"; fontSize: 11; fontWeight: 600; color: yellow; align: center }
-      Text { text: "Проверит снова через 10 минут"; fontSize: 9; color: muted; align: center }
+      Text { text: str.offline; fontSize: 11; fontWeight: 600; color: yellow; align: center }
+      Text { text: str.retry; fontSize: 9; color: muted; align: center }
+    } else if empty {
+      Column {
+        fill: width
+        weight: 1
+        gap: 3
+        align: center
+        justify: center
+        Text { text: str.hintTitle; fontSize: short ? 11 : 12; fontWeight: 700; color: foreground; align: center; maxLines: 1 }
+        if !short { Text { text: str.hintText; fontSize: 10; color: muted; align: center; maxLines: 3 } }
+      }
     } else if remarkCount == 0 {
       Column {
         fill: width
@@ -108,10 +307,10 @@ widget "pr watch" {
         gap: 3
         align: center
         justify: center
-        Text { text: "Замечаний пока нет"; fontSize: short ? 11 : 12; fontWeight: 600; color: green; align: center; maxLines: 1 }
+        Text { text: str.noRemarks; fontSize: short ? 11 : 12; fontWeight: 600; color: green; align: center; maxLines: 1 }
         if !short {
           Text {
-            text: pr.merged == true ? "PR принят 🎉" : (pr.state == "open" ? (pr.ci == "action_required" ? "Ждёт одобрения CI мейнтейнером" : "Ждёт проверки или ревью") : "PR закрыт")
+            text: pr.merged == true ? str.merged : (pr.state == "open" ? (pr.ci == "action_required" ? str.waitingApproval : str.waitingReview) : str.closed)
             fontSize: 10
             color: muted
             align: center
@@ -124,7 +323,7 @@ widget "pr watch" {
         fill: width
         gap: 6
         align: center
-        Text { text: "${remarkCount} ${remarkWord}"; fontSize: 11; fontWeight: 700; color: pr.changes > 0 ? yellow : accent; weight: 1; maxLines: 1 }
+        Text { text: str.remarksCount(remarkCount); fontSize: 11; fontWeight: 700; color: pr.changes > 0 ? yellow : accent; weight: 1; maxLines: 1 }
         if changesShort != "" {
           Box {
             padding: [2, 5]
@@ -137,7 +336,7 @@ widget "pr watch" {
 
       if short {
         Text {
-          text: "${remarks[0].author}: ${remarks[0].preview == "" ? "(без текста)" : remarks[0].preview}"
+          text: "${remarks[0].author}: ${remarks[0].preview == "" ? str.noText : remarks[0].preview}"
           fontSize: 10
           color: foreground
           maxLines: 1
@@ -158,7 +357,7 @@ widget "pr watch" {
               align: center
               Text { text: "@${r.author}"; fontSize: 9; fontWeight: 700; color: accent; maxLines: 1 }
               Text {
-                text: r.kind == "review" ? (r.state == "CHANGES_REQUESTED" ? "ревью · исправить" : (r.state == "APPROVED" ? "ревью · принято" : "ревью")) : (r.kind == "line" ? "к строке" : "комментарий")
+                text: r.kind == "review" ? (r.state == "CHANGES_REQUESTED" ? str.reviewFix : (r.state == "APPROVED" ? str.reviewOk : str.review)) : (r.kind == "line" ? str.line : str.comment)
                 fontSize: 9
                 color: r.state == "CHANGES_REQUESTED" ? yellow : muted
                 weight: 1
@@ -168,12 +367,12 @@ widget "pr watch" {
             if r.path != "" {
               Text { text: r.path; fontSize: 8; font: mono; color: muted; maxLines: 1 }
             }
-            Text { text: r.preview == "" ? "(без текста)" : r.preview; fontSize: 10; color: foreground; maxLines: 2 }
+            Text { text: r.preview == "" ? str.noText : r.preview; fontSize: 10; color: foreground; maxLines: 2 }
           }
         }
 
         if remarkCount > 2 {
-          Text { text: "Ещё ${remarkCount - 2} — откройте карточку"; fontSize: 9; color: accent; align: center; maxLines: 1 }
+          Text { text: str.more(remarkCount - 2); fontSize: 9; color: accent; align: center; maxLines: 1 }
         }
       }
     }
@@ -189,7 +388,7 @@ widget "pr watch" {
         border: 1
         borderColor: alpha(accent, 0.55)
         onTap: refresh()
-        Text { text: "⟳ Обновить"; fontSize: 10; fontWeight: 600; color: foreground; align: center; maxLines: 1 }
+        Text { text: str.refresh; fontSize: 10; fontWeight: 600; color: foreground; align: center; maxLines: 1 }
       }
       Box {
         weight: 1
@@ -199,7 +398,7 @@ widget "pr watch" {
         border: 1
         borderColor: accent
         onTap: url(prUrl)
-        Text { text: "Открыть ↗"; fontSize: 10; fontWeight: 600; color: accent; align: center; maxLines: 1 }
+        Text { text: str.open; fontSize: 10; fontWeight: 600; color: accent; align: center; maxLines: 1 }
       }
     }
   }
@@ -233,14 +432,14 @@ widget "pr watch" {
       }
 
       if updatedAgo != "" {
-        Text { text: "Последнее изменение PR: ${updatedAgo}"; fontSize: 10; color: muted; align: center }
+        Text { text: str.lastChange(updatedAgo); fontSize: 10; color: muted; align: center }
       }
 
       Row {
         fill: width
         gap: 8
-        Button { text: "⟳ Обновить"; weight: 1; onTap: refresh() }
-        Button { text: "Открыть PR ↗"; weight: 1; color: accent; onTap: url(prUrl) }
+        Button { text: str.refresh; weight: 1; onTap: refresh() }
+        Button { text: str.openPr; weight: 1; color: accent; onTap: url(prUrl) }
       }
 
       Column {
@@ -251,11 +450,11 @@ widget "pr watch" {
         background: surface
         border: 1
         borderColor: alpha(border, 0.5)
-        Text { text: "Какой PR отслеживать"; fontSize: 12; fontWeight: 600; color: foreground }
-        Text { text: "Репозиторий (owner/repo)"; fontSize: 9; color: muted }
+        Text { text: str.watchPr; fontSize: 12; fontWeight: 600; color: foreground }
+        Text { text: str.repoLabel; fontSize: 9; color: muted }
         Input {
           text: editRepo
-          placeholder: "owner/repo"
+          placeholder: str.repoPlaceholder
           onChange: editRepo = value
           onSubmit: {
             let r = trim(value)
@@ -265,10 +464,10 @@ widget "pr watch" {
             }
           }
         }
-        Text { text: "Номер PR"; fontSize: 9; color: muted }
+        Text { text: str.numberLabel; fontSize: 9; color: muted }
         Input {
           text: editPr
-          placeholder: "1350"
+          placeholder: str.numberPlaceholder
           onChange: editPr = value
           onSubmit: {
             let n = trim(value)
@@ -294,14 +493,27 @@ widget "pr watch" {
               refresh()
             }
           }
-          Text { text: "Применить"; fontSize: 11; fontWeight: 700; color: accent; align: center }
+          Text { text: str.apply; fontSize: 11; fontWeight: 700; color: accent; align: center }
         }
       }
 
       if pr == null {
-        Text { text: "Загружаю статус GitHub…"; fontSize: 12; color: muted; align: center }
+        Text { text: str.loading; fontSize: 12; color: muted; align: center }
       } else if !ok {
-        Text { text: "GitHub временно недоступен. Попробуйте обновить позже."; fontSize: 12; color: yellow; align: center }
+        Text { text: str.offline; fontSize: 12; color: yellow; align: center }
+      } else if empty {
+        Column {
+          fill: width
+          gap: 4
+          padding: [18, 12]
+          radius: 12
+          background: alpha(accent, 0.08)
+          border: 1
+          borderColor: alpha(accent, 0.35)
+          align: center
+          Text { text: str.hintTitle; fontSize: 15; fontWeight: 700; color: foreground; align: center }
+          Text { text: str.hintText; fontSize: 12; color: muted; align: center }
+        }
       } else if remarkCount == 0 {
         Column {
           fill: width
@@ -312,16 +524,16 @@ widget "pr watch" {
           border: 1
           borderColor: alpha(green, 0.35)
           align: center
-          Text { text: "Замечаний пока нет"; fontSize: 15; fontWeight: 700; color: green; align: center }
+          Text { text: str.noRemarks; fontSize: 15; fontWeight: 700; color: green; align: center }
           Text {
-            text: pr.merged == true ? "PR принят 🎉" : (pr.state == "open" ? (pr.ci == "action_required" ? "CI ждёт одобрения мейнтейнером" : "PR ждёт проверки или ревью") : "PR закрыт")
+            text: pr.merged == true ? str.merged : (pr.state == "open" ? (pr.ci == "action_required" ? str.waitingApproval : str.waitingReview) : str.closed)
             fontSize: 12
             color: muted
             align: center
           }
         }
       } else {
-        Text { text: "${remarkCount} ${remarkWord}${changesText}"; fontSize: 12; fontWeight: 600; color: pr.changes > 0 ? yellow : accent }
+        Text { text: "${str.remarksCount(remarkCount)}${changesText}"; fontSize: 12; fontWeight: 600; color: pr.changes > 0 ? yellow : accent }
 
         for r in remarks key r.url {
           Column {
@@ -339,7 +551,7 @@ widget "pr watch" {
               align: center
               Text { text: "@${r.author}"; fontSize: 12; fontWeight: 700; color: accent; maxLines: 1 }
               Text {
-                text: r.kind == "review" ? (r.state == "CHANGES_REQUESTED" ? "ревью · требуют исправить" : (r.state == "APPROVED" ? "ревью · одобрено" : "ревью")) : (r.kind == "line" ? "комментарий к строке" : "комментарий")
+                text: r.kind == "review" ? (r.state == "CHANGES_REQUESTED" ? str.reviewFix : (r.state == "APPROVED" ? str.reviewOk : str.review)) : (r.kind == "line" ? str.line : str.comment)
                 fontSize: 10
                 color: r.state == "CHANGES_REQUESTED" ? yellow : muted
                 weight: 1
@@ -351,10 +563,10 @@ widget "pr watch" {
               Text { text: r.path; fontSize: 10; font: mono; color: muted; maxLines: 2 }
             }
 
-            Text { text: r.body == "" ? "(без текста)" : r.body; fontSize: 12; color: foreground; maxLines: 16 }
+            Text { text: r.body == "" ? str.noText : r.body; fontSize: 12; color: foreground; maxLines: 16 }
 
             if r.url != "" {
-              Button { text: "Открыть комментарий ↗"; color: muted; onTap: url(r.url) }
+              Button { text: str.openComment; color: muted; onTap: url(r.url) }
             }
           }
         }
