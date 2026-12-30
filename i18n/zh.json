@@ -626,10 +626,10 @@
     },
     "cbarland/astroterm": {
       "name": "astroterm",
-      "description": "交互式 Astroterm 星图，启动时按 IP 定位，可手动输入坐标并保存显示设置。",
+      "description": "交互式 Astroterm 星图，启动时按手机或 IP 定位，可手动输入坐标并保存显示设置。",
       "source": {
         "name": "astroterm",
-        "description": "Interactive Astroterm sky map with startup IP location, manual coordinates, and saved display settings."
+        "description": "Interactive Astroterm sky map with startup phone or IP location, manual coordinates, and saved display settings."
       }
     },
     "cbarland/codex-quota-compact": {
@@ -1218,10 +1218,10 @@
     },
     "fresh3nough/data-centers": {
       "name": "数据中心",
-      "description": "最近的大型数据中心：霓虹电网图形、建设动态和 AI 超大规模数据中心新闻。按城市或 IP 定位。",
+      "description": "最近的大型数据中心：霓虹电网图形、建设动态和 AI 超大规模数据中心新闻。按城市、手机或 IP 定位。",
       "source": {
         "name": "data centers",
-        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City or IP location."
+        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City, phone or IP location."
       }
     },
     "fresh3nough/doomsday-clock": {
@@ -1258,10 +1258,10 @@
     },
     "fresh3nough/local-news": {
       "name": "本地新闻",
-      "description": "本地及全国头条——霓虹赛博朋克卡片。按邮编/城市或 IP 定位；Fox、NBC、CNN、Breitbart、The Hill、NY Post",
+      "description": "本地及全国头条——霓虹赛博朋克卡片。按邮编/城市、手机或 IP 定位；Fox、NBC、CNN、Breitbart、The Hill、NY Post",
       "source": {
         "name": "local news",
-        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
+        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city, phone or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
       }
     },
     "fresh3nough/pelosi-trades": {
@@ -3618,10 +3618,10 @@
     },
     "salmun-nister/sunswitch": {
       "name": "sunswitch",
-      "description": "根据日出日落自动切换 Omarchy 主题。完全离线运行。选择白天/夜间主题并设置坐标（或按时区估算）。",
+      "description": "根据日出日落自动切换 Omarchy 主题。完全离线运行。选择白天/夜间主题并设置坐标（或使用手机位置、时区）。",
       "source": {
         "name": "sunswitch",
-        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use timezone approximation)."
+        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use the phone's location, or its timezone)."
       }
     },
     "samthambad/sg-psi": {
@@ -3722,10 +3722,10 @@
     },
     "simonschubert/air-and-pollen": {
       "name": "空气与花粉",
-      "description": "你所在地的空气质量和今日花粉，数据来自 Open-Meteo（Copernicus），通过 IP 或输入的城市经 wttr.in 定位。点按查看未来 24 小时、各项污染物和所有花粉类型",
+      "description": "你所在地的空气质量和今日花粉，数据来自 Open-Meteo（Copernicus），通过手机、IP 或输入的城市经 wttr.in 定位。点按查看未来 24 小时、各项污染物和所有花粉类型",
       "source": {
         "name": "air and pollen",
-        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
+        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by the phone, its IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
       }
     },
     "simonschubert/analog-clock": {
@@ -3826,10 +3826,10 @@
     },
     "simonschubert/forecast": {
       "name": "天气预报",
-      "description": "三天天气预报，附逐小时气温曲线，通过 IP 或输入的城市定位，数据来自 wttr.in",
+      "description": "三天天气预报，附逐小时气温曲线，通过手机、IP 或输入的城市定位，数据来自 wttr.in",
       "source": {
         "name": "forecast",
-        "description": "Three-day weather forecast with an hourly temperature curve, located by IP or a city you type, via wttr.in"
+        "description": "Three-day weather forecast with an hourly temperature curve, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/free-games": {
@@ -4042,10 +4042,10 @@
     },
     "simonschubert/sun-and-moon": {
       "name": "日月",
-      "description": "日出、日落、剩余日照时长和今晚月相，按 IP 或你输入的城市定位（经由 wttr.in）",
+      "description": "日出、日落、剩余日照时长和今晚月相，按手机、IP 或你输入的城市定位（经由 wttr.in）",
       "source": {
         "name": "sun and moon",
-        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by IP or a city you type, via wttr.in"
+        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/today": {

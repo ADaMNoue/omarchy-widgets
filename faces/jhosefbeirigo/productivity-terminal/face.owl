@@ -1,7 +1,7 @@
 face "productivity terminal" {
   // Baseada na face "terminal", de SimonSchubert (licença MIT).
   // Notas e lembretes ficam em ~/.terminal-notes; no foco, os apps de "distracting" somem.
-  meta { owl: 19; description: "A productivity terminal in Portuguese: apps within thumb reach, agenda, notes with reminders, voice input, focus mode, media controls and quick search"; version: "1.0.2"; license: "MIT"; category: "productivity" }
+  meta { owl: 19; description: "A productivity terminal in Portuguese: apps within thumb reach, agenda, notes with reminders, voice input, focus mode, media controls and quick search"; version: "1.0.3"; license: "MIT"; category: "productivity" }
 
   source modes = android.modes
   statusBar: false
@@ -13,7 +13,9 @@ face "productivity terminal" {
   source n = android.notifications
   source apps = android.apps
   source cal = android.calendar
-  source wx = http("https://wttr.in/?format=j1&lang=pt") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1&lang=pt" : "https://wttr.in/?format=j1&lang=pt") every 30m timeout 10s json
   source notesFile = file("~/.terminal-notes")
   source media = android.media
   source said = android.speech

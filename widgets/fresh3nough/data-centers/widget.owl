@@ -1,10 +1,10 @@
 widget "data centers" {
   meta {
-    description: "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City or IP location."
-    version: "1.7.1"
+    description: "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City, phone or IP location."
+    version: "1.7.2"
     license: "MIT"
     category: "world"
-    owl: 8
+    owl: 18
   }
   size: 6x4
   minSize: 2x2
@@ -40,8 +40,9 @@ widget "data centers" {
   state tab = "build" persist
   let qCity = city.replace("%", "%25").replace("+", "%2B").replace("/", "%2F").replace("?", "%3F").replace("#", "%23").replace("&", "%26").replace("'", "%27").replace(" ", "+")
   let q = city != "" ? qCity : ""
-  // City when set; bare wttr.in falls back to IP.
-  source wx = http("https://wttr.in/${q}?format=j1") every 30m timeout 10s json
+  // City when set, else where the phone is, once location is allowed; bare wttr.in falls back to IP.
+  source here = android.location
+  source wx = http(q != "" ? "https://wttr.in/${q}?format=j1" : here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   let area = wx.nearest_area[0]
   let lat = num(area.latitude)
   let lon = num(area.longitude)
@@ -449,7 +450,7 @@ OWLDC
       padding: 8
     Input {
       text: city
-      placeholder: "city · empty = IP"
+      placeholder: "city · empty = here"
       onSubmit: { city = trim(value); refresh() }
     }
     Column {
@@ -519,7 +520,7 @@ OWLDC
         }
       }
 
-      Text { text: "location · ${city != "" ? city : "IP/wttr"} · news via google news"; style: label; color: textDim }
+      Text { text: "location · ${city != "" ? city : here.available ? "phone" : "IP/wttr"} · news via google news"; style: label; color: textDim }
     }
     }
   }

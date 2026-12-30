@@ -4,7 +4,7 @@ widget "globe" {
   padding: 0
   background: #07071a
 
-  meta { owl: 24; description: "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon, the Sun, 5000 real stars and constellation lines named in Latin, English or Russian. Random events."; version: "1.5.1"; license: "MIT"; category: "fun" }
+  meta { owl: 24; description: "An 8-bit Earth with live day and night, hurricanes, lightning, the Moon, the Sun, 5000 real stars and constellation lines named in Latin, English or Russian. Random events."; version: "1.5.2"; license: "MIT"; category: "fun" }
 
   // The map: 216x108 pixels of land and sea from Natural Earth and NASA's Blue Marble, in a retro palette,
   // and under it, in the same image, NASA's city lights at night in four steps.
@@ -61,6 +61,13 @@ widget "globe" {
       locLon = here.lon
       locAt = here.time ?? now
     }
+  }
+
+  // Until the phone has given a place, its IP's: locAt stays 0, so the phone's own replaces it.
+  source ipGeo = http(!locAt && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  when !locAt && ipGeo.latitude != null {
+    locLat = ipGeo.latitude
+    locLon = ipGeo.longitude
   }
 
   // The view: null follows the marker (or the time zone until there is one).

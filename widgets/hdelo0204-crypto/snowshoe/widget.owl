@@ -1,5 +1,5 @@
 widget "snowshoe" {
-  meta { owl: 19; description: "A pixel snowshoe hare in a forest that follows the seasons: blossom, summer green, falling leaves, snow. Its coat turns white in winter. Pet, tickle, scritch and feed it"; version: "1.0.1"; license: "MIT"; category: "pets" }
+  meta { owl: 19; description: "A pixel snowshoe hare in a forest that follows the seasons: blossom, summer green, falling leaves, snow. Its coat turns white in winter. Pet, tickle, scritch and feed it"; version: "1.0.2"; license: "MIT"; category: "pets" }
   size: 3x3
   minSize: 2x2
   padding: 0
@@ -38,7 +38,9 @@ widget "snowshoe" {
   state dragX = 0
 
   // The weather where the phone is (by IP), as one line of text.
-  source wx = http(weather == "auto" ? "https://wttr.in/?format=%C" : null) every 1h timeout 10s status
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null || weather != "auto" ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=%C" : "https://wttr.in/?format=%C") every 1h timeout 10s status
 
   // ---- Season: 0 spring, 1 summer, 2 fall, 3 winter ---------------------------
   let month = num(fmtTime(now, "M", null, "en")) ?? 12

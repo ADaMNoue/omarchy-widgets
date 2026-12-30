@@ -39,7 +39,7 @@ notifications (for the letters and the song). Those two are asked for by a tap o
 stays on the phone; it keeps only the apps you hold on to and your choice of hours.
 
 The weather comes from [wttr.in](https://wttr.in), asked at most every half hour while your home screen shows, more often
-only when it doesn't answer. It guesses the place from your internet address, so a VPN moves it. Without a network the last
+only when it doesn't answer. It gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. Without a network the last
 answer stays for up to six hours.
 
 The colors are your theme's, light or dark; words that would be hard to read in a theme are made lighter or darker. When

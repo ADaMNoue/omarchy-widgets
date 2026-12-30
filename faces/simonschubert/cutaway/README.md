@@ -18,8 +18,8 @@ A submarine cut open on your home screen. The plating slides off as you arrive, 
 - On its side the phone shows a longer piece of the boat, with two decks.
 
 Messages and music need notification access, which a tap in the radio room asks for. The calendar is asked for by a tap on
-the chart. The weather comes from [wttr.in](https://wttr.in), which guesses the place from your internet address, so a VPN
-moves it. The colors stay the same whatever the theme.
+the chart. The weather comes from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The colors stay the same whatever the theme.
 
 The app drawer to go with it is the `cutaway` panel: the same boat from above.
 

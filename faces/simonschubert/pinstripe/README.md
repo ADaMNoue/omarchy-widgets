@@ -12,7 +12,8 @@ dock.
   message, and About this phone, behind the drive.
 
 Music and messages need notification access, which a tap on the player asks for. The weather comes from
-[wttr.in](https://wttr.in), which guesses the place from your internet address, so a VPN moves it. The page has its own
+[wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The page has its own
 colors whatever the theme.
 
 The app drawer to go with it is the `pinstripe` panel, in the store's panels.

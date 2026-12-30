@@ -4,9 +4,9 @@ widget "LCD Digital Clock" {
   padding: 0
 
   meta {
-    owl: 5
+    owl: 18
     description: "A retro seven-segment LCD clock with authentic chamfered segments, system language detection, and clean calculator typography."
-    version: "2.0.1"
+    version: "2.0.2"
     author: "Madmasx"
     license: "MIT"
     category: "time"
@@ -15,9 +15,12 @@ widget "LCD Digital Clock" {
   source now = clock every 1s
   source sys = android.system every 5m
 
-  // Live weather + terrain altitude for the current zone, from IP geolocation.
-  requires { pacman: ["curl", "jq"] }
-  source met = cmd('G=$(curl -sf https://ipwho.is/); curl -sf "https://api.open-meteo.com/v1/forecast?latitude=$(printf %s "$G" | jq -r .latitude)&longitude=$(printf %s "$G" | jq -r .longitude)&current=temperature_2m,weather_code&timezone=auto"') every 20m json timeout 25s
+  // Live weather + terrain altitude for where the phone is, once location is allowed, else from IP geolocation.
+  source here = android.location
+  source geo = http(here == null || here.available ? null : "https://ipwho.is/") every 24h json timeout 15s
+  let wxLat = here.available ? here.lat : geo.latitude
+  let wxLon = here.available ? here.lon : geo.longitude
+  source met = http(wxLat == null || wxLon == null ? null : "https://api.open-meteo.com/v1/forecast?latitude=${fixed(wxLat, 2)}&longitude=${fixed(wxLon, 2)}&current=temperature_2m,weather_code&timezone=auto") every 20m json timeout 25s
 
   // ---- Detección del idioma del sistema ----
   let rawLocale = sys == null ? "" : (sys.locale ?? "")

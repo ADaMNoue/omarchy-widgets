@@ -6,7 +6,7 @@ face "neon coast" {
   meta {
     owl: 24
     description: "A synthwave night drive: a chrome clock over a striped sun, a road that speeds up with your music, and a dashboard with fuel, tape, messages and apps. Matches the neon coast app drawer"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "fun"
   }
@@ -62,7 +62,9 @@ face "neon coast" {
   source al = android.alarm
   source modes = android.modes
   source drawer = android.drawer
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   state glowPick = 0 persist
 

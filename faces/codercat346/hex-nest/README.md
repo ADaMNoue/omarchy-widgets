@@ -38,7 +38,7 @@ The mode toggle keeps one-finger launching and two-finger navigation from fighti
 
 The collapsible deck shows:
 
-- Weather for the network's approximate location.
+- Weather for where the phone is, or the network's approximate location.
 - Battery, memory, storage, CPU, display and thermal status.
 - Notification and app-update counts.
 - A nominal/attention state indicator.
@@ -47,7 +47,7 @@ Tap **â–¾ COMMAND DECK** to collapse it and give the nest the full page. Tap **â
 
 ## Data and privacy
 
-The face runs no shell commands and installs no packages. Weather is requested from `https://wttr.in/?format=j1`, which chooses an approximate location from the network request; no coordinates, account details or API keys are stored in the face.
+The face runs no shell commands and installs no packages. Weather is requested from `https://wttr.in`: for the phone's coordinates, rounded to about 1 km, once location is allowed, and otherwise for the approximate location of the network request. No coordinates, account details or API keys are stored in the face.
 
 The notification source is used only to display the local notification count. Notification contents are not rendered, written to disk or sent anywhere. App names, icons and usage scores stay inside Omalauncher and are used only to build the local ranking. Banking apps and Java runtime utilities are filtered out of the glanceable field.
 

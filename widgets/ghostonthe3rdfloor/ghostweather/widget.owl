@@ -14,7 +14,7 @@ widget "ghostweather" {
   meta {
     owl: 29
     description: "Dot-matrix weather: current conditions, a four-hour outlook, radar, 24 hours and settings, with subtle animated weather effects. Open-Meteo, OpenWeatherMap, Google Weather, wttr.in."
-    version: "1.5.2"
+    version: "1.5.3"
     license: "MIT"
     category: "world"
   }
@@ -35,62 +35,65 @@ widget "ghostweather" {
 
   source now = clock every 1m
   source here = android.location
+  // Where the weather is for: the phone's own location, once it is allowed, else its IP's.
+  source ipGeo = http(here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let at = here.lat != null ? here : ipGeo.latitude != null ? {granted: true, lat: ipGeo.latitude, lon: ipGeo.longitude, byIp: true} : here
 
   // A readable place name for the phone's approximate coordinates.
   source place = http(
-    here.lat == null ? null
-      : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 4)}&longitude=${fixed(here.lon, 4)}&localityLanguage=${enc(lang())}"
+    at.lat == null ? null
+      : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(at.lat, 4)}&longitude=${fixed(at.lon, 4)}&localityLanguage=${enc(lang())}"
   ) every 24h timeout 10s json
 
   // Open-Meteo: no key, true hourly data, and the units requested up front.
   source om = http(
-    provider == "open-meteo" && here.lat != null
-      ? "https://api.open-meteo.com/v1/forecast?latitude=${fixed(here.lat, 4)}&longitude=${fixed(here.lon, 4)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,relative_humidity_2m,apparent_temperature,visibility,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,precipitation_probability_max&timezone=auto&forecast_days=2&temperature_unit=${unitChoice == "F" ? "fahrenheit" : "celsius"}&wind_speed_unit=${unitChoice == "F" ? "mph" : "kmh"}"
+    provider == "open-meteo" && at.lat != null
+      ? "https://api.open-meteo.com/v1/forecast?latitude=${fixed(at.lat, 4)}&longitude=${fixed(at.lon, 4)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,relative_humidity_2m,apparent_temperature,visibility,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,precipitation_probability_max&timezone=auto&forecast_days=2&temperature_unit=${unitChoice == "F" ? "fahrenheit" : "celsius"}&wind_speed_unit=${unitChoice == "F" ? "mph" : "kmh"}"
       : null
   ) every 24h timeout 15s json status
 
   // wttr.in: one request, with its forecast in three-hour steps.
   source wttr = http(
-    provider == "wttr" && here.lat != null
-      ? "https://wttr.in/${fixed(here.lat, 4)},${fixed(here.lon, 4)}?format=j1&lang=${enc(lang())}"
+    provider == "wttr" && at.lat != null
+      ? "https://wttr.in/${fixed(at.lat, 4)},${fixed(at.lon, 4)}?format=j1&lang=${enc(lang())}"
       : null
   ) every 24h timeout 15s json status
 
   // OpenWeatherMap's key-friendly current and five-day/three-hour endpoints.
   source owm = http(
-    provider == "openweathermap" && owmKey != null && here.lat != null
-      ? "https://api.openweathermap.org/data/2.5/weather?lat=${fixed(here.lat, 4)}&lon=${fixed(here.lon, 4)}&appid=${enc(owmKey)}&units=${unitChoice == "F" ? "imperial" : "metric"}&lang=${enc(lang())}"
+    provider == "openweathermap" && owmKey != null && at.lat != null
+      ? "https://api.openweathermap.org/data/2.5/weather?lat=${fixed(at.lat, 4)}&lon=${fixed(at.lon, 4)}&appid=${enc(owmKey)}&units=${unitChoice == "F" ? "imperial" : "metric"}&lang=${enc(lang())}"
       : null
   ) every 24h timeout 15s json status
 
   source owmForecast = http(
-    provider == "openweathermap" && owmKey != null && here.lat != null
-      ? "https://api.openweathermap.org/data/2.5/forecast?lat=${fixed(here.lat, 4)}&lon=${fixed(here.lon, 4)}&appid=${enc(owmKey)}&units=${unitChoice == "F" ? "imperial" : "metric"}&lang=${enc(lang())}"
+    provider == "openweathermap" && owmKey != null && at.lat != null
+      ? "https://api.openweathermap.org/data/2.5/forecast?lat=${fixed(at.lat, 4)}&lon=${fixed(at.lon, 4)}&appid=${enc(owmKey)}&units=${unitChoice == "F" ? "imperial" : "metric"}&lang=${enc(lang())}"
       : null
   ) every 24h timeout 15s json status
 
   // Google Maps Platform Weather API: current conditions, 24 hourly rows and today.
   source googleCurrent = http(
-    provider == "google" && googleKey != null && here.lat != null
-      ? "https://weather.googleapis.com/v1/currentConditions:lookup?key=${enc(googleKey)}&location.latitude=${fixed(here.lat, 4)}&location.longitude=${fixed(here.lon, 4)}&unitsSystem=${unitChoice == "F" ? "IMPERIAL" : "METRIC"}&languageCode=${enc(lang())}"
+    provider == "google" && googleKey != null && at.lat != null
+      ? "https://weather.googleapis.com/v1/currentConditions:lookup?key=${enc(googleKey)}&location.latitude=${fixed(at.lat, 4)}&location.longitude=${fixed(at.lon, 4)}&unitsSystem=${unitChoice == "F" ? "IMPERIAL" : "METRIC"}&languageCode=${enc(lang())}"
       : null
   ) every 24h timeout 15s json status
 
   source googleHours = http(
-    provider == "google" && googleKey != null && here.lat != null
-      ? "https://weather.googleapis.com/v1/forecast/hours:lookup?key=${enc(googleKey)}&location.latitude=${fixed(here.lat, 4)}&location.longitude=${fixed(here.lon, 4)}&unitsSystem=${unitChoice == "F" ? "IMPERIAL" : "METRIC"}&languageCode=${enc(lang())}&hours=24&pageSize=24"
+    provider == "google" && googleKey != null && at.lat != null
+      ? "https://weather.googleapis.com/v1/forecast/hours:lookup?key=${enc(googleKey)}&location.latitude=${fixed(at.lat, 4)}&location.longitude=${fixed(at.lon, 4)}&unitsSystem=${unitChoice == "F" ? "IMPERIAL" : "METRIC"}&languageCode=${enc(lang())}&hours=24&pageSize=24"
       : null
   ) every 24h timeout 15s json status
 
   source googleDays = http(
-    provider == "google" && googleKey != null && here.lat != null
-      ? "https://weather.googleapis.com/v1/forecast/days:lookup?key=${enc(googleKey)}&location.latitude=${fixed(here.lat, 4)}&location.longitude=${fixed(here.lon, 4)}&unitsSystem=${unitChoice == "F" ? "IMPERIAL" : "METRIC"}&languageCode=${enc(lang())}&days=1&pageSize=1"
+    provider == "google" && googleKey != null && at.lat != null
+      ? "https://weather.googleapis.com/v1/forecast/days:lookup?key=${enc(googleKey)}&location.latitude=${fixed(at.lat, 4)}&location.longitude=${fixed(at.lon, 4)}&unitsSystem=${unitChoice == "F" ? "IMPERIAL" : "METRIC"}&languageCode=${enc(lang())}&days=1&pageSize=1"
       : null
   ) every 24h timeout 15s json status
 
   // RainViewer's frame list is only read while the radar tab is open.
   source radar = http(
-    tab == "radar" && here.lat != null ? "https://api.rainviewer.com/public/weather-maps.json" : null
+    tab == "radar" && at.lat != null ? "https://api.rainviewer.com/public/weather-maps.json" : null
   ) every 10m timeout 10s json status
 
   let providerName = get({
@@ -286,8 +289,8 @@ widget "ghostweather" {
     : provider == "wttr" ? wc != null
     : provider == "openweathermap" ? owc != null
     : gc != null
-  let statusText = here == null ? "locating…"
-    : !here.granted ? "location needed"
+  let statusText = at == null ? "locating…"
+    : !at.granted ? "location needed"
     : missingKey ? "API key needed"
     : ready ? (selected.ok ? "updated ${fmtAgo(lastUpdated, now)}" : "offline")
     : (selected == null ? "loading…" : "offline")
@@ -589,11 +592,11 @@ widget "ghostweather" {
   // so the map and radar tiles line up without needing a helper process.
   let mapZoom = 7
   let mapScale = pow(2, mapZoom)
-  let mapLat = rad(clamp(here.lat ?? 0, -85, 85))
+  let mapLat = rad(clamp(at.lat ?? 0, -85, 85))
   let mercArg = tan(mapLat) + 1 / cos(mapLat)
   let mercZ = (mercArg - 1) / (mercArg + 1)
   let mercLog = 2 * sum(range(24).map(k => pow(mercZ, 2 * k + 1) / (2 * k + 1)))
-  let mercX = ((here.lon ?? 0) + 180) / 360 * mapScale
+  let mercX = ((at.lon ?? 0) + 180) / 360 * mapScale
   let mercY = (1 - mercLog / pi) / 2 * mapScale
   let tileX = floor(mercX)
   let tileY = floor(mercY)
@@ -947,7 +950,7 @@ widget "ghostweather" {
           Column {
             fill: width
             gap: 12
-            if here == null || !here.granted {
+            if at == null || !at.granted {
               Column {
                 fill: width
                 gap: 8
@@ -1015,7 +1018,7 @@ widget "ghostweather" {
                 Stat { label: "SUNSET"; value: sunset; tint: orange; weight: 1 }
               }
               Text { text: "${providerName} · every ${updateHours}h · ${statusText}"; style: label; color: muted; maxLines: 2 }
-            } else if !missingKey && here != null && here.granted {
+            } else if !missingKey && at != null && at.granted {
               Text { text: statusText; style: body; color: muted }
             }
           }
@@ -1023,7 +1026,7 @@ widget "ghostweather" {
           Column {
             fill: width
             gap: 10
-            if here == null || !here.granted {
+            if at == null || !at.granted {
               Text { text: "Allow location in Settings to center the radar."; style: body; color: muted }
               Button { text: "open settings"; onTap: tab = "settings" }
             } else {
@@ -1071,7 +1074,7 @@ widget "ghostweather" {
               Row {
                 gap: 8
                 Button { text: "refresh radar"; onTap: refresh() }
-                Button { text: "open live radar ↗"; color: accent; onTap: url("https://www.rainviewer.com/weather/maps/zoom=7&lat=${fixed(here.lat, 4)}&lon=${fixed(here.lon, 4)}") }
+                Button { text: "open live radar ↗"; color: accent; onTap: url("https://www.rainviewer.com/weather/maps/zoom=7&lat=${fixed(at.lat, 4)}&lon=${fixed(at.lon, 4)}") }
               }
             }
           }
@@ -1166,7 +1169,7 @@ widget "ghostweather" {
               radius: 10 * corners
               background: alpha(surface, 0.58)
               Text { text: "LOCATION"; font: lcd; fontSize: 14; fontWeight: 700; color: accent; maxLines: 1 }
-              Text { text: here == null ? "reading location…" : (here.granted ? "${placeName} · ${fixed(here.lat, 3)}, ${fixed(here.lon, 3)} · ±${round(here.accuracy)} m" : "approximate location is not allowed yet"); style: small; color: muted; maxLines: 3 }
+              Text { text: at == null ? "reading location…" : (at.granted ? "${placeName} · ${fixed(at.lat, 3)}, ${fixed(at.lon, 3)}${at.byIp ? " · by IP" : " · ±${round(at.accuracy)} m"}" : "approximate location is not allowed yet"); style: small; color: muted; maxLines: 3 }
               Row {
                 gap: 8
                 Button { text: here != null && here.granted ? "try again" : "use my location"; onTap: { if here != null && here.granted { refresh() } else { location("request") } } }

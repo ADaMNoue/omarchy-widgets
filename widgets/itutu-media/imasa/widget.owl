@@ -2,7 +2,7 @@ widget "IMASA" {
   size: 6x3
   minSize: 6x3
   requires { pacman: [] }
-  meta { description: "IMASA: system clock, the KHGT Hijri calendar and Muhammadiyah prayer times, with a cache and notifications. In Indonesian"; version: "0.21.3"; license: "MIT"; category: "time"; owl: 11 }
+  meta { description: "IMASA: system clock, the KHGT Hijri calendar and Muhammadiyah prayer times, with a cache and notifications. In Indonesian"; version: "0.21.4"; license: "MIT"; category: "time"; owl: 18 }
 
   state city = "" persist
   state lat = 0 persist
@@ -135,6 +135,24 @@ widget "IMASA" {
   let responseMatches = requestedKey == requestKey
   let responseReady = responseValid && responseMatches
 
+  // Tanpa kota pilihan: lokasi ponsel bila izinnya sudah ada, selain itu menurut IP. Mengikuti ponsel hanya bila
+  // pindah lebih dari kira-kira 5 km, supaya jadwal tidak diminta ulang terus.
+  let autoPlace = !hasLocation || locationSource == "gps" || locationSource == "ip"
+  source here = android.location
+  source ipGeo = http((!hasLocation || locationSource == "ip") && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let autoSpot = !autoPlace ? null
+    : here.available ? {lat: num(fixed(here.lat, 2)), lng: num(fixed(here.lon, 2)), name: "Lokasi ponsel", zone: "", from: "gps"}
+    : locationSource != "gps" && ipGeo.latitude != null ? {lat: ipGeo.latitude, lng: ipGeo.longitude, name: ipGeo.city ?? "Lokasi IP", zone: ipGeo.timezone.id ?? "", from: "ip"} : null
+  on autoSpot first {
+    if value != null && (!hasLocation || locationSource != value.from || abs(value.lat - lat) > 0.05 || abs(value.lng - lng) > 0.05) {
+      city = value.name
+      lat = value.lat
+      lng = value.lng
+      locationTimezone = value.zone
+      locationSource = value.from
+      requestedKey = ""
+    }
+  }
   when hasLocation && requestKey != requestedKey {
     requestedKey = requestKey
     retryAt = 0

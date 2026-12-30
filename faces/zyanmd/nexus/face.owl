@@ -1,9 +1,9 @@
 face "nexus" {
 
   meta {
-    owl: 10
+    owl: 18
     description: "An elegant, minimalist Arch Linux dashboard with precision typography, day progress, system vitals, online quotes, and app launcher"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "system"
   }
@@ -20,7 +20,9 @@ face "nexus" {
   source modes = android.modes
   source apps = android.apps
   source pkgs = cmd("pacman -Qq | wc -l") every 30m
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   source q = http("https://dummyjson.com/quotes/random") every 1h timeout 10s json
 
   let font = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"

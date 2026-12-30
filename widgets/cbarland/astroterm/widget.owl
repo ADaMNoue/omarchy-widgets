@@ -4,9 +4,9 @@ widget "astroterm" {
   padding: 8
 
   meta {
-    owl: 6
-    description: "Interactive Astroterm sky map with startup IP location, manual coordinates, and saved display settings."
-    version: "1.6"
+    owl: 18
+    description: "Interactive Astroterm sky map with startup phone or IP location, manual coordinates, and saved display settings."
+    version: "1.6.1"
     license: "MIT"
     category: "world"
   }
@@ -23,7 +23,17 @@ widget "astroterm" {
   let geo = locationResponse == "" ? null : parseJson(locationResponse)
   let detected = geo.success && geo.latitude != null && geo.longitude != null ? geo : null
   // One lookup per widget startup; ordinary taps and setting changes do not run it.
-  when !locationStarted { locationStarted = true; locationResponse = run("""curl --silent --fail --max-time 15 'https://ipwho.is/?fields=success,city,country,latitude,longitude' || printf '{"success":false}'""") }
+  // The phone's own location, once it is allowed. It moves in small steps, and each would restart the map, so only
+  // a real move (some 20 km) counts.
+  source here = android.location
+  state phoneSpot = null persist
+  on here first {
+    if value.available && (phoneSpot == null || abs(value.lat - phoneSpot.latitude) > 0.2 || abs(value.lon - phoneSpot.longitude) > 0.2) {
+      phoneSpot = {latitude: num(fixed(value.lat, 2)), longitude: num(fixed(value.lon, 2))}
+    }
+    if value.granted == false { phoneSpot = null }
+  }
+  when !locationStarted && here != null && !here.available { locationStarted = true; locationResponse = run("""curl --silent --fail --max-time 15 'https://ipwho.is/?fields=success,city,country,latitude,longitude' || printf '{"success":false}'""") }
   on locationResponse {
     lastLocation = detected ?? lastLocation
     locating = value == ""
@@ -41,11 +51,11 @@ widget "astroterm" {
   state speed = 1 persist
   state fps = 10 persist
 
-  let location = lastLocation
+  let location = phoneSpot ?? lastLocation
   let activeLatitude = autoLocation ? num(location.latitude) : latitude
   let activeLongitude = autoLocation ? num(location.longitude) : longitude
   let locationReady = activeLatitude != null && activeLongitude != null
-  let locationLabel = autoLocation ? (locationReady ? "≈ ${location.city ?? location.country ?? 'Network location'}" : "Location unavailable") : "${fixed(latitude, 2)}°, ${fixed(longitude, 2)}°"
+  let locationLabel = autoLocation ? (locationReady ? "≈ ${location.city ?? location.country ?? (phoneSpot != null ? 'Phone location' : 'Network location')}" : "Location unavailable") : "${fixed(latitude, 2)}°, ${fixed(longitude, 2)}°"
 
 
   Box {
@@ -91,8 +101,8 @@ exec astroterm "$@"
       Text { text: "Observing location"; style: title }
       Button { text: autoLocation ? "Location: automatic" : "Location: manual"; onTap: autoLocation = !autoLocation }
       Text { text: locationLabel; style: body }
-      Text { text: "Automatic location is approximate, based on your phone's public IP through ipwho.is. A VPN can change it. For precise positioning, enter coordinates below."; style: small; color: muted }
-      Button { text: locating ? "Locating…" : "Re-locate now"; onTap: { locating = true; autoLocation = true; locationResponse = ""; locationResponse = run("""curl --silent --fail --max-time 15 'https://ipwho.is/?fields=success,city,country,latitude,longitude' || printf '{"success":false}'""") } }
+      Text { text: "Automatic location is approximate: the phone's own, if the launcher may read it, else from your public IP through ipwho.is, which a VPN can change. For precise positioning, enter coordinates below."; style: small; color: muted }
+      Button { text: locating ? "Locating…" : "Re-locate now"; onTap: { locating = true; autoLocation = true; if here.available { phoneSpot = {latitude: num(fixed(here.lat, 2)), longitude: num(fixed(here.lon, 2))} }; locationResponse = ""; locationResponse = run("""curl --silent --fail --max-time 15 'https://ipwho.is/?fields=success,city,country,latitude,longitude' || printf '{"success":false}'""") } }
       Text { text: "Location is assigned once at startup. Re-locate now updates it on demand; a failed lookup keeps the previous location."; style: small; color: muted }
       Text { text: "Coordinates in degrees. North and east are positive; south and west are negative."; style: small }
       Text { text: "Latitude: ${latitude}°  (−90 to 90)"; style: label }

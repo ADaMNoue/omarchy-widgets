@@ -12,7 +12,8 @@ The app drawer as an isometric town, to go with the `corner-street` face.
 - **Type in the prompt bar** to search. Enter opens the first match, or sends what you typed to your agent.
 - After sunset the lamps and the signs are lit.
 
-The colors stay the same whatever the theme. The sun's times come from [wttr.in](https://wttr.in).
+The colors stay the same whatever the theme. The sun's times come from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address.
 
 ## Credits
 

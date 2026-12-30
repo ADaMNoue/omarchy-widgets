@@ -5,7 +5,7 @@
 // block between DATA and END DATA. At rest nothing reads `time` (once the lighter
 // set is made, in the first five seconds), so nothing is drawn.
 face "small-world" {
-  meta { owl: 33; version: "1.0.1"; license: "MIT"; category: "home"
+  meta { owl: 33; version: "1.0.2"; license: "MIT"; category: "home"
     description: "Home is a little planet: roll it to your day, people, music, weather, apps and phone. Tap a building and it grows to tell you more." }
   edge: true
   padding: 0
@@ -51,9 +51,14 @@ face "small-world" {
   state wxOk = null
   state wxAt = 0
   // every tap that acts, a haptic tick too, has the launcher ask all sources again: not this one while its answer is fresh
-  let kWxDue = wxAt == null || wxAt == 0 || abs(now - wxAt) > 29 * 60
-  source wx = http(kWxDue ? "https://wttr.in/?format=j1" : null) every 30m timeout 10s json
-  on wx first { if wx.current_condition[0] != null { wxOk = wx; wxAt = now } }
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  // The place the kept weather is for (to 0.1°, some 10 km): another one is asked about at once.
+  state wxSpot = "" persist
+  let kSpot = here.available ? "${fixed(here.lat, 1)},${fixed(here.lon, 1)}" : ""
+  let kWxDue = wxAt == null || wxAt == 0 || abs(now - wxAt) > 29 * 60 || (kSpot != "" && kSpot != wxSpot)
+  source wx = http(here == null || !kWxDue ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
+  on wx first { if wx.current_condition[0] != null { wxOk = wx; wxAt = now; wxSpot = kSpot } }
 
   // The time. 12 or 24 hours goes by the phone's country until a long press on the clock picks one (h24set = !kH24).
   let kT = demo ? parseTime("2026-12-28 09:41", "yyyy-MM-dd HH:mm") : now

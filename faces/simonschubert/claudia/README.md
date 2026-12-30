@@ -19,7 +19,8 @@ and the weather on a garment tag. "Doubt" rises over the last two hours before a
 ## What it reads
 
 Calendar and notifications only after you allow them, from the face itself; both stay on the phone. The weather comes from
-[wttr.in](https://wttr.in), which places the phone by its IP address. Fonts load from Google Fonts' repository on GitHub.
+[wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. Fonts load from Google Fonts' repository on GitHub.
 What you type in the prompt bar goes to the coding agent you picked, and only when you send it.
 
 On a short screen the panels that don't fit are left out; on a foldable, a tablet or in landscape the picture moves to the side.

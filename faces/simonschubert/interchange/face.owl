@@ -3,7 +3,7 @@ face "interchange" {
   // at your messages; Power and Music are solid track as far as they've got and hollow beyond. The river is the weather. On arrival
   // the lines draw themselves and the trains roll to where they are. By day it's printed on white, by night on blue; a tap on the key
   // at the foot picks one. An invented network: no operator's map, name or type is in it.
-  meta { owl: 30; description: "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"; version: "1.0.1"; license: "MIT"; category: "home" }
+  meta { owl: 30; description: "Your day as a transit map: events are stops, messages a line, the battery and your song tracks a train runs along, the weather a river. The lines draw themselves as you arrive"; version: "1.0.2"; license: "MIT"; category: "home" }
   edge: true
   padding: 0
 
@@ -53,7 +53,9 @@ face "interchange" {
   source cal = android.calendar
   source drawer = android.drawer
   source sys = android.system every 60m
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   state look = "auto" persist
   let hour = num(fmtTime(now, "H"))

@@ -1,5 +1,5 @@
 widget "Labe" {
-  meta { owl: 33; description: "The Milky Way, Sun, Moon and planets over you now, as pixel art with decorative stars and the Qibla on the horizon. Turns with the compass; tap to look around."; version: "1.0.1"; license: "MIT"; category: "fun" }
+  meta { owl: 33; description: "The Milky Way, Sun, Moon and planets over you now, as pixel art with decorative stars and the Qibla on the horizon. Turns with the compass; tap to look around."; version: "1.0.2"; license: "MIT"; category: "fun" }
   size: 3x3
   minSize: 2x2
   padding: 0
@@ -32,6 +32,10 @@ widget "Labe" {
 
   source modes = android.modes
   source here = android.location
+  source ipGeo = http(here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  // The phone's own location, once it is allowed, else its IP's, and Istanbul until one is known.
+  let lat = here.lat ?? ipGeo.latitude ?? 41.01
+  let lon = here.lon ?? ipGeo.longitude ?? 28.98
   source now = clock every 10s
   // The phone's tilt sets how high the view looks while looking around.
   source tilt = android.motion
@@ -64,8 +68,8 @@ widget "Labe" {
     [1, 8, 14, 18, 17, 9, -6, -19, -22, -19, -13, -6, 1, 7, 12, 16, 18, 15, 6, -6, -14, -16, -12, -6, 1],
     [-2, 6, 13, 18, 17, 7, -14, -27, -29, -25, -17, -9, 0, 9, 17, 24, 29, 27, 16, -3, -16, -19, -15, -9, -2]
   ]
-  let my = (clamp(here.lat ?? 41.01, -60, 69.9) + 60) / 10
-  let mx = (clamp(here.lon ?? 28.98, -180, 179.9) + 180) / 15
+  let my = (clamp(lat, -60, 69.9) + 60) / 10
+  let mx = (clamp(lon, -180, 179.9) + 180) / 15
   let my0 = floor(my)
   let mx0 = floor(mx)
   let mrows = [my0, my0 + 1].map(i => magnetic[i][mx0] * (1 - mx + mx0) + magnetic[i][mx0 + 1] * (mx - mx0))
@@ -110,10 +114,6 @@ widget "Labe" {
     returning = explore
     explore = !explore
   }
-
-  // Istanbul until the phone shares its place.
-  let lat = here.lat ?? 41.01
-  let lon = here.lon ?? 28.98
 
   // Days since J2000, and local sidereal time.
   let d = now / 86400 - 10957.5

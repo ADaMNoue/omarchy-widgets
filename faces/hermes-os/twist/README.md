@@ -37,8 +37,7 @@ country, for 12 or 24 hours, °C or °F and the first day of the week. Messages 
 calendar its own permission: the sides that need them say so and ask when you tap them. All of it stays on the phone.
 
 One thing is fetched: the weather and the sun's times from [wttr.in](https://wttr.in), asked at most every half hour while
-your home screen shows, more often only when it doesn't answer. It guesses the place from your internet address, so a VPN
-moves it. The last answer stands for up to six hours when it can't be reached.
+your home screen shows, more often only when it doesn't answer. It gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The last answer stands for up to six hours when it can't be reached.
 
 The colors are your theme's, each floor's moved only as far as its print needs to stay readable. A floor is a shader, which
 needs Android 13. Nothing moves until you touch it, but the song's time, once a second on the Sound page. With battery saver

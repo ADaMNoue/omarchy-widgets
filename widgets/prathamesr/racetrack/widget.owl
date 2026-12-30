@@ -7,7 +7,7 @@ widget "racetrack" {
   // Where the steps come from: Samsung Health syncs to Android's Health Connect, and the app HC Webhook (com.hcwebhook.app)
   // serves that as JSON on this phone, on port 8787. Tapping the tile shows how to set it up. Where the launcher can count
   // steps itself (android.steps: not in the one from Google Play), those are used while Health Connect doesn't answer.
-  meta { owl: 33; description: "A running race you're in by walking, against five made-up rivals, with the podium after midnight"; version: "6.1.1"; license: "MIT"; category: "sport" }
+  meta { owl: 33; description: "A running race you're in by walking, against five made-up rivals, with the podium after midnight"; version: "6.1.2"; license: "MIT"; category: "sport" }
   size: 6x3
   minSize: 3x2
   padding: 0
@@ -1558,9 +1558,11 @@ widget "racetrack" {
   let saving = modes.saver == true
 
   // The sky over the stadium is the one outside: the light by today's sunrise and sunset, the weather by Open-Meteo (free,
-  // no key) for the phone's approximate place, to two decimals. The last answer is kept for when there's no network.
+  // no key) for the phone's approximate place, or its IP's, to two decimals. The last answer is kept for when there's no network.
   source here = android.location
-  source meteo = http(here == null || !here.available ? null : "https://api.open-meteo.com/v1/forecast?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&current=weather_code,cloud_cover,wind_speed_10m,temperature_2m&daily=sunrise,sunset&forecast_days=1&timezone=auto&timeformat=unixtime") every 15m timeout 15s json
+  source ipGeo = http(here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let at = here.available ? here : ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude} : null
+  source meteo = http(at == null ? null : "https://api.open-meteo.com/v1/forecast?latitude=${fixed(at.lat, 2)}&longitude=${fixed(at.lon, 2)}&current=weather_code,cloud_cover,wind_speed_10m,temperature_2m&daily=sunrise,sunset&forecast_days=1&timezone=auto&timeformat=unixtime") every 15m timeout 15s json
   state sky = null persist
   on meteo first {
     if value.current != null {
@@ -1980,7 +1982,7 @@ widget "racetrack" {
       Text { text: "You're the runner with the YOU sign and the ring. Only you are real: the other five are made up, with a new total each day and their own hours to run. The best of them finishes on exactly your goal, so reach it and you win. Your final rank shows after midnight."; style: small; color: muted }
       Text { text: "the sky"; style: title }
       Text {
-        text: here != null && !here.granted ? "The light follows the clock. For the real weather, allow the approximate location." : known ? "${round(sky.temp)}°C, ${rain > 0 ? (storm ? "thunderstorm" : "rain") : snow > 0 ? "snow" : fog ? "fog" : cloud < 20 ? "clear" : cloud < 90 ? "some clouds" : "overcast"}. Sunrise ${fmtTime(parseTime(date) + sky.rise * 3600, "HH:mm")}, sunset ${fmtTime(parseTime(date) + sky.set * 3600, "HH:mm")}." : "No weather yet; the light follows the clock."
+        text: !known && here != null && !here.granted ? "The light follows the clock. For the real weather, allow the approximate location." : known ? "${round(sky.temp)}°C, ${rain > 0 ? (storm ? "thunderstorm" : "rain") : snow > 0 ? "snow" : fog ? "fog" : cloud < 20 ? "clear" : cloud < 90 ? "some clouds" : "overcast"}. Sunrise ${fmtTime(parseTime(date) + sky.rise * 3600, "HH:mm")}, sunset ${fmtTime(parseTime(date) + sky.set * 3600, "HH:mm")}." : "No weather yet; the light follows the clock."
         style: small
       }
       if here != null && !here.granted { Button { text: "allow location"; onTap: location("request") } }

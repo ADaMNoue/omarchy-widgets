@@ -3,7 +3,7 @@ widget "snow" {
   order: 5
   size: 6x2
   minSize: 3x2
-  meta { description: "Ski snow forecast for any resort or your location: snow depth at top and base, new snow per day for a week, an hour-by-hour detail of each day, and a best-day rating from snow, sun and wind"; version: "1.1"; license: "MIT"; category: "sport"; owl: 18 }
+  meta { description: "Ski snow forecast for any resort or your location: snow depth at top and base, new snow per day for a week, an hour-by-hour detail of each day, and a best-day rating from snow, sun and wind"; version: "1.1.1"; license: "MIT"; category: "sport"; owl: 18 }
 
   strings {
     en {
@@ -219,14 +219,17 @@ widget "snow" {
   let searchFailed = searching && searchedAt > 0 && now - searchedAt > 30
   let results = query == "" || searching ? [] : found.results ?? []
 
-  let located = useHere && here != null && here.available
-  let hereKey = located ? "${fixed(here.lat, 2)},${fixed(here.lon, 2)}" : ""
+  // The phone's own location, once it is allowed, else its IP's.
+  source ipGeo = http(useHere && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let at = here.available ? here : ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude} : null
+  let located = useHere && at != null
+  let hereKey = located ? "${fixed(at.lat, 2)},${fixed(at.lon, 2)}" : ""
   // The phone's place by name, so it's clear which place the snow is for.
-  source rev = http(!located ? null : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${enc(fixed(here.lat, 2))}&longitude=${enc(fixed(here.lon, 2))}&localityLanguage=${enc(lang())}") every 24h timeout 10s json
+  source rev = http(!located ? null : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${enc(fixed(at.lat, 2))}&longitude=${enc(fixed(at.lon, 2))}&localityLanguage=${enc(lang())}") every 24h timeout 10s json
   on rev first { revFor = hereKey }
   let hereName = revFor == hereKey && hereKey != "" ? (rev.locality || rev.city || null) : null
   let spot = pick >= 0 ? places[pick]
-    : located ? {name: hereName ?? str.hereName, lat: num(fixed(here.lat, 2)), lon: num(fixed(here.lon, 2)), here: true,
+    : located ? {name: hereName ?? str.hereName, lat: num(fixed(at.lat, 2)), lon: num(fixed(at.lon, 2)), here: true,
         admin1: revFor == hereKey ? rev.principalSubdivision : null, country: revFor == hereKey ? rev.countryName : null}
     : null
   let spotLabel = spot == null ? "" : spot.here == true ? "⌖ ${spot.name}" : spot.name

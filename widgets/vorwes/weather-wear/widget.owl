@@ -4,7 +4,7 @@ widget "weather & wear" {
   size: 6x4
   minSize: 4x4
   padding: 16
-  meta { owl: 12; description: "Local weather and practical outfit suggestions with saved clothing preferences. Requires Codex installed and signed in."; version: "1.0"; license: "MIT"; category: "world" }
+  meta { owl: 18; description: "Local weather and practical outfit suggestions with saved clothing preferences. Requires Codex installed and signed in."; version: "1.0.1"; license: "MIT"; category: "world" }
   requires { pacman: ["python", "bash"] }
 
   state city = "" persist
@@ -14,8 +14,9 @@ widget "weather & wear" {
   state preferenceDraft = "Casual everyday clothes; some walking outdoors."
   state revision = 0
   source now = clock every 1m
-  // Blank city uses the phone's public network location, not GPS.
-  source weather = http("https://wttr.in/${enc(city)}?format=j1") every 30m timeout 20s json status
+  // A blank city is where the phone is, once location is allowed; until then its public network location.
+  source here = android.location
+  source weather = http(city != "" ? "https://wttr.in/${enc(city)}?format=j1" : here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 20s json status
   let wx = weather.ok ? weather.out : null
   let current = wx.current_condition[0]
   let today = wx.weather[0]

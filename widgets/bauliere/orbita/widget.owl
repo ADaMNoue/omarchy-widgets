@@ -24,7 +24,7 @@ widget "Orbita" {
   // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   // SOFTWARE.
-  meta { owl: 24; description: "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."; license: "MIT"; version: "0.8.0"; category: "fun" }
+  meta { owl: 24; description: "Spin Earth with a swipe or watch two suns align over Kepler-16b. Pair 29 celestial objects with 13 skies and keep your clock, weather and calendar within reach."; license: "MIT"; version: "0.8.1"; category: "fun" }
   size: 3x3
   minSize: 2x2
   padding: 0
@@ -198,11 +198,11 @@ widget "Orbita" {
   source here = android.location
   source alarm = android.alarm
   source apps = android.apps
-  state geo = false persist
+  state geo = true persist   // the phone's location, where it is allowed; else the city, else the IP
   state city = "" persist
   state draft = ""
   let gps = geo && here.available && here.lat != null && here.lon != null
-  source weather = http(gps ? "https://wttr.in/${fixed(here.lat,1)},${fixed(here.lon,1)}?m&format=%t" : "https://wttr.in/${enc(city)}?m&format=%t") every 30m timeout 10s
+  source weather = http(geo && here == null ? null : gps ? "https://wttr.in/${fixed(here.lat,1)},${fixed(here.lon,1)}?m&format=%t" : "https://wttr.in/${enc(city)}?m&format=%t") every 30m timeout 10s
   let raw = replace(replace(replace(trim(weather ?? ""),"+",""),"°",""),"C","")
   let temp = raw == "" || len(raw) > 5 ? -999 : num(raw,-999)
   let tempLabel = (temp < -99 || temp > 99 ? "--" : str(round(temp))) + "°"

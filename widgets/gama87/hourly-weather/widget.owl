@@ -4,7 +4,7 @@ widget "hourly weather" {
   size: 6x7
   minSize: 4x3
   requires { pacman: ["python"] }
-  meta { description: "Today's weather hour by hour, blended from nine forecast models, with a dot map of the country. Tap an hour to see the map then, or play the day."; version: "2.1.1"; license: "MIT"; category: "world"; owl: 24 }
+  meta { description: "Today's weather hour by hour, blended from nine forecast models, with a dot map of the country. Tap an hour to see the map then, or play the day."; version: "2.1.2"; license: "MIT"; category: "world"; owl: 24 }
 
   // Every text a person reads; the phone's language picks the set, English where it has none.
   strings {
@@ -56,7 +56,9 @@ widget "hourly weather" {
   // Android loses the location for a moment now and then; the last one known holds meanwhile.
   state lastHere = null persist
   on here.time first { if here.lat != null { lastHere = {lat: here.lat, lon: here.lon} } }
-  let pos = here.lat != null ? here : lastHere
+  // Without any of that, the IP says.
+  source ipGeo = http(city == "" && lastHere == null && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let pos = here.lat != null ? here : lastHere ?? (ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude, city: ipGeo.city} : null)
 
   source found = http(city != "" ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(city)}&count=1&language=${enc(lang())}&format=json" : null) every 24h timeout 10s json
   let hit = found.results[0]
@@ -64,7 +66,7 @@ widget "hourly weather" {
   let notFound = byCity && found != null && hit == null
   let spot = byCity
     ? (hit == null ? null : {lat: hit.latitude, lon: hit.longitude, name: replace(replace(hit.name, "Mestna občina ", ""), "Občina ", ""), land: hit.country, elev: hit.elevation})
-    : pos.lat == null ? null : {lat: pos.lat, lon: pos.lon, name: str.here, land: null, elev: null}
+    : pos.lat == null ? null : {lat: pos.lat, lon: pos.lon, name: pos.city ?? str.here, land: null, elev: null}
 
   // ── The forecast ──
   // The blend of all models, or one of the four main ones (which the map has too).
@@ -397,7 +399,7 @@ widget "hourly weather" {
   let snowSum = sum(todays, h => h.snow)
   let gustMax = max(todays.map(h => h.gust))
   let message = notFound ? str.notFound(city)
-    : !byCity && here != null && !here.granted ? str.allow
+    : !byCity && spot == null && here != null && !here.granted ? str.allow
     : !byCity && pos.lat == null ? str.waiting
     : fc.error != null ? str.offline
     : str.loading

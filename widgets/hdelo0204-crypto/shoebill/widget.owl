@@ -1,5 +1,5 @@
 widget "shoebill" {
-  meta { owl: 21; description: "A pixel shoebill by a swamp pond. It stalks and catches fish on its own; tap the bucket to feed it, the pond to add fish. Pet it, it clatters its bill"; version: "1.0"; license: "MIT"; category: "pets" }
+  meta { owl: 21; description: "A pixel shoebill by a swamp pond. It stalks and catches fish on its own; tap the bucket to feed it, the pond to add fish. Pet it, it clatters its bill"; version: "1.0.1"; license: "MIT"; category: "pets" }
   size: 3x3
   minSize: 2x2
   padding: 0
@@ -38,7 +38,9 @@ widget "shoebill" {
   state dragNow = 0
   state dragX = 0
 
-  source wx = http(rainMode == "auto" ? "https://wttr.in/?format=%C" : null) every 1h timeout 10s status
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null || rainMode != "auto" ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=%C" : "https://wttr.in/?format=%C") every 1h timeout 10s status
 
   // ---- Mood ------------------------------------------------------------------
   let hour = num(fmtTime(now, "H"))

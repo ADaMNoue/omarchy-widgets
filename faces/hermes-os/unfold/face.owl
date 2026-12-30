@@ -3,7 +3,7 @@ face "unfold" {
   // Canvas drawn once, and turning the page only folds, moves and scales it. The table, the leaves and the grain of the paper
   // are three shaders. The shapes (g1, g2, ...) and the soft shadows (the sh_ pictures) were worked out beforehand by a small
   // script, so nothing is built while the phone runs. All words and numbers come from the block DATA.
-  meta { owl: 33; description: "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."; version: "1.1"; license: "MIT"; category: "home" }
+  meta { owl: 33; description: "Your phone is a pop-up book: turn the page with your thumb and the next paper scene stands up, with your day, letters, music, weather, apps and switches."; version: "1.1.1"; license: "MIT"; category: "home" }
   edge: true
   padding: 0
   fps: MV ? (kSaver ? 30 : 60) : 4
@@ -40,9 +40,14 @@ face "unfold" {
   state wxOk = null
   state wxAt = 0
   // every tap that acts, a haptic tick too, has the launcher ask all sources again: not this one while its answer is fresh
-  let kWxDue = wxAt == null || wxAt == 0 || abs(now - wxAt) > 29 * 60
-  source wx = http(kWxDue ? "https://wttr.in/?format=j1" : null) every 30m timeout 10s json
-  on wx first { if wx.current_condition[0] != null { wxOk = wx; wxAt = now } }
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source phone = android.location
+  // The place the kept weather is for (to 0.1°, some 10 km): another one is asked about at once.
+  state wxSpot = "" persist
+  let kSpot = phone.available ? "${fixed(phone.lat, 1)},${fixed(phone.lon, 1)}" : ""
+  let kWxDue = wxAt == null || wxAt == 0 || abs(now - wxAt) > 29 * 60 || (kSpot != "" && kSpot != wxSpot)
+  source wx = http(phone == null || !kWxDue ? null : phone.available ? "https://wttr.in/${fixed(phone.lat, 2)},${fixed(phone.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
+  on wx first { if wx.current_condition[0] != null { wxOk = wx; wxAt = now; wxSpot = kSpot } }
 
   // The time. 12 or 24 hours goes by the phone's country until a long press on the clock picks one (h24set = !kH24).
   let kT = demo ? parseTime("2026-12-28 09:41", "yyyy-MM-dd HH:mm") : now

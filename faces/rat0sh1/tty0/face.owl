@@ -3,9 +3,9 @@ face "tty0" {
   page: -2
 
   meta {
-    owl: 13
+    owl: 18
     description: "An Arch Linux dashboard styled as a tmux session: panes and a status bar"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "system"
   }
@@ -49,7 +49,9 @@ face "tty0" {
           name: ($s.name // "claude"), status: ($s.status // "unknown"), started: (($s.startedAt // 0) / 1000 | floor)}'
     done | jq -s -c 'sort_by(-.started)'
   """) every 10s json timeout 20s
-  source wx =http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx =http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   // CPU busy % between two reads of /proc/stat, one per run, compared through prev()
   source cpuRaw = cmd("head -1 /proc/stat") every 5s
 

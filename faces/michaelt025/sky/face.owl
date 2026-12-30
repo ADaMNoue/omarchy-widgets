@@ -2,12 +2,12 @@ face "sky" {
   // The real sky over you, right now: where every star, planet and the moon stands is worked out on the phone from the
   // time and your place. Tap a star for its name, a letter to turn around, drag the slider to move through the day.
   // Stars: the HYG database (astronexus, CC BY-SA 4.0). Planets: JPL's approximate elements, good to a fraction of a degree.
-  meta { owl: 23; description: "The real sky above you right now: stars, constellations, planets, the moon and the Milky Way"; version: "1.0.2"; license: "CC-BY-SA-4.0"; category: "fun" }
+  meta { owl: 23; description: "The real sky above you right now: stars, constellations, planets, the moon and the Milky Way"; version: "1.0.3"; license: "CC-BY-SA-4.0"; category: "fun" }
 
   source now = clock every 30s
   source modes = android.modes
   source here = android.location
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 15s json
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 15s json
 
   // Night colors of its own: the sky is dark in every theme, light ones too.
   let ground = #0b1024

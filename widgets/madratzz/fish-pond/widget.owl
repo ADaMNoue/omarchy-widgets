@@ -1,5 +1,5 @@
 widget "fish pond" {
-  meta { description: "A clownfish and a goldfish under moving water in a painted pond, with refraction, ripples and weather. Tap the water to feed them"; version: "1.2"; license: "MIT"; category: "fun"; owl: 10 }
+  meta { description: "A clownfish and a goldfish under moving water in a painted pond, with refraction, ripples and weather. Tap the water to feed them"; version: "1.2.1"; license: "MIT"; category: "fun"; owl: 18 }
   page: 3
   order: 1
   size: 6x3
@@ -123,10 +123,12 @@ widget "fish pond" {
   // downpour, storm, sleet, hail, snow, blizzard, windy, hot or frost for a
   // look; "" goes back to the forecast.
   // `owl-send … set place "Lahore"` fixes the place (a city, or "lat,lon"),
-  // for when the IP is somewhere else, like on a VPN; "" finds it by IP again.
+  // for when the IP is somewhere else, like on a VPN; "" goes back to where the phone is
+  // (its location once allowed, until then its IP).
   state place = "" persist
   state previewWeather = ""
-  source wx = http("https://wttr.in/${enc(place)}?format=j2") every 30m timeout 10s json
+  source here = android.location
+  source wx = http(place != "" ? "https://wttr.in/${enc(place)}?format=j2" : here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j2" : "https://wttr.in/?format=j2") every 30m timeout 10s json
   let cur = wx.current_condition[0]
   let area = wx.nearest_area[0]
   let lat = area.latitude

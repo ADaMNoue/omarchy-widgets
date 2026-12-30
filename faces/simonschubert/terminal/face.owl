@@ -1,7 +1,7 @@
 face "terminal" {
   // A shell session over digital rain: each command's output is the phone's state, live.
 
-  meta { owl: 19; description: "A hacker's terminal over digital rain: the date, uptime, battery, weather and notifications as command output, your apps as an ls, and a prompt that finds an app as you type"; version: "1.5.1"; license: "MIT"; category: "fun" }
+  meta { owl: 19; description: "A hacker's terminal over digital rain: the date, uptime, battery, weather and notifications as command output, your apps as an ls, and a prompt that finds an app as you type"; version: "1.5.2"; license: "MIT"; category: "fun" }
 
   // The output in the phone's language where it has a set; the commands stay as typed in any shell. The date
   // keeps its pattern: the phone names the day and month. "up" is what uptime itself prints, kept where the script is Latin.
@@ -79,7 +79,9 @@ face "terminal" {
   source bat = android.battery
   source n = android.notifications
   source apps = android.apps
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   let mono = "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
   let host = lower(replace(trim(dev.model ?? "phone"), " ", "-"))

@@ -9,7 +9,7 @@ face "claudia" {
   meta {
     owl: 18
     description: "Claudia on a night street, full screen: the time on split-flap cells, your day, the weather on a tag, an app and agent prompt, and your notifications on a second page"
-    version: "1.1.1"
+    version: "1.1.2"
     license: "MIT"
     category: "fun"
   }
@@ -23,7 +23,9 @@ face "claudia" {
   source beat = clock every 1s
   source bat = android.battery
   source cal = android.calendar
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   source al = android.alarm
   source apps = android.apps
   source nt = android.notifications

@@ -1,5 +1,5 @@
 widget "Weather companion" {
-  meta { owl: 23; description: "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."; version: "5.2.3"; license: "MIT"; category: "world" }
+  meta { owl: 23; description: "Find all your weather information in one place. A pixel-art soldier dresses for the weather and waves when tapped. Check the forecast, air quality and pollen levels."; version: "5.2.4"; license: "MIT"; category: "world" }
   requires { pacman: [] }
 
   strings {
@@ -346,8 +346,13 @@ widget "Weather companion" {
       autoCandidate = null
     }
   }
+  // Without the phone's location, its IP's. The phone's own takes over at once when it comes.
+  state usedIp = false persist
+  source ipGeo = http(mode == "auto" && (!here.granted || acceptedPoint == null) && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let ipPoint = ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude} : null
   on autoReading first {
-    if acceptedPoint == null {
+    if acceptedPoint == null || usedIp {
+      usedIp = false
       autoPoint = {lat: value.lat, lon: value.lon}
     } else {
       if autoPoint == null { autoPoint = acceptedPoint }
@@ -370,7 +375,8 @@ widget "Weather companion" {
   }
   when mode != "auto" || !here.available { autoCandidate = null }
 
-  let requestedPlace = mode == "manual" ? manualPlace : here.granted ? acceptedPoint : null
+  let requestedPlace = mode == "manual" ? manualPlace : here.granted && acceptedPoint != null ? acceptedPoint : here != null && !here.available ? ipPoint : null
+  when mode == "auto" && ipPoint != null && requestedPlace == ipPoint { usedIp = true }
   let coordinateDigits = mode == "manual" ? 4 : 2
   let coordinates = requestedPlace == null ? null : "${fixed(requestedPlace.lat, coordinateDigits)},${fixed(requestedPlace.lon, coordinateDigits)}"
   let positionKey = coordinates == null ? null : mode == "manual" ? "manual:${manualPlace.id}:${coordinates}" : "auto:${coordinates}"

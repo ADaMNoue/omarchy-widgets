@@ -3,10 +3,11 @@ widget "carburant" {
   minSize: 3x4
 
   requires { pacman: ["curl"] }
-  meta { description: "Fuel prices at nearby stations: distance, E10/SP98/Gazole/E85 and the cheapest highlighted. Set your town, fuel and radius"; version: "1.0"; license: "MIT"; category: "finance"; owl: 6 }
+  meta { description: "Fuel prices at nearby stations: distance, E10/SP98/Gazole/E85 and the cheapest highlighted. Set your town, fuel and radius"; version: "1.0.1"; license: "MIT"; category: "finance"; owl: 18 }
 
-  // Fallback position from the connection's IP (city-level), no shell.
-  source geo = http("http://ip-api.com/json/?fields=status,lat,lon,city") every 12h json timeout 10s
+  // Without a town: where the phone is, once location is allowed, else the connection's IP (city-level), no shell.
+  source here = android.location
+  source geo = http(here == null || here.available ? null : "http://ip-api.com/json/?fields=status,lat,lon,city") every 12h json timeout 10s
   let okgeo = geo != null && geo.status == "success"
 
   // The town you live in, typed in the screen; kept across restarts.
@@ -16,6 +17,7 @@ widget "carburant" {
   let hit = place != null && place.ok ? place.out.features[0] : null
   let loc = hit != null
     ? { lat: hit.geometry.coordinates[1], lon: hit.geometry.coordinates[0], label: hit.properties.label }
+    : here.available ? { lat: here.lat, lon: here.lon, label: "near you" }
     : okgeo ? { lat: geo.lat, lon: geo.lon, label: geo.city } : { lat: null, lon: null, label: null }
   let hasLoc = loc.lat != null
 
@@ -24,7 +26,8 @@ widget "carburant" {
 
   // Polls often, but only refetches when the cache is older than the chosen interval.
   let everyS = everyH * 3600
-  source stations = cmd("[ ${int(hasLoc)} -eq 1 ] && { f=$HOME/.cache/owl-carburant.json; now=$(date +%s); mt=$(stat -c %Y $f 2>/dev/null || echo 0); if [ -s $f ] && [ $((now - mt)) -lt ${int(everyS)} ]; then cat $f; else if out=$(curl -sS --max-time 20 'https://api.prix-carburants.2aaz.fr/stations/around/${fixed(loc.lat, 4)},${fixed(loc.lon, 4)}?types=R&responseFields=Address,Fuels,Prices'); then printf %s \"$out\" > $f; printf %s \"$out\"; elif [ -s $f ]; then cat $f; fi; fi; } || echo '[]'") every 15m json timeout 30s status
+  // The cache also remembers which place (to 0.1°, some 10 km) it is for.
+  source stations = cmd("[ ${int(hasLoc)} -eq 1 ] && { f=$HOME/.cache/owl-carburant.json; at=${fixed(loc.lat, 1)},${fixed(loc.lon, 1)}; now=$(date +%s); mt=$(stat -c %Y $f 2>/dev/null || echo 0); if [ -s $f ] && [ \"$(cat $f.at 2>/dev/null)\" = \"$at\" ] && [ $((now - mt)) -lt ${int(everyS)} ]; then cat $f; else if out=$(curl -sS --max-time 20 'https://api.prix-carburants.2aaz.fr/stations/around/${fixed(loc.lat, 4)},${fixed(loc.lon, 4)}?types=R&responseFields=Address,Fuels,Prices'); then printf %s \"$out\" > $f; printf %s \"$at\" > $f.at; printf %s \"$out\"; elif [ -s $f ]; then cat $f; fi; fi; } || echo '[]'") every 15m json timeout 30s status
 
   on city { run("rm -f ~/.cache/owl-carburant.json") }
 
@@ -108,7 +111,7 @@ widget "carburant" {
       }
       Row {
         align: center
-        Text { text: !hasLoc ? "set your town above" : city != "" ? "${loc.label} · ${allRows.length} stations" : "IP: ${loc.label}"; style: muted; weight: 1; maxLines: 1 }
+        Text { text: !hasLoc ? "set your town above" : city != "" ? "${loc.label} · ${allRows.length} stations" : here.available ? "near you · ${allRows.length} stations" : "IP: ${loc.label}"; style: muted; weight: 1; maxLines: 1 }
         Button { text: fuel; onTap: fuel = fuels[(fuels.indexOf(fuel) + 1) % fuels.length] }
         Button { text: "${everyH}h"; onTap: everyH = intervals[(intervals.indexOf(everyH) + 1) % intervals.length] }
         Button { text: "refresh"; onTap: run("rm -f ~/.cache/owl-carburant.json") }

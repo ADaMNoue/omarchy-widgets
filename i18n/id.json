@@ -626,10 +626,10 @@
     },
     "cbarland/astroterm": {
       "name": "astroterm",
-      "description": "Peta langit Astroterm interaktif dengan lokasi IP saat mulai, koordinat manual, dan pengaturan tampilan tersimpan.",
+      "description": "Peta langit Astroterm interaktif dengan lokasi ponsel atau IP saat mulai, koordinat manual, dan pengaturan tampilan tersimpan.",
       "source": {
         "name": "astroterm",
-        "description": "Interactive Astroterm sky map with startup IP location, manual coordinates, and saved display settings."
+        "description": "Interactive Astroterm sky map with startup phone or IP location, manual coordinates, and saved display settings."
       }
     },
     "cbarland/codex-quota-compact": {
@@ -1218,10 +1218,10 @@
     },
     "fresh3nough/data-centers": {
       "name": "pusat data",
-      "description": "Pusat data besar terdekat — grafik jaringan listrik neon, berita konstruksi dan AI hyperscale. Lokasi dari kota atau IP.",
+      "description": "Pusat data besar terdekat — grafik jaringan listrik neon, berita konstruksi dan AI hyperscale. Lokasi dari kota, ponsel, atau IP.",
       "source": {
         "name": "data centers",
-        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City or IP location."
+        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City, phone or IP location."
       }
     },
     "fresh3nough/doomsday-clock": {
@@ -1258,10 +1258,10 @@
     },
     "fresh3nough/local-news": {
       "name": "berita lokal",
-      "description": "Berita utama lokal + nasional — ubin neon cyberpunk. ZIP/kota atau IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
+      "description": "Berita utama lokal + nasional — ubin neon cyberpunk. ZIP/kota, ponsel, atau IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
       "source": {
         "name": "local news",
-        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
+        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city, phone or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
       }
     },
     "fresh3nough/pelosi-trades": {
@@ -3618,10 +3618,10 @@
     },
     "salmun-nister/sunswitch": {
       "name": "sunswitch",
-      "description": "Ganti tema Omarchy otomatis berdasarkan matahari terbit dan terbenam. Sepenuhnya offline. Pilih tema siang/malam dan atur koordinatmu (atau pakai perkiraan zona waktu).",
+      "description": "Ganti tema Omarchy otomatis berdasarkan matahari terbit dan terbenam. Sepenuhnya offline. Pilih tema siang/malam dan atur koordinatmu (atau pakai lokasi ponsel atau zona waktunya).",
       "source": {
         "name": "sunswitch",
-        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use timezone approximation)."
+        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use the phone's location, or its timezone)."
       }
     },
     "samthambad/sg-psi": {
@@ -3722,10 +3722,10 @@
     },
     "simonschubert/air-and-pollen": {
       "name": "udara dan serbuk sari",
-      "description": "Kualitas udara dan serbuk sari hari ini di lokasimu, dari Open-Meteo (Copernicus), lewat IP atau kota yang kamu ketik, via wttr.in. Ketuk untuk 24 jam ke depan, polutan, dan tiap jenis serbuk sari",
+      "description": "Kualitas udara dan serbuk sari hari ini, dari Open-Meteo (Copernicus), lewat ponsel, IP, atau kota yang kamu ketik, via wttr.in. Ketuk untuk 24 jam ke depan, polutan, dan tiap jenis serbuk sari",
       "source": {
         "name": "air and pollen",
-        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
+        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by the phone, its IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
       }
     },
     "simonschubert/analog-clock": {
@@ -3826,10 +3826,10 @@
     },
     "simonschubert/forecast": {
       "name": "prakiraan",
-      "description": "Prakiraan cuaca tiga hari dengan kurva suhu per jam, lokasi lewat IP atau kota yang kamu ketik, via wttr.in",
+      "description": "Prakiraan cuaca tiga hari dengan kurva suhu per jam, lokasi lewat ponsel, IP, atau kota yang kamu ketik, via wttr.in",
       "source": {
         "name": "forecast",
-        "description": "Three-day weather forecast with an hourly temperature curve, located by IP or a city you type, via wttr.in"
+        "description": "Three-day weather forecast with an hourly temperature curve, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/free-games": {
@@ -4042,10 +4042,10 @@
     },
     "simonschubert/sun-and-moon": {
       "name": "matahari dan bulan",
-      "description": "Matahari terbit, terbenam, sisa siang, dan fase bulan malam ini, lokasi lewat IP atau kota yang kamu ketik, via wttr.in",
+      "description": "Matahari terbit, terbenam, sisa siang, dan fase bulan malam ini, lokasi lewat ponsel, IP, atau kota yang kamu ketik, via wttr.in",
       "source": {
         "name": "sun and moon",
-        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by IP or a city you type, via wttr.in"
+        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/today": {

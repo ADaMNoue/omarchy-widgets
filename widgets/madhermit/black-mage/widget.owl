@@ -1,5 +1,5 @@
 widget "black mage" {
-	meta { owl: 28; description: "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."; version: "14.3"; license: "MIT"; category: "games" }
+	meta { owl: 28; description: "A pixel-art RPG for your home screen: a mage, archer, druid or knight walks four lands, raids dungeons, fights bosses and climbs the Spire. Home reacts to your weather, music, mail and calendar."; version: "14.3.1"; license: "MIT"; category: "games" }
 	requires { pacman: [] }
 	strings {
 		en {
@@ -1356,7 +1356,9 @@ widget "black mage" {
 	source media = android.media
 	source notes = android.notifications
 	source alarm = android.alarm
-	source wx = http("https://wttr.in/?format=j1") every 30m timeout 15s json
+	// Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+	source phone = android.location
+	source wx = http(phone == null ? null : phone.available ? "https://wttr.in/${fixed(phone.lat, 2)},${fixed(phone.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 15s json
 
 	state gil = 0 persist
 	state wins = 0 persist

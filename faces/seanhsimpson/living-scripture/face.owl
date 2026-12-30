@@ -1,5 +1,5 @@
 face "Living Scripture" {
-  meta { owl: 33; description: "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."; version: "1.1.2"; license: "MIT"; category: "time" }
+  meta { owl: 33; description: "42 illustrated BSB passages rotate six times daily. Custom countdown, quick apps, notifications, optional weather and activity. Tap the date for settings."; version: "1.1.3"; license: "MIT"; category: "time" }
   // Scripture from the Berean Standard Bible (BSB), public domain.
   edge: true
   statusBar: false
@@ -139,7 +139,9 @@ face "Living Scripture" {
   let shortcuts = len(shortlist) > 0 ? shortlist : recent
   source geo = http(city == "" ? null : "https://geocoding-api.open-meteo.com/v1/search?name=${enc(city)}&count=1&format=json") every 24h json
   let hit = geo.results[0]
-  let spot = useGPS && here.available ? {latitude: here.lat, longitude: here.lon} : city != "" ? hit : null
+  // "Use location" without the phone's own: the IP's.
+  source ipGeo = http(useGPS && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let spot = useGPS && here.available ? {latitude: here.lat, longitude: here.lon} : useGPS && ipGeo.latitude != null ? {latitude: ipGeo.latitude, longitude: ipGeo.longitude} : city != "" ? hit : null
   source wx = http(spot == null ? null : "https://api.open-meteo.com/v1/forecast?latitude=${fixed(spot.latitude,2)}&longitude=${fixed(spot.longitude,2)}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=2&temperature_unit=${fahrenheit ? "fahrenheit" : "celsius"}") every 30m json
   let cur = spot == null ? null : wx.current
   let h = wx.hourly
@@ -355,7 +357,7 @@ face "Living Scripture" {
       scroll: true
       gap: 12
       Text { text: "Weather · Open-Meteo"; color: accent }
-      Text { text: "Submit a city or use approximate location to send coordinates to Open-Meteo."; style: small }
+      Text { text: "Submit a city or use approximate location (the phone's, or your IP's through ipwho.is) to send coordinates to Open-Meteo."; style: small }
       Input { text: city; placeholder: "City · press Enter"; onSubmit: { city = trim(value); useGPS = false } }
       Row {
         gap: 14

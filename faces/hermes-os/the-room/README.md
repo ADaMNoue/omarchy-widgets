@@ -37,7 +37,7 @@ it takes 12 or 24 hours, and °C or °F. Notification access and the calendar ar
 without them those rooms say so and the rest works. None of this leaves the phone.
 
 The weather comes from [wttr.in](https://wttr.in), asked at most every half hour while your home screen shows, more often
-only when it doesn't answer. It guesses the place from your internet address, so a VPN moves it. When it doesn't answer, the last
+only when it doesn't answer. It gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. When it doesn't answer, the last
 weather stays for up to six hours.
 
 The house is a shader, which needs Android 13. Older phones get the same rooms with flat walls, and the time in plain

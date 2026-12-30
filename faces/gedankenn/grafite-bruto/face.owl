@@ -1,5 +1,5 @@
 face "Grafite Bruto" {
-  meta { owl: 27; version: "1.0.3"; license: "MIT"; category: "home"; description: "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi." }
+  meta { owl: 27; version: "1.0.4"; license: "MIT"; category: "home"; description: "Four pages in Portuguese: weather and agenda, local AI usage and Codex quotas, apps and system stats, terminal and koi." }
   padding: 0
   statusBar: false
   source now = clock every 1m
@@ -8,17 +8,17 @@ face "Grafite Bruto" {
   source here = android.location
   source apps = android.apps
   source n = android.notifications
-  source wx = http(here.granted && here.available && here.lat != null ? "https://wttr.in/${round(here.lat, 2)},${round(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m json timeout 20s status
+  source wx = http(here == null ? null : here.granted && here.available && here.lat != null ? "https://wttr.in/${round(here.lat, 2)},${round(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m json timeout 20s status
 
   let area = wx != null && wx.ok ? wx.out.nearest_area[0] : null
   let latWx = here.available ? here.lat : area.latitude
   let lonWx = here.available ? here.lon : area.longitude
-  source rain = http(here.granted && latWx != null && lonWx != null ? "https://api.open-meteo.com/v1/forecast?latitude=${round(num(latWx,0),2)}&longitude=${round(num(lonWx,0),2)}&hourly=precipitation_probability&daily=temperature_2m_min,temperature_2m_max,rain_sum,showers_sum&timezone=auto&forecast_days=8" : null) every 30m json timeout 20s status
+  source rain = http(latWx != null && lonWx != null ? "https://api.open-meteo.com/v1/forecast?latitude=${round(num(latWx,0),2)}&longitude=${round(num(lonWx,0),2)}&hourly=precipitation_probability&daily=temperature_2m_min,temperature_2m_max,rain_sum,showers_sum&timezone=auto&forecast_days=8" : null) every 30m json timeout 20s status
   let daily = rain.ok ? rain.out.daily : null
   let offset = indexOf(daily.time ?? [],fmtTime(now,"yyyy-MM-dd"))
   let hourNow = num(fmtTime(now,"H"),0)
   let probs = rain.out.hourly.precipitation_probability ?? []
-  let ready = here.granted && rain.ok && offset >= 0 && len(probs) >= 24
+  let ready = rain.ok && offset >= 0 && len(probs) >= 24
   state selectedDay = 0
   component RainBars(dayIndex, tall) {
     Canvas { fill: width; height: tall
@@ -92,7 +92,7 @@ face "Grafite Bruto" {
             }
             Column { weight: 1; border: 2; borderColor: "#505255"; padding: 10
               onTap: { if !here.granted { location("request") } else { refresh() } }
-              Text { text: !here.granted ? "LOCALIZAR +" : upper(area.areaName[0].value ?? "CLIMA"); color: ink; bold: true; fontSize: 11; maxLines: 1 }
+              Text { text: upper(area.areaName[0].value ?? (here.granted ? "CLIMA" : "LOCALIZAR +")); color: ink; bold: true; fontSize: 11; maxLines: 1 }
               Text { text: cur != null ? "${cur.temp_C}° · ${cur.humidity}%" : "Atualizar"; color: ink; fontSize: 19; bold: true; maxLines: 1 }
             }
           }

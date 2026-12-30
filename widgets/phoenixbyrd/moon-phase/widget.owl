@@ -1,7 +1,7 @@
 widget "moon phase" {
   meta {
     description: "The moon's phase, how much of it is lit, and when it rises and sets, with the next quarters behind a tap."
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "time"
     owl: 18
@@ -14,8 +14,8 @@ widget "moon phase" {
   requires { pacman: ["python", "python-astral"] }
 
   source sys = android.system every 5m
-  // Only for the "allow location" button: the moon's own command reads the
-  // location through omalauncher. Without it, the widget still shows the phase.
+  // The moon's own command reads the location through omalauncher. Without it,
+  // the IP's place serves, and without that the widget still shows the phase.
   source here = android.location
 
   source moon = cmd("""
@@ -23,7 +23,7 @@ widget "moon phase" {
     # Moon data for the moon phase widget: phase, illumination, rise and set
     # times for the phone's own location, and the next four quarters.
     # Prints one line of JSON.
-    import json, math, os, subprocess, datetime
+    import json, math, os, subprocess, datetime, time, urllib.request
 
     from astral import Observer
     from astral.julian import julianday, julianday_2000
@@ -140,6 +140,28 @@ widget "moon phase" {
                                  text=True, timeout=10).stdout
             loc = json.loads(out)
             return Observer(latitude=float(loc["lat"]), longitude=float(loc["lon"]))
+        except Exception:
+            return by_ip()
+
+
+    def by_ip():
+        # Not allowed, or no fix: the IP's place, to a city or so. Kept for six hours.
+        kept = os.path.expanduser("~/.cache/omalauncher-moon-phase-ip.json")
+        try:
+            if time.time() - os.path.getmtime(kept) > 21600:
+                raise OSError("old")
+            loc = json.load(open(kept))
+        except (OSError, ValueError):
+            try:
+                with urllib.request.urlopen("https://ipwho.is/?fields=latitude,longitude", timeout=8) as reply:
+                    loc = json.load(reply)
+                os.makedirs(os.path.dirname(kept), exist_ok=True)
+                with open(kept, "w") as f:
+                    json.dump(loc, f)
+            except Exception:
+                return None
+        try:
+            return Observer(latitude=float(loc["latitude"]), longitude=float(loc["longitude"]))
         except Exception:
             return None
 

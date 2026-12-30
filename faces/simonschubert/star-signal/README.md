@@ -17,7 +17,8 @@ Tobi, a magical heroine with her own radio show, over a big clock. The page is p
 ## What it reads
 
 Notifications and music only after you allow notification access, and the calendar if the launcher already has it; all of
-it stays on the phone. The weather comes from [wttr.in](https://wttr.in), which places the phone by its IP address. The
+it stays on the phone. The weather comes from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The
 font loads from Google Fonts' repository on GitHub.
 
 ## Credits

@@ -13,7 +13,7 @@ face "letterpress" {
   meta {
     owl: 23
     description: "A two-ink poster after u/Every_Comparison_992's Paper Launcher setup: time in black and red, the day on its end, mountains with the seconds behind the peaks, music, weather, battery and apps"
-    version: "1.1.2"
+    version: "1.1.3"
     license: "MIT"
     category: "time"
   }
@@ -156,7 +156,9 @@ face "letterpress" {
   source sim = android.sim
   source modes = android.modes
   source apps = android.apps
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   // Anton for the big figures, Oswald for titles, Space Mono for the spaced capitals. Anton and Space Mono have no
   // Cyrillic, so Russian and Ukrainian set them in Oswald and JetBrains Mono instead.

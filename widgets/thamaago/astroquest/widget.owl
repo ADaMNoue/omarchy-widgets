@@ -8,7 +8,7 @@ widget "AstroQuest" {
 
   meta {
     description: "Offline naked-eye astronomy instrument: real-time overhead sky chart, azimuth/altitude finder, 24h observability planner, Sun/Moon almanac, and observation logbook"
-    version: "4.7"
+    version: "4.7.1"
     license: "MIT"
     category: "world"
     owl: 18
@@ -714,6 +714,14 @@ widget "AstroQuest" {
   let location_ready = site_lat != null && site_lon != null && site_lat >= -90 && site_lat <= 90 && site_lon >= -180 && site_lon <= 180
   let site_label = !location_ready ? str.chooseSite : (observing_site.method == "coordinates" || observing_site.method == "gps" ? (observing_site.method == "gps" ? str.phoneLocName : str.selectedCoords) + " (" + str(round(site_lat, 2)) + "°, " + str(round(site_lon, 2)) + "°)" : (observing_site.name ?? str.selectedCoords))
   let location_open = !location_ready || editing_location
+  // Until a site is chosen: the phone's own location, if it is already allowed, else its IP's, which the phone's replaces.
+  source ipGeo = http((!location_ready || observing_site.method == "ip") && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  when (!location_ready || observing_site.method == "ip") && here.available && here.lat != null {
+    observing_site = {lat: round(num(here.lat), 4), lon: round(num(here.lon), 4), name: str.phoneLocName, method: "gps", confirmed_at: now}
+  }
+  when !location_ready && !here.available && ipGeo.latitude != null {
+    observing_site = {lat: round(num(ipGeo.latitude), 4), lon: round(num(ipGeo.longitude), 4), name: ipGeo.city ?? "IP", timezone: ipGeo.timezone.id, method: "ip", confirmed_at: now}
+  }
   let draft_lat = num(trim(latitude_draft))
   let draft_lon = num(trim(longitude_draft))
   let coordinates_valid = len(trim(latitude_draft)) > 0 && len(trim(longitude_draft)) > 0 && draft_lat != null && draft_lon != null && draft_lat >= -90 && draft_lat <= 90 && draft_lon >= -180 && draft_lon <= 180

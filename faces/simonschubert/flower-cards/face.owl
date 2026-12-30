@@ -1,7 +1,7 @@
 face "flower cards" {
   // A game of flower cards on the mat, dealt when you arrive. The card of the month lies in front of you; the other cards are your phone.
   // Twelve suits, twelve months. All cards are drawn for this face by a script (art in the assets); nothing is taken from a maker's deck.
-  meta { owl: 30; description: "Japanese flower cards dealt on a mat: the card of the month, your events on paper ribbons, messages on plain cards, a draw pile that is your battery, and a rain card when it rains"; version: "2.0"; license: "MIT"; category: "home" }
+  meta { owl: 30; description: "Japanese flower cards dealt on a mat: the card of the month, your events on paper ribbons, messages on plain cards, a draw pile that is your battery, and a rain card when it rains"; version: "2.0.1"; license: "MIT"; category: "home" }
   edge: true
   padding: 0
 
@@ -80,7 +80,9 @@ face "flower cards" {
   source cal = android.calendar
   source drawer = android.drawer
   source sys = android.system every 60m
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   let hour = num(fmtTime(now, "H"))
   let dark = hour < 7 || hour >= 19

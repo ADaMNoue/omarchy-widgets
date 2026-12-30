@@ -18,8 +18,8 @@ Your home screen as a game of hanafuda, the Japanese flower cards. The cards are
   phone the messages are ribbons too.
 
 Messages and music need notification access, which a tap on the turned-over cards asks for. The calendar is asked for by a
-tap on the ribbon. The weather comes from [wttr.in](https://wttr.in), which guesses the place from your internet address,
-so a VPN moves it. The mat is straw by day and dark blue from seven in the evening; the colors stay the same whatever the
+tap on the ribbon. The weather comes from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The mat is straw by day and dark blue from seven in the evening; the colors stay the same whatever the
 theme.
 
 The app drawer to go with it is the `flower-cards` panel.

@@ -24,8 +24,8 @@ reflection, a little dimmer and softer each time.
 When everything has settled, nothing is drawn until the next minute. Small movements of the hand are ignored.
 
 Messages and music need notification access, and events the calendar; a tap on the ring in question asks. The tilt sensor is
-read only while the face is on screen. The weather comes from [wttr.in](https://wttr.in), which guesses the place from your
-internet address, so a VPN moves it. The colors stay the same whatever the theme. It needs Android 13 or newer; on older
+read only while the face is on screen. The weather comes from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The colors stay the same whatever the theme. It needs Android 13 or newer; on older
 phones the view stays dark.
 
 The app drawer to go with it is the `object-chamber` panel.

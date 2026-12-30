@@ -11,7 +11,8 @@ is your phone.
 - **Tap the car** to change the light under it. The date is on its plate.
 
 Music and messages need notification access, which a tap on the tape deck asks for. The weather comes from
-[wttr.in](https://wttr.in). The page has its own colors whatever the theme.
+[wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The page has its own colors whatever the theme.
 
 The app drawer to go with it is the `neon coast` panel, in the store's panels.
 

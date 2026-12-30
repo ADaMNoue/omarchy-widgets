@@ -2,7 +2,7 @@ widget "pixel skyline" {
   size: 6x4
   minSize: 3x2
   padding: 0
-  meta { owl: 21; description: "Your city's weather as a pixel-art skyline: sun, moon phase, rain and snow over the houses, the numbers on a billboard you tap through, and an hourly and 7-day forecast. English and Russian."; version: "2.23"; license: "MIT"; category: "world" }
+  meta { owl: 21; description: "Your city's weather as a pixel-art skyline: sun, moon phase, rain and snow over the houses, the numbers on a billboard you tap through, and an hourly and 7-day forecast. English and Russian."; version: "2.23.1"; license: "MIT"; category: "world" }
 
   // Тексты интерфейса: ru — при русском языке системы, en — при любом другом (fallback строк).
   strings {
@@ -82,9 +82,17 @@ widget "pixel skyline" {
     }
   }
 
-  // Город выбирается на полном экране и переживает перезапуск; по умолчанию Москва.
+  // Город выбирается на полном экране и переживает перезапуск. Пока он не выбран: где телефон
+  // (если геолокация разрешена), иначе по IP, а до ответа Москва.
   // Координаты, а не название: сервисы путают названия городов.
-  state place = {name: "Москва", lat: 55.7558, lon: 37.6173} persist
+  state chosen = null persist
+  source here = android.location
+  source ipGeo = http(chosen == null && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  source spotName = http(chosen == null && here.available ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=${enc(lang())}" : null) every 24h timeout 10s json
+  let place = chosen != null ? chosen
+    : here.available ? {name: spotName.city || spotName.locality || "◎", lat: num(fixed(here.lat, 2)), lon: num(fixed(here.lon, 2))}
+    : ipGeo.latitude != null ? {name: ipGeo.city ?? "◎", lat: ipGeo.latitude, lon: ipGeo.longitude}
+    : {name: "Москва", lat: 55.7558, lon: 37.6173}
   state picking = false
   state query = ""
   let presets = [
@@ -457,7 +465,7 @@ widget "pixel skyline" {
         } else {
           Column { gap: 6
             for r in geo.results {
-              Box { padding: [8, 6]; radius: 8; background: surface; onTap: { place = {name: r.name, lat: r.latitude, lon: r.longitude}; picking = false; query = ""; refresh() }
+              Box { padding: [8, 6]; radius: 8; background: surface; onTap: { chosen = {name: r.name, lat: r.latitude, lon: r.longitude}; picking = false; query = ""; refresh() }
                 Row { align: center; gap: 8
                   Text { text: r.name; bold: true; weight: 1 }
                   Text { text: join(filter([r.admin1, r.country], x => x != null), ", "); style: small; color: muted }
@@ -469,7 +477,7 @@ widget "pixel skyline" {
         Text { text: str.quickPick; style: label; color: muted }
         Flow { gap: 8
           for c in presets {
-            Button { text: c.name; color: place.name == c.name ? accent : muted; onTap: { place = c; picking = false; refresh() } }
+            Button { text: c.name; color: place.name == c.name ? accent : muted; onTap: { chosen = c; picking = false; refresh() } }
           }
         }
       } else {

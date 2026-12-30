@@ -42,7 +42,7 @@ hours, and °C or °F. Notification access and the calendar are asked for by a t
 works. None of this leaves the phone.
 
 The weather and the sun's times come from [wttr.in](https://wttr.in), asked at most every half hour while your home screen
-shows, more often only when it doesn't answer. It guesses the place from your internet address, so a VPN moves them. When it
+shows, more often only when it doesn't answer. It gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. When it
 doesn't answer, the last weather stays for up to six hours.
 
 The planet's ground is a shader, which needs Android 13; older phones get a plain hill under the same houses. This is a

@@ -6,7 +6,7 @@ face "soft plaza" {
   meta {
     owl: 24
     description: "A vaporwave courtyard of marble and checkerboard with an old desktop on it: a chrome ball, windows for music, sky and mail, and a clock you drag to leave a trail. Matches the soft plaza drawer"
-    version: "1.1.1"
+    version: "1.1.2"
     license: "MIT"
     category: "fun"
   }
@@ -72,7 +72,9 @@ face "soft plaza" {
   source al = android.alarm
   source modes = android.modes
   source drawer = android.drawer
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   // Where the clock's window stands (null: at home), and the ghosts it left on the way there.
   state cx = null persist

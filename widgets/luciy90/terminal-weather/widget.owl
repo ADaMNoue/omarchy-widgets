@@ -3,7 +3,7 @@
 widget "terminal weather" {
   size: 3x3
   minSize: 3x2
-  meta { description: "Animated ASCII weather from Open-Meteo or wttr.in. Pick a city or use approximate location. Tap for hourly and daily forecasts."; version: "2.1.1"; license: "MIT"; category: "world"; owl: 19 }
+  meta { description: "Animated ASCII weather from Open-Meteo or wttr.in. Pick a city or use approximate location. Tap for hourly and daily forecasts."; version: "2.1.2"; license: "MIT"; category: "world"; owl: 19 }
   requires { pacman: ["python", "tzdata", "ca-certificates"] }
   strings {
     en {
@@ -279,8 +279,10 @@ widget "terminal weather" {
     if value.available { fix = {lat: round(geo.lat, 2), lon: round(geo.lon, 2)} }
     if !value.granted { fix = {} }
   }
-  let lat = loc.lat ?? (geo.available ? round(geo.lat, 2) : fix.lat)
-  let lon = loc.lon ?? (geo.available ? round(geo.lon, 2) : fix.lon)
+  // No place picked and no location allowed: the IP's.
+  source ipGeo = http(loc.lat == null && fix.lat == null && geo != null && !geo.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let lat = loc.lat ?? (geo.available ? round(geo.lat, 2) : fix.lat ?? round(ipGeo.latitude, 2))
+  let lon = loc.lon ?? (geo.available ? round(geo.lon, 2) : fix.lon ?? round(ipGeo.longitude, 2))
   let ready = lat != null && lon != null
   let service = provider == "wttr" ? "wttr.in" : "Open-Meteo"
   let serviceUrl = provider == "wttr" ? "https://wttr.in/" : "https://open-meteo.com/"

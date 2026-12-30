@@ -4,7 +4,7 @@ widget "Fullscan" {
   padding: 0
   fps: modes.saver ? 6 : 12
 
-  meta { owl: 28; description: "A live 3D globe of world news, conflicts and disasters, scored by threat level, with a classified feed, live channels, a daily brief, alerts and an AI analyst (TypeSafe, with your own key)."; version: "1.0.2"; license: "MIT"; category: "news" }
+  meta { owl: 28; description: "A live 3D globe of world news, conflicts and disasters, scored by threat level, with a classified feed, live channels, a daily brief, alerts and an AI analyst (TypeSafe, with your own key)."; version: "1.0.3"; license: "MIT"; category: "news" }
 
   // GDACS is fetched with curl: Android's own request to it times out
   requires { pacman: ["curl", "python"] }
@@ -171,7 +171,9 @@ widget "Fullscan" {
   state why = false                // the selected story's reasoning, open
   state view = ""                  // the region chip the map last flew to
 
-  let me = here.available ? {lat: here.lat, lon: here.lon} : null
+  // The phone's own location, once it is allowed, else its IP's.
+  source ipGeo = http(here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let me = here.available ? {lat: here.lat, lon: here.lon} : ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude} : null
   let cats = ["Conflict", "Military", "Politics", "Business", "Sci & Tech", "Cyber", "Disaster", "Health", "World"]
   let regionNames = ["North America", "South America", "Western Europe", "Eastern Europe", "Baltics", "Middle East", "North Africa", "Sub-Saharan Africa", "South Asia", "East Asia", "Oceania"]
   let layers = [

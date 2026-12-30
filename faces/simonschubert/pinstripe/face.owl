@@ -6,7 +6,7 @@ face "pinstripe" {
   meta {
     owl: 28
     description: "A desktop from the early 2000s: striped windows you drag, close and shrink into the dock, gel buttons, a brushed metal player and a dock that swells under your finger. Matches the pinstripe app drawer"
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "fun"
   }
@@ -92,7 +92,9 @@ face "pinstripe" {
   source al = android.alarm
   source modes = android.modes
   source drawer = android.drawer
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   // Where each window was dragged to, back to front, and which are closed or in the dock.
   state moved = {} persist

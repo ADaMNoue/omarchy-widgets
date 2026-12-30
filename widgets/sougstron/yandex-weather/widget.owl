@@ -1,7 +1,7 @@
 widget "yandex weather" {
   size: 3x3
   minSize: 3x2
-  meta { description: "The date and the weather from Yandex Weather, where you are or in a city you pick. Tap it for 24 hours, 10 days, wind, UV, sun and moon"; version: "1.1.1"; license: "MIT"; category: "world"; owl: 16 }
+  meta { description: "The date and the weather from Yandex Weather, where you are or in a city you pick. Tap it for 24 hours, 10 days, wind, UV, sun and moon"; version: "1.1.2"; license: "MIT"; category: "world"; owl: 18 }
   requires { pacman: ["python"] }
   // The widget's own text. Conditions, the place and Yandex's notes come from the page in English;
   // other languages name the condition by its weather code.
@@ -267,7 +267,9 @@ widget "yandex weather" {
   // Two rows only: the date goes. A narrow tile keeps the sky's name and the next days.
   let low = tileHeight != null && tileHeight < 150
   let narrow = tileWidth != null && tileWidth < 170
-  // {name, lat, lon} of a picked place; empty means wherever Yandex locates you by IP.
+  // {name, lat, lon} of a picked place; empty means where the phone is, once location is allowed,
+  // and until then wherever Yandex locates you by IP.
+  source here = android.location
   state loc = {} persist
   state recent = [] persist
   state picking = false
@@ -505,7 +507,7 @@ if __name__ == "__main__":
     else:
         print(json.dumps(weather(), ensure_ascii=False))
 """
-  source wx = cmd("python3 -c ${sh(script)} ${sh(loc.lat ?? "")} ${sh(loc.lon ?? "")}") every 30m timeout 30s json status
+  source wx = cmd("python3 -c ${sh(script)} ${sh(loc.lat ?? (here.available ? fixed(here.lat, 2) : ""))} ${sh(loc.lon ?? (here.available ? fixed(here.lon, 2) : ""))}") every 30m timeout 30s json status
   let w = wx.out
   let cur = w.now
   let day = w.days[0]
@@ -654,7 +656,7 @@ if __name__ == "__main__":
           gap: 0
           weight: 1
           Text { text: place == "" ? "…" : place; style: body; maxLines: 1 }
-          Text { text: loc.name == null ? str.located : str.picked(loc.lat, loc.lon); style: label; color: muted; maxLines: 1 }
+          Text { text: loc.name == null ? (here.available ? replace(str.here, "◎ ", "") : str.located) : str.picked(loc.lat, loc.lon); style: label; color: muted; maxLines: 1 }
         }
         Button { text: picking ? str.done : str.change; color: accent; onTap: { picking = !picking; found = "" } }
       }

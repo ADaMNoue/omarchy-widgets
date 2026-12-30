@@ -626,10 +626,10 @@
     },
     "cbarland/astroterm": {
       "name": "astroterm",
-      "description": "Интерактивная карта неба Astroterm: местоположение по IP при запуске, ручные координаты и сохранённые настройки отображения.",
+      "description": "Интерактивная карта неба Astroterm: местоположение по телефону или IP при запуске, ручные координаты и сохранённые настройки отображения.",
       "source": {
         "name": "astroterm",
-        "description": "Interactive Astroterm sky map with startup IP location, manual coordinates, and saved display settings."
+        "description": "Interactive Astroterm sky map with startup phone or IP location, manual coordinates, and saved display settings."
       }
     },
     "cbarland/codex-quota-compact": {
@@ -1218,10 +1218,10 @@
     },
     "fresh3nough/data-centers": {
       "name": "дата-центры",
-      "description": "Ближайший крупный дата-центр — неоновая графика энергосети, новости строительства и ИИ-гипермасштаба. Местоположение по городу или IP.",
+      "description": "Ближайший крупный дата-центр — неоновая графика энергосети, новости строительства и ИИ-гипермасштаба. Местоположение по городу, телефону или IP.",
       "source": {
         "name": "data centers",
-        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City or IP location."
+        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City, phone or IP location."
       }
     },
     "fresh3nough/doomsday-clock": {
@@ -1258,10 +1258,10 @@
     },
     "fresh3nough/local-news": {
       "name": "местные новости",
-      "description": "Местные и общенациональные заголовки — неоновая киберпанк-плитка. ZIP/город или IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
+      "description": "Местные и общенациональные заголовки — неоновая киберпанк-плитка. ZIP/город, телефон или IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
       "source": {
         "name": "local news",
-        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
+        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city, phone or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
       }
     },
     "fresh3nough/pelosi-trades": {
@@ -3618,10 +3618,10 @@
     },
     "salmun-nister/sunswitch": {
       "name": "sunswitch",
-      "description": "Автоматически меняет тему Omarchy по восходу и закату. Полностью офлайн. Выберите дневную и ночную темы и задайте координаты (или примерно по часовому поясу).",
+      "description": "Автоматически меняет тему Omarchy по восходу и закату. Полностью офлайн. Выберите дневную и ночную темы и задайте координаты (или по местоположению телефона либо часовому поясу).",
       "source": {
         "name": "sunswitch",
-        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use timezone approximation)."
+        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use the phone's location, or its timezone)."
       }
     },
     "samthambad/sg-psi": {
@@ -3722,10 +3722,10 @@
     },
     "simonschubert/air-and-pollen": {
       "name": "воздух и пыльца",
-      "description": "Качество воздуха и пыльца сегодня рядом с вами от Open-Meteo (Copernicus), место — по IP или введённому городу через wttr.in. Нажмите: 24 часа, загрязнители и все виды пыльцы",
+      "description": "Качество воздуха и пыльца сегодня рядом с вами от Open-Meteo (Copernicus), место — по телефону, IP или введённому городу через wttr.in. Нажмите: 24 часа, загрязнители и все виды пыльцы",
       "source": {
         "name": "air and pollen",
-        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
+        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by the phone, its IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
       }
     },
     "simonschubert/analog-clock": {
@@ -3826,10 +3826,10 @@
     },
     "simonschubert/forecast": {
       "name": "прогноз",
-      "description": "Прогноз погоды на три дня с почасовой кривой температуры; место по IP или введённому городу, через wttr.in",
+      "description": "Прогноз погоды на три дня с почасовой кривой температуры; место по телефону, IP или введённому городу, через wttr.in",
       "source": {
         "name": "forecast",
-        "description": "Three-day weather forecast with an hourly temperature curve, located by IP or a city you type, via wttr.in"
+        "description": "Three-day weather forecast with an hourly temperature curve, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/free-games": {
@@ -4042,10 +4042,10 @@
     },
     "simonschubert/sun-and-moon": {
       "name": "солнце и луна",
-      "description": "Восход, закат, остаток светового дня и фаза Луны сегодня ночью; место по IP или введённому городу через wttr.in",
+      "description": "Восход, закат, остаток светового дня и фаза Луны сегодня ночью; место по телефону, IP или введённому городу через wttr.in",
       "source": {
         "name": "sun and moon",
-        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by IP or a city you type, via wttr.in"
+        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/today": {

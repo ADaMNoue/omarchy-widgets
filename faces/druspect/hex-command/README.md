@@ -14,7 +14,7 @@ Thank you for taking a look at Hex Command. It is a full-page Omalauncher face t
 
 ## Data and privacy
 
-The face runs no shell commands and installs no packages. Weather is requested from `https://wttr.in/?format=j1`, which chooses an approximate location from the network request; no coordinates, account details or API keys are stored in the face.
+The face runs no shell commands and installs no packages. Weather is requested from `https://wttr.in`: for the phone's coordinates, rounded to about 1 km, once location is allowed, and otherwise for the approximate location of the network request. No coordinates, account details or API keys are stored in the face.
 
 The notification source is used only to display the local notification count. Notification contents are not rendered, written to disk or sent anywhere. App names, icons and usage scores stay inside Omalauncher and are used only to build the local ranking.
 

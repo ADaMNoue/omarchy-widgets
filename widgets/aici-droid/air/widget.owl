@@ -7,7 +7,7 @@ widget "air" {
   meta {
     owl: 19
     description: "Air quality in pixel art: a skull when the air is dangerous, a green leaf when it is clean, with AQI, pollutants and air composition, in Russian and English"
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "world"
   }
@@ -82,7 +82,7 @@ widget "air" {
 
   source modes = android.modes
   source here = android.location
-  source geo = http("https://wttr.in/?format=j1") every 12h timeout 10s json status
+  source geo = http(here == null || here.available ? null : "https://wttr.in/?format=j1") every 12h timeout 10s json status
 
   let spot = geo != null && geo.ok ? first(geo.out.nearest_area ?? []) : null
   // Two decimals (about a kilometre) are plenty for air quality, so nothing finer is sent.

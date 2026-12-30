@@ -9,16 +9,18 @@
 // and its size, the accent color, the app icons and the weather. The date's line says how warm it is and how
 // it feels, from Open-Meteo, where the phone is or in a city you search for.
 face "AppStream" {
-  meta { owl: 29; description: "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"; version: "1.0.2"; license: "MIT"; category: "system" }
+  meta { owl: 29; description: "All your apps on one 8-bit page: favorites first, a wavy alphabet to slide along, search, seven pixel clocks with a split-flap one, the temperature and your accent color"; version: "1.0.3"; license: "MIT"; category: "system" }
   requires { pacman: ["imagemagick"] }
   padding: 0
   background: alpha(background, 0.65)
 
   source d = android.drawer
   source here = android.location
+  // Without a city or the phone's location, the IP says where.
+  source ipGeo = http(city.lat == null && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
   // Rounded, so the phone's small moves don't fetch again.
-  let lat = city.lat ?? (here.lat != null ? round(here.lat * 100) / 100 : "")
-  let lon = city.lon ?? (here.lon != null ? round(here.lon * 100) / 100 : "")
+  let lat = city.lat ?? (here.lat != null ? round(here.lat * 100) / 100 : ipGeo.latitude != null ? round(ipGeo.latitude * 100) / 100 : "")
+  let lon = city.lon ?? (here.lon != null ? round(here.lon * 100) / 100 : ipGeo.longitude != null ? round(ipGeo.longitude * 100) / 100 : "")
   source wx = http(lat != "" ? "https://api.open-meteo.com/v1/forecast?latitude=${enc(lat)}&longitude=${enc(lon)}&current=temperature_2m,apparent_temperature" : null, {"User-Agent": "omalauncher-appstream/1.0"}) every 20m json status
   // The name of where the phone is, for the settings to show.
   source spot = http(mode == "set" && city.name == null && lat != "" ? "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=en&lat=${enc(lat)}&lon=${enc(lon)}" : null, {"User-Agent": "omalauncher-appstream/1.0"}) every 24h json status
@@ -396,7 +398,7 @@ aaa...aaa
 
   // The place the weather is for, as the settings say it.
   let found = city.name == null && lat != "" && spot != null && spot.ok ? spot.out : null
-  let placeHow = city.name != null ? "chosen city" : lat != "" ? "◎ my location" : "no place yet"
+  let placeHow = city.name != null ? "chosen city" : here.available ? "◎ my location" : lat != "" ? "by your IP" : "no place yet"
   let placeName = city.name ?? found.address.city ?? found.address.town ?? found.address.village ?? found.name ?? (lat != "" || here.granted ? "finding…" : "where are you?")
   let placeFull = city.name != null ? (city.full ?? "") : (found.display_name ?? "")
 
@@ -834,7 +836,7 @@ aaa...aaa
               }
               Text {
                 visible: city.name == null && !here.granted
-                text: "location isn't allowed: tap ◎ my location or search a city to see the temperature"
+                text: "location isn't allowed, so your IP says where: tap ◎ my location or search a city for the right one"
                 font: FONT; fontSize: 8; color: muted; maxLines: 4
               }
               Row {

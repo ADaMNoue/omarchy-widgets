@@ -9,7 +9,8 @@ The times are for where the phone is. The command reads the phone's approximate 
 `omalauncher location`; the screen asks for it with a tap where the launcher hasn't been allowed
 it yet) and computes the moon's place with [astral](https://pypi.org/project/astral/), so the phase
 and the quarters are within a minute or two of published tables, and rise and set within a few
-minutes. Without a location the tile still shows the phase.
+minutes. Without the phone's location it goes by the IP address, which
+[ipwho.is](https://ipwho.is) places to a city or so; without either the tile still shows the phase.
 
 It installs `python` and `python-astral` from the Arch repositories and runs one Python command
 every ten minutes, which takes about a third of a second.

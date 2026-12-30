@@ -5,9 +5,9 @@ widget "weather net" {
   minSize: 2x3
   padding: 6
   meta {
-    owl: 8
+    owl: 18
     description: "Earth's weather as animated swarms on a holographic globe over real coastlines, day and night, with an hourly or daily forecast rail. Zoom from the whole planet to your city."
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "world"
   }
@@ -20,15 +20,18 @@ widget "weather net" {
   state selLat = 0 persist
   state selLon = 0 persist
   state selName = "here" persist
-  state picked = 0 persist          // 1 once the user chose a place
+  state picked = 0 persist          // 1 once the user chose a place, or the IP gave one
+  state byIp = false persist        // the place is the IP's, so the phone's own replaces it
   state layers = 15 persist         // bitmask: 1 coast, 2 graticule, 4 weather, 8 mesh
   state cities = "New York@40.7128,-74.006|London@51.5074,-0.1278|Tokyo@35.6762,139.6503|Sydney@-33.8688,151.2093|Reykjavik@64.1466,-21.9426" persist
   state q = ""
 
   // ---------------------------------------------------------------- sources
   source now = clock every 1m
-  // Where the phone is, by IP (no shell, works on any phone).
-  source geo = http("https://ipapi.co/json/") every 6h timeout 10s json
+  // Where the phone is: its location once that is allowed, else by IP (no shell, works on any phone).
+  source here = android.location
+  source spotName = http(!here.available ? null : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en") every 24h timeout 10s json
+  source geo = http(here == null || here.available || picked ? null : "https://ipapi.co/json/") every 6h timeout 10s json
 
   // A grid of monitoring stations over the whole planet.
   let glats = range(-60, 61, 30)
@@ -58,12 +61,21 @@ widget "weather net" {
   let sq = q == "" ? "new york" : q
   source sch = http("https://geocoding-api.open-meteo.com/v1/search?name=${enc(sq)}&count=6") every 30m timeout 15s json
 
-  // The first time IP geolocation answers, adopt it (until the user picks).
-  when geo != null && !picked {
+  // The phone's own location, followed until the user picks a place.
+  when here.available && (!picked || byIp) && (abs(selLat - here.lat) > 0.05 || abs(selLon - here.lon) > 0.05) {
+    selLat = num(fixed(here.lat, 2))
+    selLon = num(fixed(here.lon, 2))
+    selName = "here"
+  }
+  on spotName first { if here.available && (!picked || byIp) && value != null { selName = lower(value.city || value.locality || "here") } }
+
+  // Without it, the first time IP geolocation answers, adopt it (until the user picks).
+  when geo != null && geo.latitude != null && !here.available && !picked {
     selLat = geo.latitude
     selLon = geo.longitude
     selName = lower(trim(geo.city ?? geo.region ?? "here"))
     picked = 1
+    byIp = true
   }
 
   // ---------------------------------------------------------------- data
@@ -462,7 +474,7 @@ widget "weather net" {
             padding: [9, 4]
             radius: 3 * corners
             maxLines: 1
-            onTap: { selLat = num(ll[0], selLat); selLon = num(ll[1], selLon); selName = lower(parts[0] ?? ""); picked = 1; zoom = max(zoom, 4) }
+            onTap: { selLat = num(ll[0], selLat); selLon = num(ll[1], selLon); selName = lower(parts[0] ?? ""); picked = 1; byIp = false; zoom = max(zoom, 4) }
           }
         }
       }
@@ -475,6 +487,7 @@ widget "weather net" {
           selLat = len(split(trim(value), ",")) == 2 ? num(split(trim(value), ",")[0], selLat) : selLat
           selLon = len(split(trim(value), ",")) == 2 ? num(split(trim(value), ",")[1], selLon) : selLon
           selName = len(split(trim(value), ",")) == 2 ? "custom" : selName
+          byIp = len(split(trim(value), ",")) == 2 ? false : byIp
           picked = len(split(trim(value), ",")) == 2 ? 1 : picked
           zoom = len(split(trim(value), ",")) == 2 ? max(zoom, 4) : zoom
         }
@@ -492,7 +505,7 @@ widget "weather net" {
               background: alpha(cyan, 0.10)
               padding: [10, 5]
               radius: 3 * corners
-              onTap: { selLat = r.latitude; selLon = r.longitude; selName = lower(r.name); picked = 1 }
+              onTap: { selLat = r.latitude; selLon = r.longitude; selName = lower(r.name); picked = 1; byIp = false }
             }
           }
         }

@@ -12,8 +12,8 @@ again once a minute. It looks just as well on any other screen.
 - Unfolded, or on its side, the book lies open: two pages next to each other.
 
 Messages and music need notification access, which a tap on the footnote asks for. The calendar is asked for by a tap on the
-paragraph. The weather comes from [wttr.in](https://wttr.in), which guesses the place from your internet address, so a VPN
-moves it. The page is black and white whatever the theme; the `white` theme suits it best.
+paragraph. The weather comes from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The page is black and white whatever the theme; the `white` theme suits it best.
 
 The app drawer to go with it is the `paperback` panel, the index at the back of the book.
 

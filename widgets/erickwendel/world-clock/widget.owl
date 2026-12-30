@@ -2,7 +2,7 @@ widget "world clock" {
   size: 6x3
   minSize: 4x2
 
-  meta { owl: 18; description: "Analog clocks for where you are and the cities you pick, with the weather now and a week's forecast"; version: "1.2.0"; license: "MIT"; category: "time" }
+  meta { owl: 18; description: "Analog clocks for where you are and the cities you pick, with the weather now and a week's forecast"; version: "1.2.1"; license: "MIT"; category: "time" }
 
   // The cities shown, kept across restarts. Tap the tile to add, remove or reorder them.
   state cities = [
@@ -170,10 +170,12 @@ widget "world clock" {
   // Where each city is, for its temperature: its own coordinates, else a catalog city of that name or zone.
   // Where the phone is, and the name of the city there (BigDataCloud, no key; asked once a day or when it moves).
   source here = android.location
+  // Without it, the IP says.
+  source ipGeo = http(showHere && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
   source place = http(here.available ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en" : null) every 24h json
-  let hereName = here.available ? (place.city || place.locality || "My location") : "My location"
+  let hereName = here.available ? (place.city || place.locality || "My location") : ipGeo.city ?? "My location"
   // The clocks on the tile: where you are first (in the phone's own zone), then your cities.
-  let all = (showHere ? [here.available ? {name: hereName, zone: null, here: true, lat: here.lat, lon: here.lon} : {name: "My location", zone: null, here: true, none: true}] : []) + cities
+  let all = (showHere ? [here.available ? {name: hereName, zone: null, here: true, lat: here.lat, lon: here.lon} : ipGeo.latitude != null ? {name: hereName, zone: null, here: true, lat: ipGeo.latitude, lon: ipGeo.longitude} : {name: "My location", zone: null, here: true, none: true}] : []) + cities
   // A narrow tile, as in landscape, shows the clocks in two columns; with no height for all the lines under
   // them, the day goes first, then the weather.
   let cols = (tileWidth ?? 999) < 230 && len(all) > 2 ? 2 : max(1, len(all))
@@ -342,7 +344,7 @@ widget "world clock" {
           weight: 1
           gap: 0
           Text { text: "my location"; style: body }
-          Text { text: !here.granted ? "tap allow to use the phone's location" : here.available ? "${hereName} · first clock" : "waiting for the location (is it switched on?)"; style: muted }
+          Text { text: !here.granted ? (ipGeo.city != null ? "${ipGeo.city}, by your IP · tap allow for the phone's location" : "tap allow to use the phone's location") : here.available ? "${hereName} · first clock" : "waiting for the location (is it switched on?)"; style: muted }
         }
         if !here.granted {
           Button { text: "allow"; onTap: location("request") }

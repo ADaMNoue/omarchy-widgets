@@ -1,7 +1,7 @@
 face "tamil" {
   // A full-screen Tamil Nadu face: a page left of home, reached by swiping right from home.
   // Placed by home/layout.toml ([[page]] face = "tamil.owl"); no gesture in style.toml.
-  meta { owl: 33; description: "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"; version: "1.0.1"; license: "MIT"; category: "system" }
+  meta { owl: 33; description: "Tamil Nadu at a glance: the daily Thirukkural with its adhigaram, photos of your district's landmark (all 38 districts), Tamil calendar, battery, storage, alarm and music"; version: "1.0.2"; license: "MIT"; category: "system" }
   statusBar: false
   padding: 0
   // Faces draw on the wallpaper; the theme's background, opaque, as the panel had behind it,
@@ -10,8 +10,11 @@ face "tamil" {
 
   source now = clock every 30s
   source here = android.location
-  source geo = http(here.available ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en" : null) every 1h json timeout 10s
-  source wx = http(here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : null) every 30m json timeout 10s
+  // The phone's own location, once it is allowed, else its IP's.
+  source ipGeo = http(here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let at = here.available ? {lat: here.lat, lon: here.lon} : ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude} : null
+  source geo = http(at != null ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(at.lat, 2)}&longitude=${fixed(at.lon, 2)}&localityLanguage=en" : null) every 1h json timeout 10s
+  source wx = http(at != null ? "https://wttr.in/${fixed(at.lat, 2)},${fixed(at.lon, 2)}?format=j1" : null) every 30m json timeout 10s
   source bat = android.battery
   source pwr = android.power
   source sys = android.system every 5m
@@ -21,7 +24,7 @@ face "tamil" {
   source md = android.media
   source cal = android.calendar
   // A real photo of the actual city/country for places we don't have a curated landmark photo for.
-  source dyn = http(here.available && geo != null && (geo.countryName ?? "") != "India"
+  source dyn = http(at != null && geo != null && (geo.countryName ?? "") != "India"
     ? "https://en.wikipedia.org/api/rest_v1/page/summary/${enc(replace(trim(geo.city ?? geo.locality ?? geo.countryName ?? ""), " ", "_"))}"
     : null) every 6h json timeout 10s
 
@@ -381,8 +384,8 @@ face "tamil" {
   let WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
   // ---- Where we are ----
-  let lat = here.lat ?? 0
-  let lon = here.lon ?? 0
+  let lat = at.lat ?? 0
+  let lon = at.lon ?? 0
   let hasGeo = geo != null && geo.countryName != null
   let country = lower(geo != null ? (geo.countryName ?? "") : "")
   let subdiv = lower(geo != null ? (geo.principalSubdivision ?? "") : "")
@@ -409,11 +412,11 @@ face "tamil" {
   let worldArt = worldHit != null ? worldHit.art : climateArt
   let indiaArt = indiaHit != null ? indiaHit.art : "india_ashoka"
   let chennaiArts = ["chennai_lighthouse", "chennai_assembly", "chennai_corporation", "vadapalani"]
-  let placeArt = !here.available ? "tn_emblem"
+  let placeArt = at == null ? "tn_emblem"
     : inTN ? (hit.en == "Chennai" ? chennaiArts[chennaiView % len(chennaiArts)] : hit.art)
     : inIndia ? indiaArt : worldArt
-  let placeTa = !here.available ? "தமிழ்நாடு" : inTN ? hit.ta : inIndia ? "இந்தியா" : "உலகம்"
-  let placeEn = !here.available ? "Tamil Nadu · location off"
+  let placeTa = at == null ? "தமிழ்நாடு" : inTN ? hit.ta : inIndia ? "இந்தியா" : "உலகம்"
+  let placeEn = at == null ? "Tamil Nadu · location off"
     : inTN ? hit.en
     : inIndia ? (geo.principalSubdivision ?? "India")
     : (geo != null ? (geo.countryName ?? "World") : "World")
@@ -424,7 +427,7 @@ face "tamil" {
   let headlineTa = bIdx >= 0 ? info.ta : placeTa
   let headlineEn = bIdx >= 0 ? info.en : placeEn
   let caption = bIdx >= 0 ? "படங்கள் ${bIdx + 1}/${len(galleryKeys)} · ${info.en}"
-    : here.available ? (inTN ? info.en
+    : at != null ? (inTN ? info.en
       : info.en)
     : "உங்கள் இடத்திற்கான படத்தைக் காட்ட ⌖ அழுத்தவும்"
   let isWater = contains(WATER_ARTS, artKey)
@@ -459,7 +462,7 @@ face "tamil" {
   // ---- Wikimedia tourist / historical photo of the place ----
   let curatedUrl = get(PHOTO, artKey, null)
   let dynUrl = dyn != null && dyn.thumbnail != null ? dyn.thumbnail.source : null
-  let useCurated = bIdx >= 0 || !here.available || inTN || inIndia || worldHit != null
+  let useCurated = bIdx >= 0 || at == null || inTN || inIndia || worldHit != null
   let photoUrl = useCurated ? (curatedUrl ?? dynUrl) : (dynUrl ?? curatedUrl)
 
   // ---- Monthly calendar ----
@@ -582,7 +585,7 @@ face "tamil" {
       borderColor: #f0b53c
       background: isNight ? #151830 : isDusk ? #4d2540 : isDawn ? #5a2d47 : #163752
       onTap: {
-        if here.available && inTN && hit.en == "Chennai" && bIdx < 0 {
+        if at != null && inTN && hit.en == "Chennai" && bIdx < 0 {
           chennaiView = (chennaiView + 1) % len(chennaiArts)
         } else if bIdx < 0 {
           gallery = 0
@@ -663,7 +666,7 @@ face "tamil" {
         }
       }
       Box { weight: 1; height: 30; radius: 8 * corners; background: alpha(surface, 0.86); border: 1; borderColor: alpha(border, 0.6); align: center
-        Text { text: here.available ? (inTN ? "⌖ தமிழ்நாடு · ${hit.ta}" : "⌖ ${placeEn}") : "⌖ Enable location · இடம்"; fontSize: 12; maxLines: 1; color: here.available ? foreground : gold; align: center
+        Text { text: at != null ? (inTN ? "⌖ தமிழ்நாடு · ${hit.ta}" : "⌖ ${placeEn}") : "⌖ Enable location · இடம்"; fontSize: 12; maxLines: 1; color: at != null ? foreground : gold; align: center
           onTap: location("request")
         }
       }

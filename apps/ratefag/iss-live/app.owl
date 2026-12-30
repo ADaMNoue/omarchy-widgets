@@ -2,7 +2,7 @@ app "ISS Live" {
   meta {
     owl: 27
     description: "Shows the ISS position on a world map in real time and visible pass schedule for a chosen city"
-    version: "2.2.1"
+    version: "2.2.2"
     license: "MIT"
     category: "world"
   }
@@ -776,6 +776,11 @@ app "ISS Live" {
         country_code = country_code.strip().upper()
         country_code = {"USA": "US", "UK": "GB"}.get(country_code, country_code)
         code = " ".join(code.split())
+        at = code.split(",")
+        spot = None
+        if country_code == "" and len(at) == 2:  # nothing typed: the phone's own place, or its IP's
+            spot = {"lat": float(at[0]), "lon": float(at[1]), "place": code}
+            country_code = "ZZ"
 
         if len(country_code) != 2 or not country_code.isalpha():
             return {"error": "err_country"}
@@ -787,7 +792,7 @@ app "ISS Live" {
         location_key = "loc-" + cache_key + ".json"
         location = cache_read(location_key, None)
         if location is None:
-            location = resolve_location(country_code, code)
+            location = spot or resolve_location(country_code, code)
             if location is None:
                 return {"error": "err_notfound", "code": code, "cc": country_code}
             cache_write(location_key, location)
@@ -822,7 +827,11 @@ app "ISS Live" {
         print(json.dumps(main(country, code), ensure_ascii=False))
   """
 
-  source passesData = cmd("python3 -c 'import sys,textwrap;exec(textwrap.dedent(sys.argv[1]))' ${sh(passesScript)} ${sh(countryCode)} ${sh(placeQuery)}") every 10m json timeout 60s
+  // Nothing typed: where the phone is, once location is allowed, else by its IP, to about 10 km, so small moves reuse the passes.
+  source here = android.location
+  source ipGeo = http(placeQuery == "" && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let spot = placeQuery != "" ? "" : here.available ? "${fixed(here.lat, 1)},${fixed(here.lon, 1)}" : ipGeo.latitude != null ? "${fixed(ipGeo.latitude, 1)},${fixed(ipGeo.longitude, 1)}" : ""
+  source passesData = cmd("python3 -c 'import sys,textwrap;exec(textwrap.dedent(sys.argv[1]))' ${sh(passesScript)} ${sh(spot != "" ? "" : countryCode)} ${sh(spot != "" ? spot : placeQuery)}") every 10m json timeout 60s
 
   let visiblePasses = (passesData.passes ?? []).filter(p => p.set > clockNow && p.rise < clockNow + 3 * 86400)
   let upcomingPass = first(visiblePasses.filter(p => p.visible == true))

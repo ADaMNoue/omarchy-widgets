@@ -1,5 +1,5 @@
 widget "sun and moon" {
-  meta { description: "Sunrise, sunset, daylight left and tonight's moon phase, located by IP or a city you type, via wttr.in"; version: "1.11"; license: "MIT"; category: "world"; owl: 16 }
+  meta { description: "Sunrise, sunset, daylight left and tonight's moon phase, located by the phone, its IP or a city you type, via wttr.in"; version: "1.11.1"; license: "MIT"; category: "world"; owl: 18 }
 
   // What it says, in the phone's language where it has a set; wttr names the moon's phase in English.
   strings {
@@ -115,7 +115,9 @@ widget "sun and moon" {
   state city = "" persist
 
   // wttr.in gives local clock times ("07:14 AM"), read as today's, and tomorrow's sunrise.
-  source raw = http("https://wttr.in/${enc(city)}?format=j1") every 1h json timeout 20s
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source raw = http(city != "" ? "https://wttr.in/${enc(city)}?format=j1" : here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 1h json timeout 20s
   let sky = raw == null ? null : {
     place: raw.nearest_area[0].areaName[0].value,
     rise: parseTime(raw.weather[0].astronomy[0].sunrise, "hh:mm a"),

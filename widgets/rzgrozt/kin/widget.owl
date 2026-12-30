@@ -1,5 +1,5 @@
 widget "Kin" {
-  meta { owl: 33; description: "Kin • A pocket woodland and a golden chinchilla companion who grows with you"; version: "1.3.1"; license: "MIT"; category: "fun" }
+  meta { owl: 33; description: "Kin • A pocket woodland and a golden chinchilla companion who grows with you"; version: "1.3.2"; license: "MIT"; category: "fun" }
   requires { pacman: [] }
   strings {
     en {
@@ -338,8 +338,10 @@ widget "Kin" {
   let duration = gid == 4 ? 24 : 20
   let hasData = walk.available && walk.granted
   source place = http(city != "" && !gps ? "https://geocoding-api.open-meteo.com/v1/search?name=${enc(city)}&count=1" : null) every 24h timeout 10s json
-  let lat = gps ? (here.available ? here.lat : null) : city != "" ? place.results[0].latitude : null
-  let lon = gps ? here.lon : place.results[0].longitude
+  // The phone's location without its permission, or before a fix: the IP's.
+  source ipGeo = http(gps && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let lat = gps ? (here.available ? here.lat : ipGeo.latitude) : city != "" ? place.results[0].latitude : null
+  let lon = gps ? (here.available ? here.lon : ipGeo.longitude) : place.results[0].longitude
   source forecast = http(lat != null && lon != null ? "https://api.open-meteo.com/v1/forecast?latitude=${fixed(lat,2)}&longitude=${fixed(lon,2)}&current=weather_code,temperature_2m" : null) every 30m timeout 10s json
   let weather = lat != null ? forecast.current : null
   let code = weather.weather_code ?? 0
@@ -1106,7 +1108,7 @@ widget "Kin" {
                   }
                   Tag { caption: str.uiLiveWeather }
                   Label { caption: str.uiOpenMeteoReceivesACity }
-                  Label { caption: gps ? (here.available ? str.uiUsingApproximateLocation : str.uiWaitingForLocation) : city != "" ? str.uiCity(place.results[0].name ?? city) : str.uiLocalClockOnly; tint: mint }
+                  Label { caption: gps ? (here.available || ipGeo.latitude != null ? str.uiUsingApproximateLocation : str.uiWaitingForLocation) : city != "" ? str.uiCity(place.results[0].name ?? city) : str.uiLocalClockOnly; tint: mint }
                   Input { text: cityDraft; onChange: cityDraft = value; placeholder: str.uiEnterACity; color: cream; fill: width; fontSize: 17 }
                   Box { fill: width; onTap: { city = trim(cityDraft); gps = false }
                     Choice { caption: str.uiUseCity; chosen: city != "" && !gps; fill: width }

@@ -37,7 +37,7 @@ Tap the PHOSPHOR header to open settings. **Favorite slots** adjusts the number 
 
 ## Privacy and performance
 
-The only external request is a GET to `https://wttr.in/?format=j1` every 30 minutes for IP-based weather. The weather provider sees the connection IP. No device location, notification content, app list, notes, calendar data or photo is sent. Weather may be unavailable or reflect the network exit location. Notification and calendar access are optional. PHOSPHOR saves collapsed package identifiers and local read and hide markers derived from notification keys and timestamps. Notification text is not saved in these preferences. Treat the home screen as visible to anyone looking at the device.
+The only external request is a GET to `https://wttr.in` every 30 minutes for the weather: with the phone's coordinates, rounded to about 1 km, once location is allowed, and otherwise by IP. The weather provider sees the connection IP. No notification content, app list, notes, calendar data or photo is sent. Weather may be unavailable or reflect the network exit location. Notification and calendar access are optional. PHOSPHOR saves collapsed package identifiers and local read and hide markers derived from notification keys and timestamps. Notification text is not saved in these preferences. Treat the home screen as visible to anyone looking at the device.
 
 The clock, memory, storage and traffic update once per minute. Android pushes battery, app and notification changes. The illustration fits within the scene with its original proportions. Margins depend on available space. With Cats off, only the upper skyline is shown. Both themes pause their effects off screen, with Motion disabled or in battery saver.
 

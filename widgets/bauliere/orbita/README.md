@@ -15,6 +15,6 @@ Choose **Skies** to save a backdrop per object or shuffle the sky at 05:00 and w
 
 The gallery uses sample weather and time. Exoplanet surfaces are artistic interpretations. [Try all 29 objects, 13 skies and 18 phenomena](https://bauliere.github.io/Orbita/).
 
-Clock, weather and calendar shortcuts follow your installed apps. Temperature comes from wttr.in by IP, user-entered city or optional approximate coordinates. Requires OWL 24. Animation needs Android 13+, with stills for older devices.
+Clock, weather and calendar shortcuts follow your installed apps. Temperature comes from wttr.in for a city you enter, or the phone's approximate coordinates once location is allowed, or by IP. Requires OWL 24. Animation needs Android 13+, with stills for older devices.
 
 By [Bauliere](https://github.com/Bauliere/Orbita). Derived from [Globe by @tuchnyak](https://github.com/SimonSchubert/omarchy-widgets/blob/main/widgets/tuchnyak/globe/widget.owl) under MIT. Earth map credits include Natural Earth, NASA Blue Marble and nighttime lights.

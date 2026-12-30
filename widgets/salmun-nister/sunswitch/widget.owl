@@ -18,13 +18,13 @@
 // rise or a set arrives, or by the button in the settings screen, never as a correction
 // behind the user's back.
 widget "sunswitch" {
-  meta { owl: 6; description: "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use timezone approximation)."; version: "1.0"; license: "MIT"; category: "time" }
+  meta { owl: 18; description: "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use the phone's location, or its timezone)."; version: "1.0.1"; license: "MIT"; category: "time" }
   size: 1x1
   // One cell shows nothing but the mark, drawn in the theme's colours so it follows a theme
   // change. The same geometry as the app's icon, in its 48x48 box, scaled to the cell.
   minSize: 1x1
 
-  state oCoords = ""  persist   // "latitude, longitude" typed in the screen; empty: the timezone's
+  state oCoords = ""  persist   // "latitude, longitude" typed in the screen; empty: the phone's own, else the timezone's
   state dayTheme = ""    persist   // empty: the first light-looking installed theme
   state nightTheme = ""  persist
   state mode = "auto"    persist   // auto: the sun decides; day/night: pin one
@@ -35,6 +35,8 @@ widget "sunswitch" {
 
   source now = clock every 1m
   source sys = android.system every 1h
+  // Where the phone is, once location is allowed, to about 10 km: a minute or less of sunrise.
+  source here = android.location
   source loc = cmd('awk -F\'\\t\' -v z=' + sh(sys.timezone) + ' \'$1 !~ /^#/ && $3 == z {print $2; exit}\' /usr/share/zoneinfo/zone1970.tab /usr/share/zoneinfo/zone.tab') every 1h
   // Read with cat, not a file() source: the launcher watches the style folder itself, and
   // Android keeps one watch per folder per app, so a second watch would take its change events.
@@ -72,12 +74,13 @@ widget "sunswitch" {
   let oLon = oCoords == "" ? 0 : num(trim(last(split(oCoords, ","))))
   let typed = oCoords != "" && abs(oLat) <= 90 && abs(oLon) <= 180 && (oLat != 0 || oLon != 0)
   let badCoords = oCoords != "" && !typed
-  let lat = typed ? oLat : zoneLat
-  let lon = typed ? oLon : zoneLon
+  let byPhone = !typed && here.available == true
+  let lat = typed ? oLat : byPhone ? num(fixed(here.lat, 1)) : zoneLat
+  let lon = typed ? oLon : byPhone ? num(fixed(here.lon, 1)) : zoneLon
   let zone = sys == null ? "" : sys.timezone ?? ""
-  let placeReady = typed || (M != null && (zoneLat != 0 || zoneLon != 0))
-  let place = typed ? "Manual Coordinates" : zone
-  let placeShort = typed ? "latlon" : replace(last(split(zone, "/")), "_", " ")
+  let placeReady = typed || byPhone || (M != null && (zoneLat != 0 || zoneLon != 0))
+  let place = typed ? "Manual Coordinates" : byPhone ? "Phone Location" : zone
+  let placeShort = typed ? "latlon" : byPhone ? "phone" : replace(last(split(zone, "/")), "_", " ")
 
   // The sun, worked out here too. The NOAA solar position algorithm, the one the desktop
   // sunswitch app uses: no request, no key, nothing to go stale. Three days, because the
@@ -239,7 +242,7 @@ widget "sunswitch" {
         Text { text: "the coordinates could not be read from the timezone, so type them below"; style: small; color: muted; maxLines: 2 }
       } else {
         Text { text: place; style: title; maxLines: 1 }
-        Text { text: "${fixed(lat, 3)}, ${fixed(lon, 3)}${typed ? " · manual" : " · from the timezone"}"; style: small; color: muted; maxLines: 1 }
+        Text { text: "${fixed(lat, 3)}, ${fixed(lon, 3)}${typed ? " · manual" : byPhone ? " · from the phone's location" : " · from the timezone"}"; style: small; color: muted; maxLines: 1 }
       }
       Text { text: "place"; style: label; color: accent }
       Text { text: "The timezone's reference city is usually within minutes of the sun, up to about half an hour across most zones. Decimal degrees only, like 12.3456, -78.9012."; style: small; color: muted; maxLines: 3 }
@@ -250,7 +253,7 @@ widget "sunswitch" {
         onSubmit: oCoords = trim(value)
       }
       if badCoords { Text { text: "only decimal degrees are read, like 12.3456, -78.9012 — using the timezone instead"; style: small; color: accent; maxLines: 2 } }
-      if oCoords != "" { Button { text: "use the phone's timezone"; color: muted; onTap: oCoords = "" } }
+      if oCoords != "" { Button { text: "use the phone's location or timezone"; color: muted; onTap: oCoords = "" } }
 
       Text { text: "themes"; style: label; color: accent }
       Row {

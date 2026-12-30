@@ -12,7 +12,8 @@ open on top of it.
 - **On the desktop:** your six most used apps. The taskbar opens the app drawer and counts the battery in blocks.
 
 Music and messages need notification access, which a tap on the mail window asks for. The weather comes from
-[wttr.in](https://wttr.in). The page has its own colors whatever the theme.
+[wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The page has its own colors whatever the theme.
 
 The app drawer to go with it is the `soft plaza` panel, in the store's panels.
 

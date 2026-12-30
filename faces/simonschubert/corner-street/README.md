@@ -21,8 +21,8 @@ A tiny isometric street corner as your home screen. It builds itself up house by
 - On its side the phone lifts the street off and shows the rooms beside it.
 
 Messages and music need notification access, which a tap on the first letter asks for. The calendar is asked for by a tap
-on the departures board. The weather and the sun's times come from [wttr.in](https://wttr.in), which guesses the place
-from your internet address, so a VPN moves them. The colors stay the same whatever the theme. The light is a shader,
+on the departures board. The weather and the sun's times come from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The colors stay the same whatever the theme. The light is a shader,
 which needs Android 13; on older phones the block can't be drawn.
 
 The app drawer to go with it is the `corner-street` panel.

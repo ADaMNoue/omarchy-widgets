@@ -1,5 +1,5 @@
 face "PHOSPHOR" {
-  meta { owl: 31; description: "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."; version: "1.6"; category: "home"; license: "MIT" }
+  meta { owl: 31; description: "Industrial desert and snowy city scenes with cats, favorite apps, grouped notifications, a two-week planner and system controls."; version: "1.6.1"; category: "home"; license: "MIT" }
   // MIT License
   // 
   // Copyright (c) 2026 PHOSPHOR contributors
@@ -32,7 +32,9 @@ face "PHOSPHOR" {
   source drawer = android.drawer
   source alerts = android.notifications
   source cal = android.calendar
-  source weather = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source weather = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   // Midnight District, AI-generated illustration supplied by the project owner.
   // Released under the MIT license above with permission.
   // Four generated illustrations from the supplied sheet, licensed under MIT.

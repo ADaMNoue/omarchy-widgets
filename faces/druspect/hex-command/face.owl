@@ -5,9 +5,9 @@ face "hex command" {
   padding: 0
 
   meta {
-    owl: 11
+    owl: 18
     description: "A theme-aware command deck above a movable hex grid of your most-used apps."
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "productivity"
   }
@@ -19,7 +19,9 @@ face "hex command" {
   source sys = android.system every 5s
   // wttr.in supplies weather for the network's approximate location, so the
   // shared face contains no personal coordinates or location settings.
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   state panX = 0
   state panY = 0

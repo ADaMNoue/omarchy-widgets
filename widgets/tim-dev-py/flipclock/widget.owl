@@ -4,7 +4,7 @@ widget "flipclock" {
   size: 6x3
   minSize: 3x2
   requires { pacman: [] }
-  meta { owl: 21; description: "Flip clock with the current weather and an hourly forecast"; version: "1.0.1"; license: "MIT"; category: "time" }
+  meta { owl: 21; description: "Flip clock with the current weather and an hourly forecast"; version: "1.0.2"; license: "MIT"; category: "time" }
   strings {
     en {
       tapHint: "Tap for forecast / settings"
@@ -142,10 +142,17 @@ widget "flipclock" {
   let hn = num(fmtTime(now, "H"))
   let mn = num(fmtTime(now, "m"))
 
+  // No city: where the phone is, once location is allowed, else by its IP.
+  source here = android.location
+  source ipGeo = http(city == "" && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let spot = city != "" ? null : here.available ? {lat: num(fixed(here.lat, 2)), lon: num(fixed(here.lon, 2))}
+    : ipGeo.latitude != null ? {lat: ipGeo.latitude, lon: ipGeo.longitude, name: ipGeo.city} : null
+  source spotName = http(!useOwm && city == "" && here.available ? "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=${enc(lang())}" : null) every 24h timeout 10s json
+
   // OpenWeatherMap
   let wxLang = lang()
-  source owmNow = http(useOwm && owmKey != null && city != "" ? "https://api.openweathermap.org/data/2.5/weather?q=${enc(city)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : null) every 30m json timeout 15s status
-  source owmFc = http(useOwm && owmKey != null && city != "" ? "https://api.openweathermap.org/data/2.5/forecast?q=${enc(city)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : null) every 30m json timeout 15s status
+  source owmNow = http(useOwm && owmKey != null && spot != null ? "https://api.openweathermap.org/data/2.5/weather?lat=${enc(spot.lat)}&lon=${enc(spot.lon)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : useOwm && owmKey != null && city != "" ? "https://api.openweathermap.org/data/2.5/weather?q=${enc(city)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : null) every 30m json timeout 15s status
+  source owmFc = http(useOwm && owmKey != null && spot != null ? "https://api.openweathermap.org/data/2.5/forecast?lat=${enc(spot.lat)}&lon=${enc(spot.lon)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : useOwm && owmKey != null && city != "" ? "https://api.openweathermap.org/data/2.5/forecast?q=${enc(city)}&appid=${enc(owmKey)}&units=metric&lang=${enc(wxLang)}" : null) every 30m json timeout 15s status
 
   let nowOk = owmNow != null && owmNow.ok == true
   let nowData = nowOk ? owmNow.out : null
@@ -164,10 +171,10 @@ widget "flipclock" {
   let geoOk = geo != null && geo.ok == true
   let geoRes = geoOk && geo.out != null && geo.out.results != null && len(geo.out.results) > 0 ? geo.out.results[0] : null
   let geoFail = geo != null && (geo.ok == false || (geo.out != null && (geo.out.results == null || len(geo.out.results) == 0)))
-  let lat = geoRes != null ? geoRes.latitude : null
-  let lon = geoRes != null ? geoRes.longitude : null
-  let omCity = geoRes != null ? geoRes.name : (city != "" ? city : null)
-  let omTz = geoRes != null ? geoRes.timezone : null
+  let lat = spot != null ? spot.lat : geoRes != null ? geoRes.latitude : null
+  let lon = spot != null ? spot.lon : geoRes != null ? geoRes.longitude : null
+  let omCity = spot != null ? (here.available ? (spotName.city || spotName.locality || null) : spot.name) : geoRes != null ? geoRes.name : (city != "" ? city : null)
+  let omTz = spot == null && geoRes != null ? geoRes.timezone : null
 
   source om = http(!useOwm && lat != null && lon != null ? "https://api.open-meteo.com/v1/forecast?latitude=${enc(lat)}&longitude=${enc(lon)}&timezone=auto&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,wind_speed_10m,weather_code&daily=sunrise,sunset&hourly=temperature_2m,precipitation_probability,weather_code" : null) every 30m json timeout 15s status
 
@@ -261,7 +268,7 @@ widget "flipclock" {
   let sr = useOwm ? (nowData != null && nowData.sys != null && nowData.sys.sunrise != null ? num(nowData.sys.sunrise) : null) : omSunrise
   let ss = useOwm ? (nowData != null && nowData.sys != null && nowData.sys.sunset != null ? num(nowData.sys.sunset) : null) : omSunset
 
-  let needSetup = city == "" || (useOwm && !hasKey)
+  let needSetup = (city == "" && spot == null) || (useOwm && !hasKey)
   let geoMissing = geo != null && geo.ok == true && (geo.out == null || geo.out.results == null || len(geo.out.results) == 0)
   let wxLoading = useOwm ? owmNow == null : (geo == null || (!geoFail && om == null))
   let wxFailed = useOwm ? nowOk == false : (geoFail || (om != null && om.ok == false))

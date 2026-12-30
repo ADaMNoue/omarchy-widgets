@@ -77,7 +77,8 @@ face then runs `bash ~/.local/share/atelier/ai ...`. Read it there before you in
   writes the colours to `~/.local/share/atelier/vellum.json` and the wallpaper, blurred, to
   `~/.local/share/atelier/glass/`. Nothing of it leaves the phone. It needs python and ImageMagick, which are
   in `requires` too.
-- The weather is wttr.in's, by your network's location. Temperatures are °F where the phone's region uses
+- The weather is wttr.in's, for the phone's place, rounded to about 1 km, once location is allowed, and otherwise by
+  your network's location. Temperatures are °F where the phone's region uses
   them and °C elsewhere; `bash ~/.local/share/atelier/ai units metric` (or `us`, or `auto`) settles it.
 
 MIT. Icons are Lucide (ISC); the paper is a scan from ambientCG (CC0); the fonts are Newsreader and Hanken Grotesk (OFL),

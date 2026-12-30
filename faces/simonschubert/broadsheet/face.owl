@@ -6,9 +6,9 @@ face "broadsheet" {
   // the phone's fastfetch is the stock exchange. The paper is the theme's background, printed in its foreground.
 
   meta {
-    owl: 16
+    owl: 18
     description: "A broadsheet of the 1890s: Hacker News, BBC World and Arch news in columns, an engraving of the town, the weather as a woodcut, notices as classified ads and fastfetch as the stock tables"
-    version: "1.3.1"
+    version: "1.3.2"
     license: "MIT"
     category: "news"
   }
@@ -337,7 +337,9 @@ face "broadsheet" {
   source hn = http("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=20") every 15m timeout 15s json
   source bbc = http("https://feeds.bbci.co.uk/news/world/rss.xml") every 30m timeout 15s
   source arch = http("https://archlinux.org/feeds/news/") every 6h timeout 15s
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   // Arch, once Linux is installed; base tools only, so the page still works without it.
   source lx = cmd("""
     . /etc/os-release

@@ -2,7 +2,7 @@ widget "two-zone clock" {
   meta {
     owl: 18
     description: "Two time zones on one tile, the date and the weekday, and under each clock its own weather, from the phone's location or a city you pick"
-    version: "1.0.1"
+    version: "1.0.2"
     license: "MIT"
     category: "time"
   }
@@ -166,8 +166,11 @@ widget "two-zone clock" {
   let cityLatNow = gc == null ? cityLat : (gc.results[0].latitude ?? cityLat)
   let cityLonNow = gc == null ? cityLon : (gc.results[0].longitude ?? cityLon)
   let cityNameNow = gc == null ? cityName : (gc.results[0].name ?? cityName)
-  let localLat = useHere ? here.lat : cityLatNow
-  let localLon = useHere ? here.lon : cityLonNow
+  // On auto with neither the phone's location nor a city, the IP says.
+  source ipGeo = http(mode == "auto" && city == "" && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let byIp = mode == "auto" && city == "" && !useHere
+  let localLat = useHere ? here.lat : byIp ? ipGeo.latitude : cityLatNow
+  let localLon = useHere ? here.lon : byIp ? ipGeo.longitude : cityLonNow
 
   // Coordinates of the cities on the clocks.
   source g1 = http(q1 == null ? null : "https://geocoding-api.open-meteo.com/v1/search?name=${enc(q1)}&count=1&language=${enc(lang())}") every 24h json timeout 20s

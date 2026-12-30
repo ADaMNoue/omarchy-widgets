@@ -1,7 +1,7 @@
 widget "auto theme switcher" {
   meta {
     description: "Switches the Omarchy theme at local sunrise and sunset, computed offline"
-    version: "1.4.2"
+    version: "1.4.3"
     license: "MIT"
     category: "system"
     owl: 18
@@ -100,9 +100,20 @@ widget "auto theme switcher" {
     }
   }
 
-  // Typed coordinates win. An empty pair falls back to the phone.
-  let useLat = latText != "" ? latText : phoneLat
-  let useLon = lonText != "" ? lonText : phoneLon
+  // Until the phone has given a place, its IP's. Kept too, so sunrise still runs when this page is off screen.
+  state ipLat = "" persist
+  state ipLon = "" persist
+  source ipGeo = http(latText == "" && phoneLat == "" && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  on ipGeo first {
+    if value.latitude != null && value.longitude != null {
+      ipLat = fixed(value.latitude, 2)
+      ipLon = fixed(value.longitude, 2)
+    }
+  }
+
+  // Typed coordinates win. An empty pair falls back to the phone, then to its IP.
+  let useLat = latText != "" ? latText : phoneLat != "" ? phoneLat : ipLat
+  let useLon = lonText != "" ? lonText : phoneLon != "" ? phoneLon : ipLon
   let placed = useLat != "" && useLon != ""
 
   // Raw """ strings cannot interpolate. Install the engine with no values, then apply with sh()/int().

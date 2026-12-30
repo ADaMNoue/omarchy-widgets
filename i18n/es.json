@@ -626,10 +626,10 @@
     },
     "cbarland/astroterm": {
       "name": "astroterm",
-      "description": "Mapa del cielo interactivo de Astroterm con ubicación por IP al iniciar, coordenadas manuales y ajustes de visualización guardados.",
+      "description": "Mapa del cielo interactivo de Astroterm con ubicación del teléfono o por IP al iniciar, coordenadas manuales y ajustes de visualización guardados.",
       "source": {
         "name": "astroterm",
-        "description": "Interactive Astroterm sky map with startup IP location, manual coordinates, and saved display settings."
+        "description": "Interactive Astroterm sky map with startup phone or IP location, manual coordinates, and saved display settings."
       }
     },
     "cbarland/codex-quota-compact": {
@@ -1218,10 +1218,10 @@
     },
     "fresh3nough/data-centers": {
       "name": "centros de datos",
-      "description": "El centro de datos grande más cercano: gráficos de red eléctrica de neón, noticias de construcción e hiperescala de IA. Ubicación por ciudad o IP.",
+      "description": "El centro de datos grande más cercano: gráficos de red eléctrica de neón, noticias de construcción e hiperescala de IA. Ubicación por ciudad, teléfono o IP.",
       "source": {
         "name": "data centers",
-        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City or IP location."
+        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City, phone or IP location."
       }
     },
     "fresh3nough/doomsday-clock": {
@@ -1258,10 +1258,10 @@
     },
     "fresh3nough/local-news": {
       "name": "noticias locales",
-      "description": "Titulares locales y nacionales en un mosaico neón cyberpunk. Código postal/ciudad o IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
+      "description": "Titulares locales y nacionales en un mosaico neón cyberpunk. Código postal/ciudad, teléfono o IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
       "source": {
         "name": "local news",
-        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
+        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city, phone or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
       }
     },
     "fresh3nough/pelosi-trades": {
@@ -3618,10 +3618,10 @@
     },
     "salmun-nister/sunswitch": {
       "name": "sunswitch",
-      "description": "Cambia tu tema de Omarchy automáticamente según el amanecer y el atardecer. Funciona sin conexión. Elige tus temas de día y noche y pon tus coordenadas (o usa la aproximación por zona horaria).",
+      "description": "Cambia el tema de Omarchy solo según el amanecer y el atardecer. Funciona sin conexión. Elige tus temas de día y noche y pon tus coordenadas (o usa la ubicación del teléfono o su zona horaria).",
       "source": {
         "name": "sunswitch",
-        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use timezone approximation)."
+        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use the phone's location, or its timezone)."
       }
     },
     "samthambad/sg-psi": {
@@ -3722,10 +3722,10 @@
     },
     "simonschubert/air-and-pollen": {
       "name": "aire y polen",
-      "description": "Calidad del aire y polen de hoy donde estás, de Open-Meteo (Copernicus), ubicado por IP o por la ciudad que escribas, vía wttr.in. Toca para ver 24 horas, contaminantes y cada tipo de polen",
+      "description": "Calidad del aire y polen de hoy, de Open-Meteo (Copernicus), ubicado por el teléfono, su IP o la ciudad que escribas, vía wttr.in. Toca para ver 24 horas, contaminantes y cada tipo de polen",
       "source": {
         "name": "air and pollen",
-        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
+        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by the phone, its IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
       }
     },
     "simonschubert/analog-clock": {
@@ -3826,10 +3826,10 @@
     },
     "simonschubert/forecast": {
       "name": "previsión",
-      "description": "Previsión del tiempo a tres días con curva de temperatura por horas, ubicada por IP o por la ciudad que escribas, vía wttr.in",
+      "description": "Previsión del tiempo a tres días con curva de temperatura por horas, ubicada por el teléfono, su IP o la ciudad que escribas, vía wttr.in",
       "source": {
         "name": "forecast",
-        "description": "Three-day weather forecast with an hourly temperature curve, located by IP or a city you type, via wttr.in"
+        "description": "Three-day weather forecast with an hourly temperature curve, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/free-games": {
@@ -4042,10 +4042,10 @@
     },
     "simonschubert/sun-and-moon": {
       "name": "sol y luna",
-      "description": "Amanecer, atardecer, luz que queda y la fase lunar de esta noche, ubicados por IP o por la ciudad que escribas, vía wttr.in",
+      "description": "Amanecer, atardecer, luz que queda y la fase lunar de esta noche, ubicados por el teléfono, su IP o la ciudad que escribas, vía wttr.in",
       "source": {
         "name": "sun and moon",
-        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by IP or a city you type, via wttr.in"
+        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/today": {

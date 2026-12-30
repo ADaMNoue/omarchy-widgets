@@ -3,9 +3,9 @@ face "muslim-panel" {
   statusBar: look != "parchment"
 
   meta {
-    owl: 13
+    owl: 18
     description: "Prayer times under the clock; Fortification (Hisnul Muslim), the Qur'an and a daily hadith beside them, in parchment, ink and maroon"
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "productivity"
   }
@@ -92,8 +92,10 @@ face "muslim-panel" {
   source citySearch = http(len(trim(cityQuery)) < 2 ? null : "https://geocoding-api.open-meteo.com/v1/search?name=${enc(trim(cityQuery))}&count=5") every 1h timeout 10s json status
   let searchResults = len(trim(cityQuery)) >= 2 && citySearch != null && citySearch.ok ? (citySearch.out.results ?? []) : []
 
-  let wxLoc = city == "auto" ? "" : "${cityLat},${cityLon}"
-  source wx = http("https://wttr.in/${enc(wxLoc)}?format=j1") every 30m timeout 10s json status
+  // On auto, where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  let wxLoc = city != "auto" ? "${cityLat},${cityLon}" : here == null ? null : here.available ? "${fixed(here.lat, 2)},${fixed(here.lon, 2)}" : ""
+  source wx = http(wxLoc == null ? null : "https://wttr.in/${enc(wxLoc)}?format=j1") every 30m timeout 10s json status
   let wxData = wx != null && wx.ok ? wx.out : null
   let curWx = wxData != null && wxData.current_condition != null ? wxData.current_condition[0] : null
   let dayWx = wxData != null && wxData.weather != null ? wxData.weather[0] : null

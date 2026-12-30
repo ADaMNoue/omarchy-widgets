@@ -2,11 +2,11 @@ widget "local news" {
   size: 6x4
   minSize: 4x3
   meta {
-    description: "Local + national headlines — neon cyberpunk tile. ZIP/city or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
-    version: "2.2.1"
+    description: "Local + national headlines — neon cyberpunk tile. ZIP/city, phone or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
+    version: "2.2.2"
     license: "MIT"
     category: "news"
-    owl: 8
+    owl: 18
   }
 
   requires { pacman: ["python"] }
@@ -34,7 +34,7 @@ widget "local news" {
 
   background: void
 
-  // ZIP or city/region. Empty = IP geolocation for the local tab.
+  // ZIP or city/region. Empty = where the phone is, once location is allowed, else IP geolocation, for the local tab.
   state place = "" persist
   state tab = "local" persist
   state seen = [] persist
@@ -42,6 +42,8 @@ widget "local news" {
   // One fetch: Google News for the user's place + national desks. Merged, newest first.
   // sh(place) is concatenated outside the script string so owl interpolates it (store pattern).
   source now = clock every 60s
+  source here = android.location
+  let spot = here.available ? "${fixed(here.lat, 2)},${fixed(here.lon, 2)}" : ""
   source news = cmd("""
 python3 -c '
 import json, re, sys, time, html, urllib.parse, urllib.request
@@ -49,6 +51,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from email.utils import parsedate_to_datetime
 UA = {"User-Agent": "omalauncher local-news widget"}
 PLACE = sys.argv[1] if len(sys.argv) > 1 else ""
+SPOT = sys.argv[2] if len(sys.argv) > 2 else ""
 def get(url, timeout=10):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -68,6 +71,17 @@ def resolve_place(raw):
             return z, z
     if raw:
         return raw, raw
+    if SPOT:
+        try:
+            la, lo = SPOT.split(",")
+            j = json.loads(get("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=%s&longitude=%s&localityLanguage=en" % (la, lo), 8).decode())
+            city = j.get("city") or j.get("locality") or ""
+            region = j.get("principalSubdivision") or ""
+            country = j.get("countryCode") or ""
+            if city or region:
+                return ", ".join(x for x in (city, region) if x), " ".join(x for x in (city, region, country) if x)
+        except Exception:
+            pass
     try:
         j = json.loads(get("https://ipwho.is/", 8).decode())
         if j.get("success") is False:
@@ -143,7 +157,7 @@ print(json.dumps({
     "nation": [p for p in uniq if p["tab"] == "nation"],
 }))
 '
-  """ + " ${sh(place)}") every 15m json timeout 45s
+  """ + " ${sh(place)} ${sh(spot)}") every 15m json timeout 45s
   on place { refresh() }
 
   let tints = [neon, neonOrange, neonRed, neonBlue, upColor, neonPink, neon, neonYellow]
@@ -255,11 +269,11 @@ print(json.dumps({
       }
       Input {
         text: place
-        placeholder: "ZIP or city · empty = IP"
+        placeholder: "ZIP or city · empty = here"
         onSubmit: { place = trim(value); refresh() }
       }
       Text {
-        text: place != "" ? "local · ${where}" : "local · ${where} (IP)"
+        text: place != "" ? "local · ${where}" : "local · ${where} (${here.available ? "phone" : "IP"})"
         style: label
         color: textDim
       }

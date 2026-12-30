@@ -4,7 +4,7 @@
 // Between and over the two, a Canvas each writes what the rooms have to say. `pos` is where you stand, 0 to 6.
 // A walk is worked out from the moment it began, so once it is over nothing runs and nothing is drawn.
 face "the room" {
-  meta { owl: 33; description: "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."; version: "1.0.1"; license: "MIT"; category: "home" }
+  meta { owl: 33; description: "A house of light: the time is cut through the front wall, and your day, people, music, apps and sky are rooms behind it. Walk through."; version: "1.0.2"; license: "MIT"; category: "home" }
   edge: true
   statusBar: false
   padding: 0
@@ -42,9 +42,14 @@ face "the room" {
   state wxOk = null
   state wxAt = 0
   // every tap that acts, a haptic tick too, has the launcher ask all sources again: not this one while its answer is fresh
-  let kWxDue = wxAt == null || wxAt == 0 || abs(now - wxAt) > 29 * 60
-  source wx = http(kWxDue ? "https://wttr.in/?format=j1" : null) every 30m timeout 10s json
-  on wx first { if wx.current_condition[0] != null { wxOk = wx; wxAt = now } }
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  // The place the kept weather is for (to 0.1°, some 10 km): another one is asked about at once.
+  state wxSpot = "" persist
+  let kSpot = here.available ? "${fixed(here.lat, 1)},${fixed(here.lon, 1)}" : ""
+  let kWxDue = wxAt == null || wxAt == 0 || abs(now - wxAt) > 29 * 60 || (kSpot != "" && kSpot != wxSpot)
+  source wx = http(here == null || !kWxDue ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
+  on wx first { if wx.current_condition[0] != null { wxOk = wx; wxAt = now; wxSpot = kSpot } }
 
   // The time. 12 or 24 hours goes by the phone's country until a long press on the clock picks one (h24set = !kH24).
   let kT = demo ? parseTime("2026-12-28 09:41", "yyyy-MM-dd HH:mm") : now

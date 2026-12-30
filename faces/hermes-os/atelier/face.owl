@@ -11,7 +11,7 @@
 // the latest ones to pick up again, and Arch's packages and updates, after the
 // console face.
 face "atelier" {
-  meta { owl: 29; description: "Your whole home on one sheet of paper: tap a mark and it turns into that page, the AI you talk to, today, your day, replies, journeys, focus, switches or a workbench."; version: "4.4"; license: "MIT"; category: "home" }
+  meta { owl: 29; description: "Your whole home on one sheet of paper: tap a mark and it turns into that page, the AI you talk to, today, your day, replies, journeys, focus, switches or a workbench."; version: "4.4.1"; license: "MIT"; category: "home" }
   requires { pacman: ["jq", "curl", "python", "rhvoice", "rhvoice-language-english", "rhvoice-voice-slt", "rhvoice-voice-clb", "libpulse", "util-linux", "procps-ng", "imagemagick"] }
   edge: true
   statusBar: false
@@ -150,12 +150,18 @@ claude_json() { # claude_json <system> <schema> <tools> <prompt>: prints the str
 
 why() { local w; w="$(cat "$T/last.why" 2>/dev/null)"; [ -z "$w" ] && w="$(tail -c 160 "$T/last.err" 2>/dev/null)"; echo "${w:-Claude did not answer.}"; }
 
+weather_here() { # LAT LON, or by the IP without them
+  local at=""
+  [ -n "$1" ] && [ -n "$2" ] && at="$(LC_ALL=C printf '%.2f,%.2f' "$1" "$2" 2>/dev/null)"
+  curl -sf --max-time 8 "https://wttr.in/$at?format=j1" 2>/dev/null
+}
+
 context() { # what the AI knows besides what was said
   local loc lat="" lon="" wx cal
   echo "Now: $(date '+%A %B %-d, %Y, %-I:%M %p') ($(date +%Z))."
   loc="$(timeout 6 omalauncher location 2>/dev/null)"
   [ -n "$loc" ] && { lat="$(jq -r '.lat // empty' <<<"$loc")"; lon="$(jq -r '.lon // empty' <<<"$loc")"; }
-  wx="$(curl -sf --max-time 8 'https://wttr.in/?format=j1' 2>/dev/null)"
+  wx="$(weather_here "$lat" "$lon")"
   if [ -n "$wx" ]; then
     [ -z "$lat" ] && echo "Near: $(jq -r '.nearest_area[0] | "\(.areaName[0].value), \(.region[0].value)"' <<<"$wx") (approximate)."
     echo "Weather: $(jq -r '.current_condition[0] | "\(.temp_F)°F (\(.temp_C)°C), \(.weatherDesc[0].value | ascii_downcase)"' <<<"$wx"); today $(jq -r '.weather[0] | "high \(.maxtempF)°F (\(.maxtempC)°C), low \(.mintempF)°F (\(.mintempC)°C)"' <<<"$wx"); tomorrow $(jq -r '.weather[1] | "high \(.maxtempF)°F (\(.maxtempC)°C), low \(.mintempF)°F (\(.mintempC)°C)"' <<<"$wx")."
@@ -678,10 +684,11 @@ TXT
 DAY_SCHEMA='{"type":"object","additionalProperties":false,"required":["items","mood"],"properties":{"mood":{"type":"string","maxLength":32},"items":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["title","sub","time","icon","q"],"properties":{"title":{"type":"string","maxLength":22},"sub":{"type":"string","maxLength":20},"time":{"type":"string","pattern":"^([01][0-9]|2[0-3]):[0-5][0-9]$"},"icon":{"type":"string","enum":["walk","coffee","lunch","dinner","break","wind","workout","read","call","errand"]},"q":{"type":"string","maxLength":30}}}}}}'
 
 day_work() {
-  local id="$1" ev prompt so wx
+  local id="$1" ev prompt so wx loc
   ev="$(cat "$T/e.$id")"
   prompt="Now: $(date '+%A %B %-d, %Y, %-I:%M %p') (24-hour $(date +%H:%M))."
-  wx="$(curl -sf --max-time 8 'https://wttr.in/?format=j1' 2>/dev/null)"
+  loc="$(timeout 6 omalauncher location 2>/dev/null)"
+  wx="$(weather_here "$(jq -r '.lat // empty' <<<"$loc" 2>/dev/null)" "$(jq -r '.lon // empty' <<<"$loc" 2>/dev/null)")"
   [ -n "$wx" ] && prompt+=$'\n'"Weather: $(jq -r '.current_condition[0] | "\(.temp_F)°F, \(.weatherDesc[0].value | ascii_downcase)"' <<<"$wx"); today high $(jq -r '.weather[0].maxtempF' <<<"$wx")°F, low $(jq -r '.weather[0].mintempF' <<<"$wx")°F; $(jq -r '[.weather[0].hourly[] | select((.time | tonumber) >= 900 and (.time | tonumber) <= 1800) | (.chanceofrain | tonumber)] | max // 0' <<<"$wx")% chance of rain in the daytime."
   prompt+=$'\n'"Today's events (start-end, title): $(jq -r 'if length == 0 then "none" else map("\(.s)-\(.e) \(.t)") | join("; ") end' <<<"$ev" 2>/dev/null || echo none)"
   if so="$(claude_json "$DAY_SYS" "$DAY_SCHEMA" "" "$prompt")" && jq -e '.items' <<<"$so" >/dev/null 2>&1; then
@@ -741,7 +748,7 @@ case "${1:-}" in
   *) sed -n '2,20p' "$0"; exit 2 ;;
 esac
 """
-  source aiSetup = cmd("d=~/.local/share/atelier; [ \"$(cat $d/ai 2>/dev/null | sha256sum | cut -c1-16)\" = 80cbd4fbd9f91dcd ] || { mkdir -p $d && printf '%s\n' ${sh(aiCode)} > $d/.ai.new && mv -f $d/.ai.new $d/ai; }") every 6h optional
+  source aiSetup = cmd("d=~/.local/share/atelier; [ \"$(cat $d/ai 2>/dev/null | sha256sum | cut -c1-16)\" = ef55d2c64e783927 ] || { mkdir -p $d && printf '%s\n' ${sh(aiCode)} > $d/.ai.new && mv -f $d/.ai.new $d/ai; }") every 6h optional
   let vellumCode = """
 #!/usr/bin/env python3
 # vellum: the colours of the home screen's wallpaper, for Atelier's Folio when its paper is vellum (frosted glass).
@@ -2040,7 +2047,9 @@ if __name__ == "__main__":
   asset ic_chevron_up = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS43NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiA+IDxwYXRoIGQ9Im0xOCAxNS02LTYtNiA2IiAvPiA8L3N2Zz4="
 
   source cal = android.calendar
-  source wx = http("https://wttr.in/?format=j1") every 30m json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m json
   source alarm = android.alarm
   source media = android.media
   source vol = android.volume

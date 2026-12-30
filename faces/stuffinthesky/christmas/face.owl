@@ -3,7 +3,7 @@ face "christmas" {
   // the days until Christmas, the weather where you are, the apps you reach for
   // most, and somewhere to leave a note. Tap the sky for a new pattern of lights.
 
-  meta { owl: 22; description: "A Christmas card: snow over a lit tree, the time and the countdown, the local weather, your most used apps and a place for notes"; version: "2.0"; license: "MIT"; category: "fun" }
+  meta { owl: 22; description: "A Christmas card: snow over a lit tree, the time and the countdown, the local weather, your most used apps and a place for notes"; version: "2.0.1"; license: "MIT"; category: "fun" }
   requires { pacman: [] }
 
   strings {
@@ -36,22 +36,32 @@ face "christmas" {
   source apps = android.apps
 
   // The weather: Open-Meteo needs no key and is fetched from Android, so no curl or
-  // jq. Where the phone is comes from its IP; the last place found is kept for
+  // jq. Where the phone is comes from its
+  // location, once that is allowed, else from its IP; the last place found is kept for
   // offline starts. Tap the card to fetch again, the °C chip to switch to °F.
   state unit = "C" persist
   state lat = null persist
   state lon = null persist
   state city = null persist
 
-  source geo = http("https://ipinfo.io/json") every 12h json timeout 15s status
+  source here = android.location
+  source spotName = http(!here.available ? null : "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${fixed(here.lat, 2)}&longitude=${fixed(here.lon, 2)}&localityLanguage=en") every 24h timeout 10s json
+  source geo = http(here == null || here.available ? null : "https://ipinfo.io/json") every 12h json timeout 15s status
   source wx = http(lat == null || lon == null ? null : "https://api.open-meteo.com/v1/forecast?latitude=${enc(lat)}&longitude=${enc(lon)}&current=temperature_2m,apparent_temperature,is_day,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2") every 30m json timeout 15s status
 
   // ipinfo.io gives the place as "lat,lon"; keep the last good one.
-  when geo != null && geo.ok && geo.out.loc != null {
+  when !here.available && geo != null && geo.ok && geo.out.loc != null {
     lat = num(split(geo.out.loc, ",")[0])
     lon = num(split(geo.out.loc, ",")[1])
     city = geo.out.city ?? geo.out.region
   }
+  on here first {
+    if value.available {
+      lat = num(fixed(value.lat, 2))
+      lon = num(fixed(value.lon, 2))
+    }
+  }
+  on spotName first { if here.available && value != null { city = value.city || value.locality || null } }
 
   // Open-Meteo gives WMO weather codes; weatherIcon() speaks wttr.in's, so map them,
   // with the same code's description in words.

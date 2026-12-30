@@ -7,9 +7,9 @@ face "ukiyo-e" {
   // The print is the theme's paper and ink, with its blue, red and green for the inks between.
 
   meta {
-    owl: 16
+    owl: 18
     description: "A woodblock print that follows the hour, the weather and the moon, the 72 seasons of the old Japanese calendar, your letters and apps"
-    version: "1.3.1"
+    version: "1.3.2"
     license: "MIT"
     category: "fun"
   }
@@ -578,7 +578,9 @@ face "ukiyo-e" {
   source now = clock every 1m
   source n = android.notifications
   source apps = android.apps
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   let mincho = "https://raw.githubusercontent.com/google/fonts/main/ofl/zenoldmincho/ZenOldMincho-Regular.ttf"
   let garamond = "https://raw.githubusercontent.com/google/fonts/main/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf"

@@ -3,7 +3,7 @@ widget "ISS Tracker" {
   minSize: 5x2
   meta {
     description: "The next International Space Station passes you can actually see over any zip or postal code worldwide: when, how high it gets and which way to look"
-    version: "1.3.1"; license: "MIT"; category: "world"; owl: 6
+    version: "1.3.2"; license: "MIT"; category: "world"; owl: 18
   }
   requires { pacman: ["python"] }
 
@@ -14,7 +14,7 @@ widget "ISS Tracker" {
     # The next visible ISS passes over a zip or postal code, as JSON. Pure Python: near-earth SGP4 (Vallado),
     # a low-precision sun, and a cache in ~/.cache/iss-tracker so the network is used
     # only for the zip lookup (once) and the orbit (when it is over 3 days old).
-    import calendar, json, math, os, sys, time, urllib.parse, urllib.request
+    import calendar, json, math, os, re, sys, time, urllib.parse, urllib.request
 
     KEEP, MIN_EL, MIN_SEEN, TLE_AGE, HORIZON = 4, 10.0, 60, 3 * 86400, 30 * 86400
     CACHE = os.path.expanduser('~/.cache/iss-tracker')
@@ -317,13 +317,16 @@ widget "ISS Tracker" {
 
 
     def main(cc, code):
+        os.makedirs(CACHE, exist_ok=True)
+        at = re.fullmatch(r'(-?[0-9.]+),(-?[0-9.]+)', code)
+        if at:  # no code typed: the phone's own place, or its IP's
+            return over(cc, 'here', 'here' + code, {'lat': float(at[1]), 'lon': float(at[2]), 'place': 'where you are'})
         cc, code = cc.strip().upper() or 'US', ' '.join(code.split())
         cc = {'USA': 'US', 'UK': 'GB'}.get(cc, cc)
         if len(cc) != 2 or not cc.isalpha():
             return {'error': 'country: use a 2-letter code like US, GB, DE'}
         if not 1 < len(code) <= 40:
             return {'error': 'enter a zip or postal code'}
-        os.makedirs(CACHE, exist_ok=True)
         key = cc + '-' + squash(code)
         loc = load('loc-' + key + '.json', None)
         if loc is None:
@@ -331,6 +334,10 @@ widget "ISS Tracker" {
             if loc is None:
                 return {'error': code + ' not found in ' + cc + ' (or offline)'}
             save('loc-' + key + '.json', loc)
+        return over(cc, code, key, loc)
+
+
+    def over(cc, code, key, loc):
         now = time.time()
         tle_path = os.path.join(CACHE, 'iss.tle')
         if not os.path.exists(tle_path) or now - os.path.getmtime(tle_path) > TLE_AGE:
@@ -366,7 +373,11 @@ widget "ISS Tracker" {
   // The orbit math runs here (SGP4, plain Python). The next four visible passes
   // (up to 30 days out) are kept in ~/.cache/iss-tracker; the network is used only
   // for the zip lookup (once) and the ISS orbit from CelesTrak (every 3 days).
-  source iss = cmd("python3 -c 'import sys,textwrap;exec(textwrap.dedent(sys.argv[1]))' ${sh(script)} ${sh(country)} ${sh(zip)}") every 10m json timeout 60s
+  // Without a code: where the phone is, once location is allowed, else by its IP, to about 10 km, so small moves reuse the passes.
+  source here = android.location
+  source ipGeo = http(zip == "" && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  let spot = zip != "" ? "" : here.available ? "${fixed(here.lat, 1)},${fixed(here.lon, 1)}" : ipGeo.latitude != null ? "${fixed(ipGeo.latitude, 1)},${fixed(ipGeo.longitude, 1)}" : ""
+  source iss = cmd("python3 -c 'import sys,textwrap;exec(textwrap.dedent(sys.argv[1]))' ${sh(script)} ${sh(country)} ${sh(zip != "" ? zip : spot)}") every 10m json timeout 60s
   on zip { refresh() }
   on country { refresh() }
   let passes = (iss.passes ?? []).filter(p => p.set > now)
@@ -443,7 +454,7 @@ widget "ISS Tracker" {
         line(184, 16, width - 24, 16, stroke: alpha(cyan, 0.2), width: 1)
       }
     }
-    if zip == "" {
+    if zip == "" && spot == "" {
       Row {
         Input { text: country; placeholder: "US"; width: 52; onSubmit: country = upper(trim(value)) }
         Input { placeholder: "your zip / postal code"; weight: 1; onSubmit: zip = trim(value) }
@@ -451,13 +462,13 @@ widget "ISS Tracker" {
       Text { text: "2-letter country (US, GB, DE…), then the code"; style: small; color: muted }
     } else {
       if tall {
-        Text { text: "over ${iss.place ?? zip}"; style: muted; maxLines: 1 }
+        Text { text: "over ${iss.place ?? (zip != "" ? zip : "where you are")}"; style: muted; maxLines: 1 }
         if up || next != null {
           Text { text: up ? "look up now!" : "in ${fmtDuration(next.rise - now)}"; color: up ? green : accent; bold: true }
         }
       } else {
         Row {
-          Text { text: "over ${iss.place ?? zip}"; style: muted; weight: 1; maxLines: 1 }
+          Text { text: "over ${iss.place ?? (zip != "" ? zip : "where you are")}"; style: muted; weight: 1; maxLines: 1 }
           Text { text: up ? "look up now!" : next == null ? "" : "in ${fmtDuration(next.rise - now)}"
                  width: 140; align: end; color: up ? green : accent; bold: true }
         }
@@ -505,7 +516,7 @@ widget "ISS Tracker" {
       Text { text: "country · zip or postal code"; style: label }
       Row {
         Input { text: country; placeholder: "US"; width: 60; onSubmit: country = upper(trim(value)) }
-        Input { text: zip; placeholder: "zip / postal code"; weight: 1; onSubmit: zip = trim(value) }
+        Input { text: zip; placeholder: "zip / postal code · empty = here"; weight: 1; onSubmit: zip = trim(value) }
       }
       Text { text: "2-letter country code: US, GB, CA, DE, FR, JP, AU, IN…"; style: small; color: muted }
       Button { text: "close"; onTap: close() }

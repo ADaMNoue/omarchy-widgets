@@ -17,7 +17,9 @@ face "the guide when" {
   source alarm = android.alarm
   source cal = android.calendar
   // The weather where the phone's connection says it is.
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 15s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source phone = android.location
+  source wx = http(phone == null ? null : phone.available ? "https://wttr.in/${fixed(phone.lat, 2)},${fixed(phone.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 15s json
 
   statusBar: false
   edge: true

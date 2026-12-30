@@ -3,7 +3,7 @@ face "cutaway" {
   // weather, signals lie in the radio room, the day's events are waypoints on the chart, the tape deck in the mess plays the music, the battery is the battery.
   // On a charger the boat does what a diesel-electric boat does to charge: up goes the snorkel and the diesel runs. The plating slides off as you arrive.
   // An invented boat: no real class, navy or number is in it.
-  meta { owl: 30; description: "A submarine cut open: the time is the number on its sail, messages lie in the radio room, events on the chart, and the battery is the battery. The plating slides off as you arrive"; version: "1.0"; license: "MIT"; category: "home" }
+  meta { owl: 30; description: "A submarine cut open: the time is the number on its sail, messages lie in the radio room, events on the chart, and the battery is the battery. The plating slides off as you arrive"; version: "1.0.1"; license: "MIT"; category: "home" }
   edge: true
   padding: 0
 
@@ -44,7 +44,9 @@ face "cutaway" {
   source cal = android.calendar
   source drawer = android.drawer
   source sys = android.system every 60m
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
 
   let hour = num(fmtTime(now, "H")) + num(fmtTime(now, "m")) / 60
   let dark = hour < 6.5 || hour >= 19

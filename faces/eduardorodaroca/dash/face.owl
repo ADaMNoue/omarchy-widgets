@@ -1,13 +1,15 @@
 face "dash" {
   // A Material 3 daily dash after Noctalia and DankMaterialShell: tonal cards in the theme's colors.
 
-  meta { owl: 11; description: "A Material 3 daily dash: clock and week, weather, quick tiles, media, phone stats and notifications on tonal cards"; version: "1.0.1"; license: "MIT"; category: "productivity" }
+  meta { owl: 18; description: "A Material 3 daily dash: clock and week, weather, quick tiles, media, phone stats and notifications on tonal cards"; version: "1.0.2"; license: "MIT"; category: "productivity" }
   requires { pacman: ["btop"] }
 
   padding: 0
 
   source now = clock every 1m
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   source bat = android.battery
   source alarm = android.alarm
   source n = android.notifications

@@ -17,7 +17,7 @@
 //
 // THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 widget "sky tonight" {
-  meta { owl: 33; description: "Stars, planets, the Moon and constellations where you point the phone, and when it gets dark. Tap to drag, pinch, find things or see it in red. Downloads a 13 MB light pollution map once."; version: "1.8.1"; license: "MIT"; category: "fun" }
+  meta { owl: 33; description: "Stars, planets, the Moon and constellations where you point the phone, and when it gets dark. Tap to drag, pinch, find things or see it in red. Downloads a 13 MB light pollution map once."; version: "1.8.2"; license: "MIT"; category: "fun" }
   size: 3x3
   minSize: 2x2
   padding: 0
@@ -72,6 +72,9 @@ widget "sky tonight" {
   state redLight = false persist // the full view in red, for eyes used to the dark
 
   on here first { if here.available { spot = {lat: here.lat, lon: here.lon} } }
+  // Until the phone has given a place, its IP's.
+  source ipGeo = http(spot == null && here != null && !here.available ? "https://ipwho.is/" : null) every 6h timeout 10s json
+  when spot == null && ipGeo.latitude != null { spot = {lat: ipGeo.latitude, lon: ipGeo.longitude} }
 
 
   // ---- The catalogue: written by a script, not by hand ----

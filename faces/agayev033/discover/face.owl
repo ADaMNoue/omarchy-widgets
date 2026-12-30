@@ -4,7 +4,7 @@ face "discover" {
   meta {
     owl: 29
     description: "Daily dashboard with a live news feed, weather, web search, and a Linux system and coding agent monitor"
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "news"
   }
@@ -12,7 +12,9 @@ face "discover" {
   requires { pacman: ["python", "procps-ng", "btop"] }
 
   source now = clock every 1m
-  source wx = http("https://wttr.in/?format=j1") every 30m timeout 10s json
+  // Where the phone is, once location is allowed; until then wttr.in goes by the IP.
+  source here = android.location
+  source wx = http(here == null ? null : here.available ? "https://wttr.in/${fixed(here.lat, 2)},${fixed(here.lon, 2)}?format=j1" : "https://wttr.in/?format=j1") every 30m timeout 10s json
   source bat = android.battery
   source alarm = android.alarm
   source m = android.media

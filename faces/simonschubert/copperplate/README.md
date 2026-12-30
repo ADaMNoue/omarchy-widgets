@@ -18,8 +18,8 @@ Your home screen as an engraved sea chart, coloured by hand. The island on it is
 - On its side the phone gets an arrangement of its own. Small phones get a smaller cartouche, two boats and no serpent.
 
 Messages and music need notification access, which a tap on the first boat asks for. The calendar is asked for by a tap on
-the harbour name. The weather comes from [wttr.in](https://wttr.in), which guesses the place from your internet address, so
-a VPN moves it. The colors stay the same whatever the theme.
+the harbour name. The weather comes from [wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The colors stay the same whatever the theme.
 
 The app drawer to go with it is the `copperplate` panel.
 

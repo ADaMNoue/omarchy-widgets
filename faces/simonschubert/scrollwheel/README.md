@@ -11,7 +11,8 @@ Your phone as a pocket music player: a metal body, a screen, and one big wheel t
 - **Switches, six metal colors** and a light or a dark screen, or one that follows the hour, are in the menu.
 
 Music and messages need notification access, which a press on "Show messages and music" asks for. The weather comes from
-[wttr.in](https://wttr.in), which guesses the place from your internet address, so a VPN moves it. The page has its own
+[wttr.in](https://wttr.in), which
+gets the phone's place, rounded to about 1 km, once location is allowed, and otherwise goes by its internet address. The page has its own
 colors whatever the theme.
 
 The app drawer to go with it is the `scrollwheel` panel, in the store's panels. Each keeps its own metal color.

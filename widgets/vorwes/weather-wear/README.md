@@ -13,8 +13,9 @@ accessories, the weather explanation, UV index, and settings.
    managed by the launcher through mise, rather than installed with pacman.
    The widget looks for `codex` on PATH, then in mise's standard installation.
 3. Tap the widget, enter a city and clothing preferences, and tap **Save settings**.
-   A blank city uses the public network's approximate location, which can be
-   affected by a VPN. Use the temperature button to switch between Celsius and
+   A blank city uses the phone's location, rounded to about 1 km, once location
+   is allowed, and otherwise the public network's approximate location, which
+   can be affected by a VPN. Use the temperature button to switch between Celsius and
    Fahrenheit.
 
 Weather remains available without Codex; outfit suggestions require a working,

@@ -626,10 +626,10 @@
     },
     "cbarland/astroterm": {
       "name": "astroterm",
-      "description": "Açılışta IP konumu, elle koordinat ve kayıtlı görüntü ayarlarıyla etkileşimli Astroterm gökyüzü haritası.",
+      "description": "Açılışta telefon ya da IP konumu, elle koordinat ve kayıtlı görüntü ayarlarıyla etkileşimli Astroterm gökyüzü haritası.",
       "source": {
         "name": "astroterm",
-        "description": "Interactive Astroterm sky map with startup IP location, manual coordinates, and saved display settings."
+        "description": "Interactive Astroterm sky map with startup phone or IP location, manual coordinates, and saved display settings."
       }
     },
     "cbarland/codex-quota-compact": {
@@ -1218,10 +1218,10 @@
     },
     "fresh3nough/data-centers": {
       "name": "veri merkezleri",
-      "description": "En yakın büyük veri merkezi — neon elektrik şebekesi grafikleri, inşaat ve AI hyperscale haberleri. Şehir veya IP konumu.",
+      "description": "En yakın büyük veri merkezi — neon elektrik şebekesi grafikleri, inşaat ve AI hyperscale haberleri. Şehir, telefon veya IP konumu.",
       "source": {
         "name": "data centers",
-        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City or IP location."
+        "description": "Nearest major data center — neon power-grid graphics, construction and AI hyperscale news. City, phone or IP location."
       }
     },
     "fresh3nough/doomsday-clock": {
@@ -1258,10 +1258,10 @@
     },
     "fresh3nough/local-news": {
       "name": "yerel haberler",
-      "description": "Yerel + ulusal manşetler — neon cyberpunk kare. Posta kodu/şehir ya da IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
+      "description": "Yerel + ulusal manşetler — neon cyberpunk kare. Posta kodu/şehir, telefon ya da IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post",
       "source": {
         "name": "local news",
-        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
+        "description": "Local + national headlines — neon cyberpunk tile. ZIP/city, phone or IP; Fox, NBC, CNN, Breitbart, The Hill, NY Post"
       }
     },
     "fresh3nough/pelosi-trades": {
@@ -3618,10 +3618,10 @@
     },
     "salmun-nister/sunswitch": {
       "name": "sunswitch",
-      "description": "Omarchy temanı gün doğumu ve batımına göre otomatik değiştir. Tamamen çevrimdışı çalışır. Gündüz/gece temalarını seç ve koordinatlarını gir (ya da saat dilimi tahminini kullan).",
+      "description": "Omarchy temanı gün doğumu ve batımına göre otomatik değiştir. Tamamen çevrimdışı çalışır. Gündüz/gece temalarını seç ve koordinatlarını gir (ya da telefonun konumunu ya da saat dilimini kullan).",
       "source": {
         "name": "sunswitch",
-        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use timezone approximation)."
+        "description": "Automatically switch your Omarchy theme based on sunrise and sunset. Works completely offline. Choose your day/night themes and set your coordinates (or use the phone's location, or its timezone)."
       }
     },
     "samthambad/sg-psi": {
@@ -3722,10 +3722,10 @@
     },
     "simonschubert/air-and-pollen": {
       "name": "hava ve polen",
-      "description": "Bulunduğun yerde hava kalitesi ve bugünkü polen, Open-Meteo'dan (Copernicus); konum IP'den ya da yazdığın şehirden, wttr.in ile. Dokun: sonraki 24 saat, kirleticiler ve tüm polen türleri",
+      "description": "Bulunduğun yerde hava kalitesi ve bugünkü polen, Open-Meteo'dan (Copernicus); konum telefondan, IP'den ya da yazdığın şehirden, wttr.in ile. Dokun: sonraki 24 saat, kirleticiler ve tüm polen türleri",
       "source": {
         "name": "air and pollen",
-        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
+        "description": "Air quality and today's pollen where you are, from Open-Meteo (Copernicus), located by the phone, its IP or a city you type, via wttr.in. Tap it for the next 24 hours, pollutants and every pollen type"
       }
     },
     "simonschubert/analog-clock": {
@@ -3826,10 +3826,10 @@
     },
     "simonschubert/forecast": {
       "name": "tahmin",
-      "description": "Saatlik sıcaklık eğrisiyle üç günlük hava tahmini; konum IP'den ya da yazdığın şehirden, wttr.in ile",
+      "description": "Saatlik sıcaklık eğrisiyle üç günlük hava tahmini; konum telefondan, IP'den ya da yazdığın şehirden, wttr.in ile",
       "source": {
         "name": "forecast",
-        "description": "Three-day weather forecast with an hourly temperature curve, located by IP or a city you type, via wttr.in"
+        "description": "Three-day weather forecast with an hourly temperature curve, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/free-games": {
@@ -4042,10 +4042,10 @@
     },
     "simonschubert/sun-and-moon": {
       "name": "güneş ve ay",
-      "description": "Gün doğumu, gün batımı, kalan gün ışığı ve bu gecenin ay evresi; konum IP'den ya da yazdığın şehirden, wttr.in ile",
+      "description": "Gün doğumu, gün batımı, kalan gün ışığı ve bu gecenin ay evresi; konum telefondan, IP'den ya da yazdığın şehirden, wttr.in ile",
       "source": {
         "name": "sun and moon",
-        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by IP or a city you type, via wttr.in"
+        "description": "Sunrise, sunset, daylight left and tonight's moon phase, located by the phone, its IP or a city you type, via wttr.in"
       }
     },
     "simonschubert/today": {
