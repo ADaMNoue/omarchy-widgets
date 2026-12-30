@@ -205,7 +205,7 @@ widget "pr watch" {
         }
     '
   
-  """) every 10m json timeout 30s
+  """) every 10m json timeout 60s
   source now = clock every 1m
 
   let repoTrim = trim(repo)
