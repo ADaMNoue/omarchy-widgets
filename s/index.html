@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reviewed widgets, apps, panels and wallpapers for Omalauncher.">
+<meta property="og:title" content="Omalauncher store">
+<meta property="og:description" content="Reviewed widgets, apps, panels and wallpapers for Omalauncher.">
+<title>Omalauncher store</title>
+<!--
+  Where the launcher's store links land without the launcher: ?entry=widgets/<author>/<name> (or faces, apps,
+  panels, wallpapers) for one entry, ?author=<author> for everything by one author. The format is
+  StoreLink.kt in omalauncher.
+-->
+<style>
+  :root { --bg: #1a1b26; --fg: #c0caf5; --muted: #7a83ab; --accent: #7aa2f7; --surface: #24283b; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f5f5f7; --fg: #24283b; --muted: #6b6f80; --accent: #2e5fd8; --surface: #e6e7ed; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; font-weight: normal; margin: 0 0 4px; overflow-wrap: anywhere; }
+  h2 { font-size: 14px; font-weight: normal; color: var(--muted); margin: 24px 0 8px; }
+  a { color: var(--accent); }
+  p { margin: 12px 0; }
+  .muted { color: var(--muted); }
+  .hidden { display: none; }
+  .button { display: inline-block; background: var(--accent); color: var(--bg); padding: 6px 14px; text-decoration: none; }
+  #preview { display: block; max-width: 100%; max-height: 60vh; margin: 16px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .card { background: var(--surface); color: var(--fg); padding: 8px; text-decoration: none; overflow-wrap: anywhere; }
+  .card img { display: block; width: 100%; height: 130px; object-fit: contain; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Omalauncher store</h1>
+  <div class="muted" id="info">loading…</div>
+  <img id="preview" class="hidden" alt="">
+  <p id="description"></p>
+  <p id="actions" class="hidden"><a class="button" id="open" href="#">Open in Omalauncher</a></p>
+  <div id="entries"></div>
+  <p class="muted"><a href="https://play.google.com/store/apps/details?id=dev.omalauncher">Omalauncher on Google Play</a> · <a href="https://github.com/SimonSchubert/omarchy-widgets">the store on GitHub</a></p>
+</main>
+<script>
+  "use strict";
+  const KINDS = {
+    widgets: { file: "index.json", one: "widget", many: "widgets" },
+    faces: { file: "faces.json", one: "full-screen widget", many: "full-screen widgets" },
+    apps: { file: "apps.json", one: "app", many: "apps" },
+    panels: { file: "panels.json", one: "panel", many: "panels" },
+    wallpapers: { file: "wallpapers.json", one: "animated wallpaper", many: "animated wallpapers" },
+  };
+  const NAME = "[a-z0-9][a-z0-9-]{0,38}";
+  const ENTRY = new RegExp("^(" + Object.keys(KINDS).join("|") + ")/(" + NAME + "/" + NAME + ")$");
+  const AUTHOR = new RegExp("^" + NAME + "$");
+  const $ = (id) => document.getElementById(id);
+
+  async function catalog(kind) {
+    const r = await fetch("../" + KINDS[kind].file);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json())[kind];
+  }
+
+  function title(text) {
+    $("title").textContent = text;
+    document.title = text + " · Omalauncher store";
+  }
+
+  function openIn(query) {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    $("open").href = "intent://simonschubert.github.io/omarchy-widgets/s/?" + query + "#Intent;scheme=https;package=dev.omalauncher;" +
+      "S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=dev.omalauncher") + ";end";
+    $("actions").classList.remove("hidden");
+  }
+
+  async function showEntry(kind, id) {
+    openIn("entry=" + kind + "/" + id);
+    title(id);
+    const e = (await catalog(kind)).find((x) => x.id === id);
+    if (!e) return void ($("info").textContent = "This isn't in the store.");
+    title(e.name);
+    const author = document.createElement("a");
+    author.href = "?author=" + e.author;
+    author.textContent = e.author;
+    $("info").replaceChildren(KINDS[kind].one + " · ", author, " · v" + e.version + " · " + e.license);
+    $("description").textContent = e.description;
+    if (e.preview) {
+      $("preview").src = "../" + e.preview;
+      $("preview").classList.remove("hidden");
+    }
+  }
+
+  function card(kind, e) {
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = "?entry=" + kind + "/" + e.id;
+    if (e.preview) {
+      const img = document.createElement("img");
+      img.src = "../" + e.preview;
+      img.alt = "";
+      img.loading = "lazy";
+      a.append(img);
+    }
+    a.append(e.name);
+    return a;
+  }
+
+  async function showAuthor(name) {
+    openIn("author=" + name);
+    title(name);
+    const kinds = Object.keys(KINDS);
+    const lists = await Promise.all(kinds.map(catalog));
+    let count = 0;
+    kinds.forEach((kind, i) => {
+      const mine = lists[i].filter((e) => e.author === name);
+      if (!mine.length) return;
+      count += mine.length;
+      const h = document.createElement("h2");
+      h.textContent = KINDS[kind].many + " " + mine.length;
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      grid.append(...mine.map((e) => card(kind, e)));
+      $("entries").append(h, grid);
+    });
+    $("info").textContent = count ? count + " in the store" : "Nothing in the store by this author.";
+  }
+
+  async function main() {
+    const query = new URLSearchParams(location.search);
+    const entry = (query.get("entry") || "").match(ENTRY);
+    const author = query.get("author") || "";
+    try {
+      if (entry) await showEntry(entry[1], entry[2]);
+      else if (AUTHOR.test(author)) await showAuthor(author);
+      else $("info").textContent = "This link has no store entry in it.";
+    } catch (e) {
+      $("info").textContent = "Couldn't load the store: " + e.message;
+    }
+  }
+
+  main();
+</script>
+</body>
+</html>

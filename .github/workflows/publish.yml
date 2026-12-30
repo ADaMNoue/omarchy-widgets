@@ -84,7 +84,7 @@ jobs:
         run: |
           # _site/<lang>/ already holds the translated catalogs.
           mkdir -p _site
-          cp -r index.json faces.json apps.json panels.json wallpapers.json announcements.json widgets faces apps panels wallpapers w _site/
+          cp -r index.json faces.json apps.json panels.json wallpapers.json announcements.json widgets faces apps panels wallpapers w s _site/
           if [ -f themes.json ]; then cp themes.json _site/; fi
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
