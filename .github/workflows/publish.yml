@@ -16,9 +16,11 @@ permissions:
   pages: write
   id-token: write
 
+# A publish that has started finishes, and of the pushes made meanwhile only the newest runs after it. Cancelling
+# the running one kept the store from updating for as long as pushes kept coming.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -57,7 +59,15 @@ jobs:
           { sed '/^\.\.\.$/,$d' order.txt; echo "$rest"; sed -n '/^\.\.\.$/,$p' order.txt; } > order.tmp
           mv order.tmp order.txt
       - name: Catalog
+        # The day an entry was added comes from the published catalogs, and git's history is only searched for
+        # entries that aren't in them yet (tools/index-git/).
         run: |
+          mkdir published
+          for c in index faces apps panels wallpapers; do
+            curl -fsS --max-time 60 -o "published/$c.json" "https://simonschubert.github.io/omarchy-widgets/$c.json" || rm -f "published/$c.json"
+          done
+          python3 tools/index-git/added.py published > "$RUNNER_TEMP/added.tsv"
+          export ADDED=$RUNNER_TEMP/added.tsv PATH=$PWD/tools/index-git:$PATH
           java -jar tools/owl.jar index .
           java -jar tools/owl.jar index . --faces
           java -jar tools/owl.jar index . --apps

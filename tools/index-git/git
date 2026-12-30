@@ -1,0 +1,10 @@
+#!/bin/bash
+# Stands in for git while publish.yml runs `owl.jar index`, which asks git for the day each entry was added
+# with a `git log --follow` over the whole history: over a second each, 20 minutes for the store. The day never
+# changes, so entries in $ADDED ("<path><tab><day>" lines, tools/index-git/added.py) get it from there.
+# Everything else, new entries too, goes to the real git.
+if [ -f "${ADDED:-}" ] && [[ " $* " == *" log "*" --follow "* ]]; then
+  day=$(awk -F '\t' -v p="${!#}" '$1 == p { print $2; exit }' "$ADDED")
+  if [ -n "$day" ]; then echo "$day"; exit; fi
+fi
+PATH=${PATH//"$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd):"/} exec git "$@"
