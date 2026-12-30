@@ -2,7 +2,7 @@ widget "limit bar" {
   meta {
     owl: 19
     description: "OpenCode model and balance bar (1x2): animated balance fish-tank, model picker, tank scale, currency or percent display and DeepSeek, OpenRouter or Moonshot accounts"
-    version: "1.0"
+    version: "1.1"
     license: "MIT"
     category: "dev"
   }
@@ -10,7 +10,8 @@ widget "limit bar" {
   size: 1x2
   minSize: 1x2
   padding: 4
-  fps: 15
+  fps: modes.saver ? 10 : 15
+  source modes = android.modes
 
   requires { pacman: ["sqlite", "coreutils", "jq", "curl", "opencode"] }
 
@@ -40,10 +41,10 @@ widget "limit bar" {
       disconnectOther: "Disconnect other accounts"
       keysNote: "Keys are stored encrypted on the phone and never written to the widget file. DeepSeek, OpenRouter and Moonshot (Kimi) are supported."
       tankMaxTitle: "Aquarium scale maximum"
-      tankFull: (max, cur) => "Full tank = ${max} ₽. Currently in tank: ${cur}."
-      tankCustomPlaceholder: "Custom amount, ₽"
+      tankFull: (max, cur) => "Full tank = ${max}. Currently in tank: ${cur}."
+      tankCustomPlaceholder: "Custom amount"
       apply: "Apply"
-      tankMinNote: "Minimum is 1000 ₽. The value is saved in the widget settings."
+      tankMinNote: "In the account's own currency, and kept for each currency."
       displayTitle: "Balance display"
       displayNow: v => "Currently selected: ${v}"
       displayNote: "Balance currency (₽, ¥, $) or the aquarium fill percentage of the maximum."
@@ -81,10 +82,10 @@ widget "limit bar" {
       disconnectOther: "Отключить другие аккаунты"
       keysNote: "Ключи хранятся зашифрованно на телефоне и не попадают в файл виджета. Поддерживаются DeepSeek, OpenRouter и Moonshot (Kimi)."
       tankMaxTitle: "Максимум шкалы аквариума"
-      tankFull: (max, cur) => "Полный аквариум = ${max} ₽. Сейчас в аквариуме: ${cur}."
-      tankCustomPlaceholder: "Своя сумма, ₽"
+      tankFull: (max, cur) => "Полный аквариум = ${max}. Сейчас в аквариуме: ${cur}."
+      tankCustomPlaceholder: "Своя сумма"
       apply: "Применить"
-      tankMinNote: "Минимум — 1000 ₽. Значение сохраняется в настройках виджета."
+      tankMinNote: "В валюте аккаунта; сохраняется для каждой валюты отдельно."
       displayTitle: "Отображение баланса"
       displayNow: v => "Сейчас выбрано: ${v}"
       displayNote: "Валюта баланса (₽, ¥, $) или процент заполнения аквариума от максимума."
@@ -170,8 +171,9 @@ widget "limit bar" {
     esac
   """) every 5m json timeout 25s
 
-  state aquariumMax = 10000 persist
-  state maxDraft = "10000"
+  // What a full tank holds, by the account's currency.
+  state tankTops = {} persist
+  state maxDraft = ""
   state balanceDisplay = "orig" persist
   state screenTab = "models"
   state accountMode = "opencode" persist
@@ -201,7 +203,7 @@ widget "limit bar" {
       fi
     fi
     printf '%s' "${m:-opencode/big-pickle}"
-  """) every 10s
+  """) every 1m
 
   source catalog = cmd("""
     opencode api get /api/model 2>/dev/null | jq -c '
@@ -284,8 +286,10 @@ widget "limit bar" {
   let rateUsdRub = activeLimit == null ? 0 : num(activeLimit.rate_usd_rub ?? 0, 0)
   let cnyBalance = origCurrency == "CNY" ? origBalance : (origCurrency == "USD" && rateCnyRub > 0 && rateUsdRub > 0 ? origBalance * rateUsdRub / rateCnyRub : origBalance)
   let usdBalance = origCurrency == "USD" ? origBalance : (origCurrency == "CNY" && rateCnyRub > 0 && rateUsdRub > 0 ? origBalance * rateCnyRub / rateUsdRub : origBalance)
-  let tankMax = max(aquariumMax, 1000)
-  let waterRatio = clamp(isCredits ? balanceRub / tankMax : ratio, 0, 1)
+  let tankSteps = origCurrency == "USD" ? [20, 50, 100, 200] : (origCurrency == "CNY" ? [100, 300, 700, 1500] : [5000, 10000, 20000, 50000])
+  let tankMax = max(1, num(get(tankTops, origCurrency, tankSteps[2]), tankSteps[2]))
+  let tankText = origCurrency == "USD" ? "$" + str(tankMax) : str(tankMax) + (origCurrency == "CNY" ? "¥" : "₽")
+  let waterRatio = clamp(isCredits ? origBalance / tankMax : ratio, 0, 1)
   let rubValueText = balanceRub >= 1000 ? fixed(balanceRub / 1000, 1) + "k₽" : fixed(balanceRub, 2) + "₽"
   let cnyValueText = cnyBalance >= 1000 ? fixed(cnyBalance / 1000, 1) + "k¥" : fixed(cnyBalance, 2) + "¥"
   let usdValueText = usdBalance >= 1000 ? "$" + fixed(usdBalance / 1000, 1) + "k" : "$" + fixed(usdBalance, 2)
@@ -522,10 +526,10 @@ widget "limit bar" {
           border: 1
           borderColor: alpha(border, 0.5)
           Text { text: str.tankMaxTitle; fontSize: 13; fontWeight: 600; color: foreground }
-          Text { text: str.tankFull(tankMax, balanceFullText); fontSize: 11; color: muted }
+          Text { text: str.tankFull(tankText, balanceFullText); fontSize: 11; color: muted }
           Row {
             gap: 6
-            for p in [5000, 10000, 20000, 50000] key p {
+            for p in tankSteps key p {
               let onP = tankMax == p
               Box {
                 weight: 1
@@ -534,7 +538,7 @@ widget "limit bar" {
                 background: onP ? accent : background
                 border: 1
                 borderColor: onP ? accent : alpha(border, 0.5)
-                onTap: { aquariumMax = p; maxDraft = "${p}" }
+                onTap: { tankTops = set(tankTops, origCurrency, p); maxDraft = "${p}" }
                 Text { text: "${p}"; fontSize: 10; fontWeight: onP ? 700 : 500; color: onP ? background : foreground; align: center }
               }
             }
@@ -551,8 +555,8 @@ widget "limit bar" {
               onChange: maxDraft = value
               onSubmit: {
                 let n = round(num(value, 0))
-                if n >= 1000 {
-                  aquariumMax = n
+                if n >= 1 {
+                  tankTops = set(tankTops, origCurrency, n)
                   maxDraft = "${n}"
                 }
               }
@@ -563,8 +567,8 @@ widget "limit bar" {
               background: accent
               onTap: {
                 let n = round(num(maxDraft, 0))
-                if n >= 1000 {
-                  aquariumMax = n
+                if n >= 1 {
+                  tankTops = set(tankTops, origCurrency, n)
                   maxDraft = "${n}"
                 }
               }
