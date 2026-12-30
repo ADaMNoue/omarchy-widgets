@@ -9,4 +9,4 @@ deletion) are embedded in `app.owl` and written to `~/.cache/photo-gallery/` on 
 store publishes an app as one file. The app asks for the launcher's phone-folder permission
 (Settings › permissions › phone folders) when `DCIM` or `Pictures` is not available yet.
 
-The interface text is in Russian.
+The interface text is localized in `strings`: English is the default set, with Russian included.

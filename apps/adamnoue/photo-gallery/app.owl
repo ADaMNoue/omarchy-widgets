@@ -9,7 +9,176 @@ app "Photo Gallery" {
 
   requires { pacman: ["python", "python-pillow", "jq", "coreutils"] }
 
-  title: chooseFor != "" ? "Добавить в альбом" : (viewIndex >= 0 ? "Просмотр" : (openAlbum == "" ? "Фото Галерея" : albumName))
+  strings {
+    en {
+      titleRoot: "Photo Gallery"
+      titleAdd: "Add to album"
+      titleView: "View"
+      albumFallback: "Album"
+      allPhotos: "All photos"
+      favorites: "Favorites"
+      noAlbum: "No album"
+      generalAlbum: "General"
+      empty: "empty"
+      selectedCount: n => n == 1 ? "1 selected" : "${n} selected"
+      deselect: "Deselect"
+      all: "All"
+      done: "Done"
+      select: "Select"
+      refresh: "⟳ Refresh"
+      add: "＋ Add"
+      syncNeedPictures: "Gallery sync: allow the launcher the Pictures folder too (tap)"
+      syncNeedDcimPictures: "Gallery sync: allow the launcher the DCIM and Pictures folders (tap)"
+      syncFailed: "Gallery sync failed (tap for settings)"
+      syncNeedPicturesShort: "Gallery sync: allow the Pictures folder too (tap)"
+      syncNeedDcimPicturesShort: "Gallery sync: allow the DCIM and Pictures folders (tap)"
+      cover: "Cover"
+      crop: "Crop:"
+      alignTop: "Top"
+      alignCenter: "Center"
+      alignBottom: "Bottom"
+      coverHint: "Choose cover and crop"
+      coverTap: "Tap a photo to make it the album cover"
+      moveToAlbum: "Move selected to album:"
+      removeFromFavorites: "Remove from favorites"
+      delete: "Delete"
+      emptyFavTitle: "No favorites yet"
+      emptyFavText: "Open a photo and tap “Add to favorites”"
+      emptyPhotosTitle: "No photos yet"
+      emptyPhotosText: "Tap “＋ Add” to choose photos on the phone"
+      emptyAlbumTitle: "No photos in this album yet"
+      emptyAlbumText: "Tap “＋ Add” to choose photos on the phone"
+      coverBadge: "Cover"
+      albumTitle: name => "Album “${name}”"
+      alreadyAddedHidden: "Photos already in this album are hidden"
+      allAlreadyInAlbum: "All photos are already in this album"
+      newPhotosInGeneral: "New photos from Gallery will appear in “General” automatically."
+      cancel: "Cancel"
+      addCount: n => "Add (${n})"
+      inFavorites: "♥ In favorites"
+      addToFavorites: "♡ Add to favorites"
+      photo: "Photo"
+      inAlbum: name => "Album: ${name}"
+      share: "Share"
+      close: "Close"
+      tabPhotos: "Photos"
+      tabAlbums: "Albums"
+      tabSettings: "Settings"
+      albumNamePlaceholder: "Album name"
+      create: "Create"
+      albumsTitle: "Albums"
+      order: "Order"
+      reorderHint: "Reorder albums with ← →"
+      createAlbumHint: "Create an album in the field above, open it and tap “＋ Add” — you can select many photos at once."
+      syncTitle: "Sync with Gallery"
+      checkingAccess: "Checking access…"
+      syncOk: n => "Photos from DCIM and Pictures are synced · ${n} photos"
+      syncNeedPicturesDetail: "Pictures folder access is needed (Launcher settings › permissions › phone folders)"
+      syncNeedDcimPicturesDetail: "Access to DCIM and Pictures folders is needed (Launcher settings › permissions › phone folders)"
+      openLauncherSettings: "Open launcher settings"
+      gridColumns: "Grid columns"
+      gridColumnsHint: n => "Album previews and photo grid will use ${n} columns."
+      sorting: "Sorting"
+      newestFirst: "Newest first"
+      oldestFirst: "Oldest first"
+      library: "Library"
+      photos: "Photos"
+      albumsCount: "Albums"
+      inFavoritesCount: "Favorites"
+      removeDuplicates: "Remove duplicates"
+      storageNote: "Photos are stored in ~/.local/share/omalauncher-photos. Appearance follows the Omalauncher theme and fonts."
+      deleteConfirmTitle: "Delete photos?"
+      deleteConfirmText: n => n == 1 ? "Delete the selected photo? It will also be remembered so sync does not bring it back." : "Delete ${n} selected photos? They will also be remembered so sync does not bring them back."
+      pageInfo: (p, total, n) => "Page ${p}/${total} · ${n} photos"
+      prevPage: "‹ Back"
+      nextPage: "Next ›"
+    }
+    ru {
+      titleRoot: "Фото Галерея"
+      titleAdd: "Добавить в альбом"
+      titleView: "Просмотр"
+      albumFallback: "Альбом"
+      allPhotos: "Все фото"
+      favorites: "Избранное"
+      noAlbum: "Без альбома"
+      generalAlbum: "Общий"
+      empty: "пусто"
+      selectedCount: n => "${n} выбрано"
+      deselect: "Снять"
+      all: "Все"
+      done: "Готово"
+      select: "Выбрать"
+      refresh: "⟳ Обновить"
+      add: "＋ Добавить"
+      syncNeedPictures: "Синхронизация с Gallery: разрешите лаунчеру ещё папку Pictures (нажмите)"
+      syncNeedDcimPictures: "Синхронизация с Gallery: разрешите лаунчеру папки DCIM и Pictures (нажмите)"
+      syncFailed: "Синхронизация с Gallery не удалась (нажмите для настроек)"
+      syncNeedPicturesShort: "Синхронизация с Gallery: разрешите ещё папку Pictures (нажмите)"
+      syncNeedDcimPicturesShort: "Синхронизация с Gallery: разрешите папки DCIM и Pictures (нажмите)"
+      cover: "Обложка"
+      crop: "Обрезка:"
+      alignTop: "Верх"
+      alignCenter: "Центр"
+      alignBottom: "Низ"
+      coverHint: "Выбор обложки и обрезки"
+      coverTap: "Нажмите на фото — оно станет обложкой альбома"
+      moveToAlbum: "Переместить выбранные в альбом:"
+      removeFromFavorites: "Из избранного"
+      delete: "Удалить"
+      emptyFavTitle: "В избранном пока пусто"
+      emptyFavText: "Откройте фото и нажмите «В избранное»"
+      emptyPhotosTitle: "Фото пока нет"
+      emptyPhotosText: "Нажмите «＋ Добавить», чтобы выбрать фото на телефоне"
+      emptyAlbumTitle: "В этом альбоме пока нет фото"
+      emptyAlbumText: "Нажмите «＋ Добавить», чтобы выбрать фото на телефоне"
+      coverBadge: "Обложка"
+      albumTitle: name => "Альбом «${name}»"
+      alreadyAddedHidden: "Уже добавленные в этот альбом скрыты"
+      allAlreadyInAlbum: "Все фото уже в этом альбоме"
+      newPhotosInGeneral: "Новые фото из Gallery автоматически появятся в «Общем»."
+      cancel: "Отмена"
+      addCount: n => "Добавить (${n})"
+      inFavorites: "♥ В избранном"
+      addToFavorites: "♡ В избранное"
+      photo: "Фото"
+      inAlbum: name => "В альбом: ${name}"
+      share: "Поделиться"
+      close: "Закрыть"
+      tabPhotos: "Фото"
+      tabAlbums: "Альбомы"
+      tabSettings: "Настройки"
+      albumNamePlaceholder: "Название альбома"
+      create: "Создать"
+      albumsTitle: "Альбомы"
+      order: "Порядок"
+      reorderHint: "Меняйте альбомы местами стрелками ← →"
+      createAlbumHint: "Создайте альбом в поле выше, откройте его и нажмите «＋ Добавить» — можно выбрать сразу много фото."
+      syncTitle: "Синхронизация с Gallery"
+      checkingAccess: "Проверка доступа…"
+      syncOk: n => "Фото из DCIM и Pictures синхронизируются · ${n} фото"
+      syncNeedPicturesDetail: "Нужен доступ к папке Pictures (Настройки лаунчера › разрешения › телефонные папки)"
+      syncNeedDcimPicturesDetail: "Нужен доступ к папкам DCIM и Pictures (Настройки лаунчера › разрешения › телефонные папки)"
+      openLauncherSettings: "Открыть настройки лаунчера"
+      gridColumns: "Колонок в сетке"
+      gridColumnsHint: n => "Превью альбомов и сетка фото будут в ${n} колонки."
+      sorting: "Сортировка"
+      newestFirst: "Сначала новые"
+      oldestFirst: "Сначала старые"
+      library: "Библиотека"
+      photos: "Фото"
+      albumsCount: "Альбомов"
+      inFavoritesCount: "В избранном"
+      removeDuplicates: "Убрать дубликаты"
+      storageNote: "Фото хранятся в ~/.local/share/omalauncher-photos. Оформление следует теме и шрифтам Omalauncher."
+      deleteConfirmTitle: "Удалить фото?"
+      deleteConfirmText: n => n == 1 ? "Удалить выбранное фото? Оно также запомнится, чтобы синхронизация не вернула его обратно." : "Удалить выбранные фото (${n})? Они также запомнятся, чтобы синхронизация не вернула их обратно."
+      pageInfo: (p, total, n) => "Стр. ${p}/${total} · ${n} фото"
+      prevPage: "‹ Назад"
+      nextPage: "Вперёд ›"
+    }
+  }
+
+  title: chooseFor != "" ? str.titleAdd : (viewIndex >= 0 ? str.titleView : (openAlbum == "" ? str.titleRoot : albumName))
   back: chooseFor != "" || viewIndex >= 0 || openAlbum != ""
   onBack: {
     if chooseFor != "" {
@@ -70,7 +239,7 @@ app "Photo Gallery" {
   source gallerySync = cmd("""
     d="$HOME/.cache/photo-gallery"
     mkdir -p "$d"
-    if [ "$(cat "$d/.version" 2>/dev/null)" != "2" ]; then
+    if [ "$(cat "$d/.version" 2>/dev/null)" != "3" ]; then
       cat > "$d/photos-sync.py" <<'PHOTOS_SYNC_PY'
 #!/usr/bin/env python3
 '''Sync photos from Samsung Gallery (phone DCIM folder) into the "Фото" owl app.
@@ -88,6 +257,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif", ".avif"}
@@ -145,6 +315,7 @@ def find_bases():
 
 def walk_images(base):
     files = []
+    unreadable = []
     stack = [base]
     seen = set()
     while stack:
@@ -154,6 +325,7 @@ def walk_images(base):
         seen.add(cur)
         entries = run_json(["ls", cur])
         if not isinstance(entries, list):
+            unreadable.append(cur)
             continue
         for e in entries:
             if not isinstance(e, dict):
@@ -173,7 +345,7 @@ def walk_images(base):
                         "modified": e.get("modified") or 0,
                     }
                 )
-    return files
+    return files, unreadable
 
 
 def sha256_file(path):
@@ -226,6 +398,9 @@ def main():
     def fail(reason):
         print(json.dumps({"ok": False, "reason": reason, "active": [], "added": [], "removed": []}))
 
+    started = time.time()
+    deadline = started + 150
+    batch_size = 8
     DEST.mkdir(parents=True, exist_ok=True)
     bases = find_bases()
     if not bases:
@@ -234,35 +409,64 @@ def main():
 
     images = []
     seen_paths = set()
+    unreadable = []
     for base in bases:
-        for e in walk_images(base):
+        files, bad = walk_images(base)
+        unreadable.extend(bad)
+        for e in files:
             if e["path"] not in seen_paths:
                 seen_paths.add(e["path"])
                 images.append(e)
     if not images:
-        # A wrong/empty folder should not wipe the app library.
+        # A wrong/empty/unreadable folder should not wipe the app library.
         fail("empty_dcim")
         return
 
+    prev_sources = {}
+    deleted = []
     try:
-        prev = json.loads(MANIFEST.read_text()).get("sources", {})
-        if not isinstance(prev, dict):
-            prev = {}
+        stored = json.loads(MANIFEST.read_text())
+        if isinstance(stored, dict):
+            prev_sources = stored.get("sources") if isinstance(stored.get("sources"), dict) else {}
+            raw_deleted = stored.get("deleted") if isinstance(stored.get("deleted"), list) else []
+            deleted = [str(x) for x in raw_deleted if isinstance(x, str) and x]
     except Exception:
-        prev = {}
+        pass
+    deleted_set = set(deleted)
+
+    def save_progress(sources_map):
+        try:
+            tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
+            tmp.write_text(json.dumps(
+                {"sources": sources_map, "deleted": sorted(deleted_set)},
+                ensure_ascii=False, separators=(",", ":"),
+            ))
+            os.replace(tmp, MANIFEST)
+        except Exception:
+            pass
+        save_hashes(hmap)
 
     hmap = load_hashes()
     tmp_parent = Path(tempfile.gettempdir())
     tmpdir = Path(tempfile.mkdtemp(prefix="gallery-sync-", dir=str(tmp_parent)))
-    new_sources = {}
+    sources = dict(prev_sources)
     active_files = set()
     added = []
+    removed = []
     errors = 0
+    partial = False
+    batch = 0
 
     try:
         for e in sorted(images, key=lambda x: x["path"]):
+            if time.time() >= deadline:
+                partial = True
+                break
             src = e["path"]
-            old = prev.get(src)
+            if src in deleted_set:
+                sources.pop(src, None)
+                continue
+            old = prev_sources.get(src)
             old_file = old.get("file") if isinstance(old, dict) else None
             if (
                 old_file
@@ -270,11 +474,11 @@ def main():
                 and old.get("size") == e["size"]
                 and old.get("modified") == e["modified"]
             ):
-                new_sources[src] = old
+                sources[src] = old
                 active_files.add(old_file)
                 continue
 
-            sub = tmpdir / str(len(new_sources))
+            sub = tmpdir / str(len(active_files) + errors)
             sub.mkdir(parents=True, exist_ok=True)
             got = run_json(["get", src, str(sub)])
             if not isinstance(got, list) or not got:
@@ -308,24 +512,45 @@ def main():
                     continue
                 hmap[h] = local_name
                 added.append("~/" + str(dest.relative_to(Path.home())))
-            new_sources[src] = {
+            sources[src] = {
                 "file": local_name,
                 "hash": h,
                 "size": e["size"],
                 "modified": e["modified"],
             }
             active_files.add(local_name)
+            batch += 1
+            if batch >= batch_size:
+                save_progress(sources)
+                batch = 0
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
-    if errors:
-        # Retry next run; don't drop anything because the scan was incomplete.
-        fail("partial")
+    # Preserve previous photos that lived in folders we could not read this time.
+    for src, old in prev_sources.items():
+        if not isinstance(old, dict):
+            continue
+        if any(src == prefix or src.startswith(prefix.rstrip("/") + "/") for prefix in unreadable):
+            sources[src] = old
+            of = old.get("file")
+            if of and (DEST / of).is_file():
+                active_files.add(of)
+
+    active_paths = [f"~/{str((DEST / n).relative_to(Path.home()))}" for n in sorted(active_files)]
+
+    if partial or errors:
+        save_progress({k: v for k, v in sources.items() if k in prev_sources or k in seen_paths})
+        print(json.dumps({
+            "ok": True,
+            "partial": True,
+            "folders": bases,
+            "active": active_paths,
+            "added": added,
+            "removed": [],
+        }, ensure_ascii=False))
         return
 
-    # Remove library files that no longer exist in Gallery.
-    active_paths = [f"~/{str((DEST / n).relative_to(Path.home()))}" for n in sorted(active_files)]
-    removed = []
+    # Remove library files that no longer exist in Gallery (and weren't deleted by the user).
     for p in DEST.iterdir():
         if not p.is_file() or p.suffix.lower() not in EXTS:
             continue
@@ -340,11 +565,10 @@ def main():
                 hmap.pop(h, None)
         removed.append("~/" + str(p.relative_to(Path.home())))
 
-    # Hashes we no longer need can stay in the file harmlessly; save fresh map.
-    save_hashes(hmap)
+    save_progress(sources)
     try:
         tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
-        tmp.write_text(json.dumps({"sources": new_sources}, ensure_ascii=False, separators=(",", ":")))
+        tmp.write_text(json.dumps({"sources": sources, "deleted": sorted(deleted_set)}, ensure_ascii=False, separators=(",", ":")))
         os.replace(tmp, MANIFEST)
     except Exception:
         pass
@@ -362,7 +586,7 @@ def main():
             except Exception:
                 pass
 
-    print(json.dumps({"ok": True, "folders": bases, "active": active_paths, "added": added, "removed": removed}, ensure_ascii=False))
+    print(json.dumps({"ok": True, "partial": False, "folders": bases, "active": active_paths, "added": added, "removed": removed}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
@@ -612,8 +836,10 @@ printf '%s' "$1" | sh "$script"
 PHOTOS_DEDUPE_RUN_SH
       cat > "$d/photos-delete.py" <<'PHOTOS_DELETE_PY'
 #!/usr/bin/env python3
-'''Delete photo files from the app library, given a JSON array of ~/relative paths.'''
+'''Delete photo files from the app library, given a JSON array of ~/relative paths.
+Also remembers the source paths as deleted so the next Gallery sync does not bring them back.'''
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -626,6 +852,7 @@ except Exception:
 if not isinstance(paths, list):
     raise SystemExit(0)
 home = Path.home().resolve()
+deleted_names = set()
 for item in paths:
     if not isinstance(item, str) or not item or item.startswith("/"):
         continue
@@ -637,12 +864,34 @@ for item in paths:
     except ValueError:
         continue
     if target.is_file():
+        deleted_names.add(target.name)
         try:
             target.unlink()
         except OSError:
             pass
+
+# Tombstones in the sync manifest: skip these phone sources on every next sync.
+manifest = home / ".local/share/omalauncher-photos/.gallery-sync.json"
+if deleted_names and manifest.is_file():
+    try:
+        data = json.loads(manifest.read_text())
+        if not isinstance(data, dict):
+            data = {}
+        sources = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+        deleted = set(str(x) for x in (data.get("deleted") or []) if isinstance(x, str) and x)
+        for src, entry in list(sources.items()):
+            if isinstance(entry, dict) and entry.get("file") in deleted_names:
+                deleted.add(src)
+                sources.pop(src, None)
+        data["sources"] = sources
+        data["deleted"] = sorted(deleted)
+        tmp = manifest.with_name(manifest.name + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        os.replace(tmp, manifest)
+    except Exception:
+        pass
 PHOTOS_DELETE_PY
-      printf '%s' '2' > "$d/.version"
+      printf '%s' '3' > "$d/.version"
     fi
     python3 "$d/photos-sync.py"
   """) every 1m json timeout 180s
@@ -653,6 +902,9 @@ PHOTOS_DELETE_PY
   state favorites = [] persist
 
   state tab = "albums"
+  state photoPage = 0 persist
+  state confirmDelete = []
+  state deleteFromViewer = false
   state gridCols = 3 persist
   state sortNewest = true persist
 
@@ -710,10 +962,10 @@ PHOTOS_DELETE_PY
 
   // Один раз создаём стандартный альбом «Общий» и переносим туда фото без альбома.
   when !migratedGeneral {
-    let g = find(albums, a => lower(a.name) == lower("общий"))
+    let g = find(albums, a => a.id == "general" || lower(a.name) == lower(str.generalAlbum) || lower(a.name) == lower("общий"))
     let gid = g == null ? "general" : g.id
     if g == null {
-      albums = [{id: "general", name: "Общий"}] + albums
+      albums = [{id: "general", name: str.generalAlbum}] + albums
     }
     photoAlbum = photoAlbum.map(al => al == "" ? gid : al)
     migratedGeneral = true
@@ -740,23 +992,26 @@ PHOTOS_DELETE_PY
     if value != null && value.ok == true {
       let active = value.active == null ? [] : value.active
       let activeSet = active
-      let gen = find(albums, a => lower(a.name) == lower("общий"))
+      let partialSync = value.partial == true
+      let gen = find(albums, a => a.id == "general" || lower(a.name) == lower(str.generalAlbum) || lower(a.name) == lower("общий"))
       let gid = gen == null ? "general" : gen.id
       if gen == null {
-        albums = albums + [{id: "general", name: "Общий"}]
+        albums = albums + [{id: "general", name: str.generalAlbum}]
       }
-      let currentLocal = photoList.filter(p => startsWith(p, "~/"))
-      let gone = currentLocal.filter(p => !contains(activeSet, p))
-      if len(gone) > 0 {
-        let keep = range(len(photoList)).filter(i => !contains(gone, photoList[i]))
-        favorites = favorites.filter(p => !contains(gone, p))
-        photoList = keep.map(i => photoList[i])
-        photoAlbum = keep.map(i => photoAlbum[i])
-        viewIndex = -1
-        viewList = []
-        selectMode = false
-        selected = []
-        chosen = []
+      if !partialSync {
+        let currentLocal = photoList.filter(p => startsWith(p, "~/"))
+        let gone = currentLocal.filter(p => !contains(activeSet, p))
+        if len(gone) > 0 {
+          let keep = range(len(photoList)).filter(i => !contains(gone, photoList[i]))
+          favorites = favorites.filter(p => !contains(gone, p))
+          photoList = keep.map(i => photoList[i])
+          photoAlbum = keep.map(i => photoAlbum[i])
+          viewIndex = -1
+          viewList = []
+          selectMode = false
+          selected = []
+          chosen = []
+        }
       }
       let added = active.filter(p => !contains(photoList, p))
       if len(added) > 0 {
@@ -767,21 +1022,30 @@ PHOTOS_DELETE_PY
   }
 
   let openAlbumObj = find(albums, a => a.id == openAlbum)
-  let albumName = openAlbum == "all" ? "Все фото" : (openAlbum == "fav" ? "Избранное" : (openAlbumObj == null ? "Альбом" : openAlbumObj.name))
+  let albumName = openAlbum == "all" ? str.allPhotos : (openAlbum == "fav" ? str.favorites : (openAlbumObj == null ? str.albumFallback : openAlbumObj.name))
+  let pageSize = 180
+  let totalPhotos = len(photoList)
+  let totalPages = max(1, ceil(totalPhotos / pageSize))
+  let page = clamp(photoPage, 0, totalPages - 1)
+  let pageStart = sortNewest ? max(0, totalPhotos - (page + 1) * pageSize) : page * pageSize
+  let pageEnd = sortNewest ? max(0, totalPhotos - page * pageSize) : min(totalPhotos, pageStart + pageSize)
+  let pageBase = sortNewest ? reverse(range(pageStart, pageEnd)) : range(pageStart, pageEnd)
   let allBase = sortNewest ? reverse(range(len(photoList))) : range(len(photoList))
-  let favIndices = allBase.filter(i => contains(favorites, photoList[i]))
-  let indices = openAlbum == "all" ? allBase : (openAlbum == "fav" ? favIndices : (openAlbum == "" ? allBase : allBase.filter(i => photoAlbum[i] == openAlbum)))
+  let pageFav = pageBase.filter(i => contains(favorites, photoList[i]))
+  let indices = openAlbum == "all" || openAlbum == "" ? pageBase : (openAlbum == "fav" ? pageFav : pageBase.filter(i => photoAlbum[i] == openAlbum))
+  let favCount = count(photoList, p => contains(favorites, p))
+  let favCover = find(photoList, p => contains(favorites, p))
   let currentPhoto = viewIndex >= 0 && viewIndex < len(photoList) ? photoList[viewIndex] : null
   let currentAlbum = viewIndex >= 0 && viewIndex < len(photoAlbum) ? photoAlbum[viewIndex] : ""
   let currentAlbumObj = find(albums, a => a.id == currentAlbum)
-  let currentAlbumName = currentAlbum == "" ? "Без альбома" : (currentAlbumObj == null ? "Альбом" : currentAlbumObj.name)
+  let currentAlbumName = currentAlbum == "" ? str.noAlbum : (currentAlbumObj == null ? str.albumFallback : currentAlbumObj.name)
   let isFav = currentPhoto != null && contains(favorites, currentPhoto)
   let viewPos = indexOf(viewList, viewIndex)
   let viewTotal = len(viewList)
   let gridCellHeight = gridCols == 2 ? 158 : (gridCols == 4 ? 82 : 112)
   let chooseAlbumObj = find(albums, a => a.id == chooseFor)
-  let chooseName = chooseAlbumObj == null ? "Альбом" : chooseAlbumObj.name
-  let chooseList = allBase.filter(i => photoAlbum[i] != chooseFor)
+  let chooseName = chooseAlbumObj == null ? str.albumFallback : chooseAlbumObj.name
+  let chooseList = pageBase.filter(i => photoAlbum[i] != chooseFor)
   let currentRotation = currentPhoto == null ? 0 : num(get(rotations, currentPhoto, 0), 0)
   let currentDisplay = currentPhoto == null ? null : (startsWith(currentPhoto, "~/") ? replace(currentPhoto, "omalauncher-photos/", "omalauncher-photos/thumbs/display/") + ".webp" : currentPhoto)
   let panW = screenWidth ?? 400
@@ -820,6 +1084,7 @@ PHOTOS_DELETE_PY
       onTap: {
         if !reorderAlbums {
           openAlbum = cid
+          photoPage = 0
           selectMode = false
           selected = []
         }
@@ -843,7 +1108,7 @@ PHOTOS_DELETE_PY
               justify: center
               gap: 3
               Text { text: "▧"; fontSize: 24; color: alpha(muted, 0.65); align: center }
-              Text { text: "пусто"; fontSize: 9; color: muted; align: center }
+              Text { text: str.empty; fontSize: 9; color: muted; align: center }
             }
           }
         }
@@ -874,7 +1139,7 @@ PHOTOS_DELETE_PY
         gap: 8
         align: center
         if selectMode {
-          Text { text: "${len(selected)} выбрано"; fontSize: 13; fontWeight: 600; color: accent; weight: 1 }
+          Text { text: str.selectedCount(len(selected)); fontSize: 13; fontWeight: 600; color: accent; weight: 1 }
           Box {
             width: 88
             padding: [11, 8]
@@ -886,7 +1151,7 @@ PHOTOS_DELETE_PY
               if len(indices) > 0 && len(selected) == len(indices) { selected = [] }
               else { selected = indices }
             }
-            Text { text: len(indices) > 0 && len(selected) == len(indices) ? "Снять" : "Все"; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            Text { text: len(indices) > 0 && len(selected) == len(indices) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
           }
           Box {
             width: 88
@@ -894,10 +1159,10 @@ PHOTOS_DELETE_PY
             radius: 12 * corners
             background: accent
             onTap: { selectMode = false; selected = [] }
-            Text { text: "Готово"; fontSize: 12; fontWeight: 700; color: background; align: center }
+            Text { text: str.done; fontSize: 12; fontWeight: 700; color: background; align: center }
           }
         } else {
-          Text { text: "${len(items)} фото"; fontSize: 13; color: muted; weight: 1 }
+          Text { text: str.pageInfo(page + 1, totalPages, len(items)); fontSize: 13; color: muted; weight: 1 }
           if len(items) > 0 {
             Box {
               width: 88
@@ -907,7 +1172,7 @@ PHOTOS_DELETE_PY
               border: 1
               borderColor: alpha(border, 0.6)
               onTap: { selectMode = true; selected = [] }
-              Text { text: "Выбрать"; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+              Text { text: str.select; fontSize: 12; fontWeight: 600; color: foreground; align: center }
             }
           }
           if openAlbum == "" || openAlbum == "all" || openAlbum == "fav" {
@@ -917,7 +1182,7 @@ PHOTOS_DELETE_PY
               radius: 12 * corners
               background: accent
               onTap: refresh()
-              Text { text: "⟳ Обновить"; fontSize: 12; fontWeight: 700; color: background; align: center }
+              Text { text: str.refresh; fontSize: 12; fontWeight: 700; color: background; align: center }
             }
           } else {
             Box {
@@ -929,8 +1194,36 @@ PHOTOS_DELETE_PY
                 chooseFor = openAlbum
                 chosen = []
               }
-              Text { text: "＋ Добавить"; fontSize: 12; fontWeight: 700; color: background; align: center }
+              Text { text: str.add; fontSize: 12; fontWeight: 700; color: background; align: center }
             }
+          }
+        }
+      }
+
+      if totalPages > 1 {
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Box {
+            weight: 1
+            padding: [8, 6]
+            radius: 10 * corners
+            background: page > 0 ? surface : alpha(surface, 0.35)
+            border: 1
+            borderColor: alpha(border, 0.5)
+            onTap: { if page > 0 { photoPage = page - 1; selected = [] } }
+            Text { text: str.prevPage; fontSize: 11; fontWeight: 600; color: page > 0 ? foreground : alpha(muted, 0.4); align: center }
+          }
+          Box {
+            weight: 1
+            padding: [8, 6]
+            radius: 10 * corners
+            background: page < totalPages - 1 ? surface : alpha(surface, 0.35)
+            border: 1
+            borderColor: alpha(border, 0.5)
+            onTap: { if page < totalPages - 1 { photoPage = page + 1; selected = [] } }
+            Text { text: str.nextPage; fontSize: 11; fontWeight: 600; color: page < totalPages - 1 ? foreground : alpha(muted, 0.4); align: center }
           }
         }
       }
@@ -945,7 +1238,7 @@ PHOTOS_DELETE_PY
           borderColor: alpha(yellow, 0.5)
           onTap: launcher("settings")
           Text {
-            text: gallerySync != null && gallerySync.ok == true ? "Синхронизация с Gallery: разрешите лаунчеру ещё папку Pictures (нажмите)" : (gallerySync != null && (gallerySync.reason == "no_dcim" || gallerySync.reason == "empty_dcim") ? "Синхронизация с Gallery: разрешите лаунчеру папки DCIM и Pictures (нажмите)" : "Синхронизация с Gallery не удалась (нажмите для настроек)")
+            text: gallerySync != null && gallerySync.ok == true ? str.syncNeedPictures : (gallerySync != null && (gallerySync.reason == "no_dcim" || gallerySync.reason == "empty_dcim") ? str.syncNeedDcimPictures : str.syncFailed)
             fontSize: 11
             fontWeight: 600
             color: yellow
@@ -971,11 +1264,11 @@ PHOTOS_DELETE_PY
               selectMode = false
               selected = []
             }
-            Text { text: coverMode ? "Готово" : "Обложка"; fontSize: 11; fontWeight: 600; color: coverMode ? background : foreground; align: center }
+            Text { text: coverMode ? str.done : str.cover; fontSize: 11; fontWeight: 600; color: coverMode ? background : foreground; align: center }
           }
           if coverMode {
-            Text { text: "Обрезка:"; fontSize: 11; color: muted }
-            for al in [{id: "top", label: "Верх"}, {id: "center", label: "Центр"}, {id: "bottom", label: "Низ"}] key al.id {
+            Text { text: str.crop; fontSize: 11; color: muted }
+            for al in [{id: "top", label: str.alignTop}, {id: "center", label: str.alignCenter}, {id: "bottom", label: str.alignBottom}] key al.id {
               let onAl = get(albumAligns, openAlbum, "center") == al.id
               Box {
                 weight: 1
@@ -989,11 +1282,11 @@ PHOTOS_DELETE_PY
               }
             }
           } else {
-            Text { text: "Выбор обложки и обрезки"; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+            Text { text: str.coverHint; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
           }
         }
         if coverMode {
-          Text { text: "Нажмите на фото — оно станет обложкой альбома"; fontSize: 11; color: accent; align: center }
+          Text { text: str.coverTap; fontSize: 11; color: accent; align: center }
         }
       }
 
@@ -1006,7 +1299,7 @@ PHOTOS_DELETE_PY
           background: surface
           border: 1
           borderColor: alpha(border, 0.5)
-          Text { text: "Переместить выбранные в альбом:"; fontSize: 12; fontWeight: 600; color: muted }
+          Text { text: str.moveToAlbum; fontSize: 12; fontWeight: 600; color: muted }
           Flow {
             gap: 6
             Box {
@@ -1020,7 +1313,7 @@ PHOTOS_DELETE_PY
                 selectMode = false
                 selected = []
               }
-              Text { text: "Без альбома"; fontSize: 12; color: foreground }
+              Text { text: str.noAlbum; fontSize: 12; color: foreground }
             }
             for a in albums key a.id {
               Box {
@@ -1054,7 +1347,7 @@ PHOTOS_DELETE_PY
                   selectMode = false
                   selected = []
                 }
-                Text { text: "Из избранного"; fontSize: 11; fontWeight: 600; color: foreground; align: center }
+                Text { text: str.removeFromFavorites; fontSize: 11; fontWeight: 600; color: foreground; align: center }
               }
             }
             Box {
@@ -1065,19 +1358,10 @@ PHOTOS_DELETE_PY
               borderColor: red
               background: alpha(red, 0.12)
               onTap: {
-                let dropPaths = selected.map(i => photoList[i])
-                let rels = dropPaths.filter(p => startsWith(p, "~/")).map(p => replace(p, "~/", ""))
-                favorites = favorites.filter(p => !contains(dropPaths, p))
-                let keep = range(len(photoList)).filter(i => !any(selected, x => x == i))
-                photoList = keep.map(i => photoList[i])
-                photoAlbum = keep.map(i => photoAlbum[i])
-                if len(rels) > 0 {
-                  run("python3 \"$HOME/.cache/photo-gallery/photos-delete.py\" ${sh(toJson(rels))}")
-                }
-                selectMode = false
-                selected = []
+                confirmDelete = selected
+                deleteFromViewer = false
               }
-              Text { text: "Удалить"; fontSize: 11; fontWeight: 600; color: red; align: center }
+              Text { text: str.delete; fontSize: 11; fontWeight: 600; color: red; align: center }
             }
           }
         }
@@ -1091,8 +1375,8 @@ PHOTOS_DELETE_PY
           justify: center
           gap: 8
           padding: [24, 24]
-          Text { text: openAlbum == "fav" ? "В избранном пока пусто" : (openAlbum == "" || openAlbum == "all" ? "Фото пока нет" : "В этом альбоме пока нет фото"); fontSize: 15; fontWeight: 600; color: foreground; align: center }
-          Text { text: openAlbum == "fav" ? "Откройте фото и нажмите «В избранное»" : "Нажмите «＋ Добавить», чтобы выбрать фото на телефоне"; fontSize: 12; color: muted; align: center }
+          Text { text: openAlbum == "fav" ? str.emptyFavTitle : (openAlbum == "" || openAlbum == "all" ? str.emptyPhotosTitle : str.emptyAlbumTitle); fontSize: 15; fontWeight: 600; color: foreground; align: center }
+          Text { text: openAlbum == "fav" ? str.emptyFavText : str.emptyPhotosText; fontSize: 12; color: muted; align: center }
         }
       } else {
         Grid {
@@ -1132,7 +1416,7 @@ PHOTOS_DELETE_PY
                   border: 2
                   borderColor: accent
                   radius: 8 * corners
-                  Text { text: "Обложка"; fontSize: 10; fontWeight: 700; color: background; background: accent; padding: [3, 2]; radius: 6 }
+                  Text { text: str.coverBadge; fontSize: 10; fontWeight: 700; color: background; background: accent; padding: [3, 2]; radius: 6 }
                 }
               }
               if favHere && !isSel {
@@ -1180,7 +1464,7 @@ PHOTOS_DELETE_PY
           fill: width
           gap: 8
           align: center
-          Text { text: "Альбом «${chooseName}»"; fontSize: 15; fontWeight: 700; color: foreground; weight: 1; maxLines: 1 }
+          Text { text: str.albumTitle(chooseName); fontSize: 15; fontWeight: 700; color: foreground; weight: 1; maxLines: 1 }
           if len(chooseList) > 0 {
             Box {
               width: 88
@@ -1190,12 +1474,40 @@ PHOTOS_DELETE_PY
               border: 1
               borderColor: alpha(border, 0.6)
               onTap: { chosen = len(chosen) == len(chooseList) ? [] : chooseList }
-              Text { text: len(chosen) == len(chooseList) ? "Снять" : "Все"; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+              Text { text: len(chosen) == len(chooseList) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
             }
           }
         }
 
-        Text { text: "Уже добавленные в этот альбом скрыты"; fontSize: 11; color: muted }
+        if totalPages > 1 {
+          Row {
+            fill: width
+            gap: 6
+            align: center
+            Box {
+              weight: 1
+              padding: [8, 6]
+              radius: 10 * corners
+              background: page > 0 ? surface : alpha(surface, 0.35)
+              border: 1
+              borderColor: alpha(border, 0.5)
+              onTap: { if page > 0 { photoPage = page - 1; chosen = [] } }
+              Text { text: str.prevPage; fontSize: 11; fontWeight: 600; color: page > 0 ? foreground : alpha(muted, 0.4); align: center }
+            }
+            Box {
+              weight: 1
+              padding: [8, 6]
+              radius: 10 * corners
+              background: page < totalPages - 1 ? surface : alpha(surface, 0.35)
+              border: 1
+              borderColor: alpha(border, 0.5)
+              onTap: { if page < totalPages - 1 { photoPage = page + 1; chosen = [] } }
+              Text { text: str.nextPage; fontSize: 11; fontWeight: 600; color: page < totalPages - 1 ? foreground : alpha(muted, 0.4); align: center }
+            }
+          }
+        }
+
+        Text { text: str.alreadyAddedHidden; fontSize: 11; color: muted }
 
         if len(chooseList) == 0 {
           Column {
@@ -1205,8 +1517,8 @@ PHOTOS_DELETE_PY
             justify: center
             gap: 8
             padding: [24, 24]
-            Text { text: "Все фото уже в этом альбоме"; fontSize: 15; fontWeight: 600; color: foreground; align: center }
-            Text { text: "Новые фото из Gallery автоматически появятся в «Общем»."; fontSize: 12; color: muted; align: center }
+            Text { text: str.allAlreadyInAlbum; fontSize: 15; fontWeight: 600; color: foreground; align: center }
+            Text { text: str.newPhotosInGeneral; fontSize: 12; color: muted; align: center }
           }
         } else {
           Grid {
@@ -1254,7 +1566,7 @@ PHOTOS_DELETE_PY
             border: 1
             borderColor: alpha(border, 0.55)
             onTap: { chooseFor = ""; chosen = [] }
-            Text { text: "Отмена"; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            Text { text: str.cancel; fontSize: 12; fontWeight: 600; color: foreground; align: center }
           }
           Box {
             weight: 1
@@ -1270,7 +1582,7 @@ PHOTOS_DELETE_PY
                 selected = []
               }
             }
-            Text { text: "Добавить (${len(chosen)})"; fontSize: 12; fontWeight: 700; color: len(chosen) > 0 ? background : alpha(background, 0.6); align: center }
+            Text { text: str.addCount(len(chosen)); fontSize: 12; fontWeight: 700; color: len(chosen) > 0 ? background : alpha(background, 0.6); align: center }
           }
         }
       }
@@ -1387,7 +1699,7 @@ PHOTOS_DELETE_PY
                   favorites = contains(favorites, currentPhoto) ? favorites.filter(p => p != currentPhoto) : favorites + [currentPhoto]
                 }
               }
-              Text { text: isFav ? "♥ В избранном" : "♡ В избранное"; fontSize: 12; fontWeight: 600; color: isFav ? #FF5A7A : foreground; align: center }
+              Text { text: isFav ? str.inFavorites : str.addToFavorites; fontSize: 12; fontWeight: 600; color: isFav ? #FF5A7A : foreground; align: center }
             }
             Box {
               width: 46
@@ -1461,7 +1773,7 @@ PHOTOS_DELETE_PY
               align: center
               gap: 1
               Text { text: currentAlbumName; fontSize: 12; fontWeight: 600; color: foreground; align: center; maxLines: 1 }
-              Text { text: "Фото"; fontSize: 10; color: muted; align: center }
+              Text { text: str.photo; fontSize: 10; color: muted; align: center }
             }
             Box {
               width: 54
@@ -1489,7 +1801,7 @@ PHOTOS_DELETE_PY
               fill: width
               gap: 8
               align: center
-              Text { text: "В альбом: ${currentAlbumName}"; fontSize: 12; fontWeight: 600; color: foreground; weight: 1; maxLines: 1 }
+              Text { text: str.inAlbum(currentAlbumName); fontSize: 12; fontWeight: 600; color: foreground; weight: 1; maxLines: 1 }
               Text { text: showAlbumMenu ? "▴" : "▾"; fontSize: 14; color: muted }
             }
           }
@@ -1518,7 +1830,7 @@ PHOTOS_DELETE_PY
                     viewIndex = -1
                     viewList = []
                   }
-                  Text { text: "Без альбома"; fontSize: 11; fontWeight: currentAlbum == "" ? 700 : 500; color: currentAlbum == "" ? accent : foreground; align: center; maxLines: 1 }
+                  Text { text: str.noAlbum; fontSize: 11; fontWeight: currentAlbum == "" ? 700 : 500; color: currentAlbum == "" ? accent : foreground; align: center; maxLines: 1 }
                 }
                 for a in albums key a.id {
                   Box {
@@ -1555,7 +1867,7 @@ PHOTOS_DELETE_PY
                   run("cd ~ && omalauncher share " + sh(rel))
                 }
               }
-              Text { text: "Поделиться"; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+              Text { text: str.share; fontSize: 12; fontWeight: 600; color: foreground; align: center }
             }
             Box {
               weight: 1
@@ -1566,19 +1878,11 @@ PHOTOS_DELETE_PY
               background: alpha(red, 0.12)
               onTap: {
                 if currentPhoto != null {
-                  let p = currentPhoto
-                  let rel = startsWith(p, "~/") ? replace(p, "~/", "") : ""
-                  favorites = favorites.filter(x => x != p)
-                  photoList = remove(photoList, viewIndex)
-                  photoAlbum = remove(photoAlbum, viewIndex)
-                  if rel != "" {
-                    run("python3 \"$HOME/.cache/photo-gallery/photos-delete.py\" ${sh(toJson([rel]))}")
-                  }
-                  viewIndex = -1
-                  viewList = []
+                  confirmDelete = [viewIndex]
+                  deleteFromViewer = true
                 }
               }
-              Text { text: "Удалить"; fontSize: 12; fontWeight: 600; color: red; align: center }
+              Text { text: str.delete; fontSize: 12; fontWeight: 600; color: red; align: center }
             }
             Box {
               weight: 1
@@ -1591,7 +1895,7 @@ PHOTOS_DELETE_PY
                 viewIndex = -1
                 viewList = []
               }
-              Text { text: "Закрыть"; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+              Text { text: str.close; fontSize: 12; fontWeight: 600; color: foreground; align: center }
             }
           }
         }
@@ -1609,7 +1913,7 @@ PHOTOS_DELETE_PY
           fill: width
           gap: 8
           padding: [12, 10]
-          for t in [{id: "photos", label: "Фото"}, {id: "albums", label: "Альбомы"}, {id: "settings", label: "Настройки"}] key t.id {
+          for t in [{id: "photos", label: str.tabPhotos}, {id: "albums", label: str.tabAlbums}, {id: "settings", label: str.tabSettings}] key t.id {
             let onTab = tab == t.id
             Box {
               weight: 1
@@ -1620,6 +1924,7 @@ PHOTOS_DELETE_PY
               borderColor: onTab ? accent : alpha(border, 0.45)
               onTap: {
                 tab = t.id
+                photoPage = 0
                 selectMode = false
                 selected = []
                 reorderAlbums = false
@@ -1649,7 +1954,7 @@ PHOTOS_DELETE_PY
               Input {
                 weight: 1
                 text: draftAlbum
-                placeholder: "Название альбома"
+                placeholder: str.albumNamePlaceholder
                 onChange: draftAlbum = value
                 onSubmit: {
                   let nm = trim(value)
@@ -1671,7 +1976,7 @@ PHOTOS_DELETE_PY
                   }
                   draftAlbum = ""
                 }
-                Text { text: "Создать"; fontSize: 12; fontWeight: 700; color: background; align: center }
+                Text { text: str.create; fontSize: 12; fontWeight: 700; color: background; align: center }
               }
             }
 
@@ -1684,7 +1989,7 @@ PHOTOS_DELETE_PY
                 border: 1
                 borderColor: alpha(yellow, 0.5)
                 onTap: launcher("settings")
-                Text { text: gallerySync != null && gallerySync.ok == true ? "Синхронизация с Gallery: разрешите ещё папку Pictures (нажмите)" : "Синхронизация с Gallery: разрешите папки DCIM и Pictures (нажмите)"; fontSize: 11; fontWeight: 600; color: yellow; align: center }
+                Text { text: gallerySync != null && gallerySync.ok == true ? str.syncNeedPicturesShort : str.syncNeedDcimPicturesShort; fontSize: 11; fontWeight: 600; color: yellow; align: center }
               }
             }
 
@@ -1692,7 +1997,7 @@ PHOTOS_DELETE_PY
               fill: width
               gap: 8
               align: center
-              Text { text: "Альбомы"; fontSize: 17; fontWeight: 700; color: foreground; weight: 1 }
+              Text { text: str.albumsTitle; fontSize: 17; fontWeight: 700; color: foreground; weight: 1 }
               Box {
                 width: 84
                 padding: [8, 5]
@@ -1701,13 +2006,13 @@ PHOTOS_DELETE_PY
                 border: 1
                 borderColor: reorderAlbums ? accent : alpha(border, 0.55)
                 onTap: reorderAlbums = !reorderAlbums
-                Text { text: reorderAlbums ? "Готово" : "Порядок"; fontSize: 11; fontWeight: 600; color: reorderAlbums ? background : foreground; align: center }
+                Text { text: reorderAlbums ? str.done : str.order; fontSize: 11; fontWeight: 600; color: reorderAlbums ? background : foreground; align: center }
               }
               Text { text: "${len(albums) + 1}"; fontSize: 11; color: muted }
             }
 
             if reorderAlbums {
-              Text { text: "Меняйте альбомы местами стрелками ← →"; fontSize: 11; color: accent; align: center }
+              Text { text: str.reorderHint; fontSize: 11; color: accent; align: center }
             }
 
             Column {
@@ -1717,7 +2022,7 @@ PHOTOS_DELETE_PY
               Grid {
                 columns: 3
                 gap: 8
-                AlbumCard { cid: "fav"; cardName: "Избранное"; cardCount: len(favIndices); cover: len(favIndices) > 0 ? photoList[favIndices[0]] : null; align: "center" }
+                AlbumCard { cid: "fav"; cardName: str.favorites; cardCount: favCount; cover: favCover; align: "center" }
                 for a, ai in albums key a.id {
                   let idxs = allBase.filter(i => photoAlbum[i] == a.id)
                   let pathsInAlbum = idxs.map(i => photoList[i])
@@ -1727,7 +2032,7 @@ PHOTOS_DELETE_PY
                   Column {
                     fill: width
                     gap: 4
-                    AlbumCard { cid: a.id; cardName: a.name; cardCount: len(idxs); cover: albumCover; align: coverAlign }
+                    AlbumCard { cid: a.id; cardName: a.name; cardCount: count(photoAlbum, al => al == a.id); cover: albumCover; align: coverAlign }
                     if reorderAlbums {
                       Row {
                         fill: width
@@ -1770,7 +2075,7 @@ PHOTOS_DELETE_PY
                 }
               }
               if len(albums) == 0 {
-                Text { text: "Создайте альбом в поле выше, откройте его и нажмите «＋ Добавить» — можно выбрать сразу много фото."; fontSize: 12; color: muted; align: center; padding: [8, 10] }
+                Text { text: str.createAlbumHint; fontSize: 12; color: muted; align: center; padding: [8, 10] }
               }
             }
           }
@@ -1781,7 +2086,7 @@ PHOTOS_DELETE_PY
             padding: [12, 10]
             scroll: true
 
-            Text { text: "Настройки"; fontSize: 18; fontWeight: 700; color: foreground }
+            Text { text: str.tabSettings; fontSize: 18; fontWeight: 700; color: foreground }
 
             Column {
               fill: width
@@ -1791,9 +2096,9 @@ PHOTOS_DELETE_PY
               background: surface
               border: 1
               borderColor: !syncNeedsFolders ? alpha(border, 0.5) : alpha(yellow, 0.5)
-              Text { text: "Синхронизация с Gallery"; fontSize: 13; fontWeight: 600; color: foreground }
+              Text { text: str.syncTitle; fontSize: 13; fontWeight: 600; color: foreground }
               Text {
-                text: gallerySync == null ? "Проверка доступа…" : (gallerySync.ok == true && !syncNeedsFolders ? "Фото из DCIM и Pictures синхронизируются · ${len(photoList)} фото" : (gallerySync.ok == true ? "Нужен доступ к папке Pictures (Настройки лаунчера › разрешения › телефонные папки)" : "Нужен доступ к папкам DCIM и Pictures (Настройки лаунчера › разрешения › телефонные папки)"))
+                text: gallerySync == null ? str.checkingAccess : (gallerySync.ok == true && !syncNeedsFolders ? str.syncOk(len(photoList)) : (gallerySync.ok == true ? str.syncNeedPicturesDetail : str.syncNeedDcimPicturesDetail))
                 fontSize: 11
                 color: !syncNeedsFolders ? muted : yellow
               }
@@ -1806,7 +2111,7 @@ PHOTOS_DELETE_PY
                   border: 1
                   borderColor: alpha(yellow, 0.5)
                   onTap: launcher("settings")
-                  Text { text: "Открыть настройки лаунчера"; fontSize: 12; fontWeight: 600; color: yellow; align: center }
+                  Text { text: str.openLauncherSettings; fontSize: 12; fontWeight: 600; color: yellow; align: center }
                 }
               }
             }
@@ -1819,7 +2124,7 @@ PHOTOS_DELETE_PY
               background: surface
               border: 1
               borderColor: alpha(border, 0.5)
-              Text { text: "Колонок в сетке"; fontSize: 13; fontWeight: 600; color: foreground }
+              Text { text: str.gridColumns; fontSize: 13; fontWeight: 600; color: foreground }
               Row {
                 gap: 8
                 for c in [2, 3, 4] key c {
@@ -1836,7 +2141,7 @@ PHOTOS_DELETE_PY
                   }
                 }
               }
-              Text { text: "Превью альбомов и сетка фото будут в ${gridCols} колонки."; fontSize: 10; color: muted }
+              Text { text: str.gridColumnsHint(gridCols); fontSize: 10; color: muted }
             }
 
             Column {
@@ -1847,7 +2152,7 @@ PHOTOS_DELETE_PY
               background: surface
               border: 1
               borderColor: alpha(border, 0.5)
-              Text { text: "Сортировка"; fontSize: 13; fontWeight: 600; color: foreground }
+              Text { text: str.sorting; fontSize: 13; fontWeight: 600; color: foreground }
               Row {
                 gap: 8
                 Box {
@@ -1857,8 +2162,8 @@ PHOTOS_DELETE_PY
                   background: sortNewest ? accent : background
                   border: 1
                   borderColor: sortNewest ? accent : alpha(border, 0.5)
-                  onTap: sortNewest = true
-                  Text { text: "Сначала новые"; fontSize: 12; fontWeight: 600; color: sortNewest ? background : foreground; align: center }
+                  onTap: { sortNewest = true; photoPage = 0 }
+                  Text { text: str.newestFirst; fontSize: 12; fontWeight: 600; color: sortNewest ? background : foreground; align: center }
                 }
                 Box {
                   weight: 1
@@ -1867,8 +2172,8 @@ PHOTOS_DELETE_PY
                   background: !sortNewest ? accent : background
                   border: 1
                   borderColor: !sortNewest ? accent : alpha(border, 0.5)
-                  onTap: sortNewest = false
-                  Text { text: "Сначала старые"; fontSize: 12; fontWeight: 600; color: !sortNewest ? background : foreground; align: center }
+                  onTap: { sortNewest = false; photoPage = 0 }
+                  Text { text: str.oldestFirst; fontSize: 12; fontWeight: 600; color: !sortNewest ? background : foreground; align: center }
                 }
               }
             }
@@ -1881,24 +2186,24 @@ PHOTOS_DELETE_PY
               background: surface
               border: 1
               borderColor: alpha(border, 0.5)
-              Text { text: "Библиотека"; fontSize: 13; fontWeight: 600; color: foreground }
+              Text { text: str.library; fontSize: 13; fontWeight: 600; color: foreground }
               Row {
                 fill: width
                 gap: 8
-                Text { text: "Фото"; fontSize: 12; color: muted; weight: 1 }
+                Text { text: str.photos; fontSize: 12; color: muted; weight: 1 }
                 Text { text: "${len(photoList)}"; fontSize: 12; fontWeight: 600; color: foreground }
               }
               Row {
                 fill: width
                 gap: 8
-                Text { text: "Альбомов"; fontSize: 12; color: muted; weight: 1 }
+                Text { text: str.albumsCount; fontSize: 12; color: muted; weight: 1 }
                 Text { text: "${len(albums)}"; fontSize: 12; fontWeight: 600; color: foreground }
               }
               Row {
                 fill: width
                 gap: 8
-                Text { text: "В избранном"; fontSize: 12; color: muted; weight: 1 }
-                Text { text: "${len(favIndices)}"; fontSize: 12; fontWeight: 600; color: foreground }
+                Text { text: str.inFavoritesCount; fontSize: 12; color: muted; weight: 1 }
+                Text { text: "${favCount}"; fontSize: 12; fontWeight: 600; color: foreground }
               }
               Box {
                 fill: width
@@ -1908,9 +2213,75 @@ PHOTOS_DELETE_PY
                 border: 1
                 borderColor: alpha(accent, 0.45)
                 onTap: dedupeResult = run("sh \"$HOME/.cache/photo-gallery/photos-dedupe-run.sh\" ${sh(toJson(photoList))}")
-                Text { text: "Убрать дубликаты"; fontSize: 12; fontWeight: 600; color: accent; align: center }
+                Text { text: str.removeDuplicates; fontSize: 12; fontWeight: 600; color: accent; align: center }
               }
-              Text { text: "Фото хранятся в ~/.local/share/omalauncher-photos. Оформление следует теме и шрифтам Omalauncher."; fontSize: 10; color: muted }
+              Text { text: str.storageNote; fontSize: 10; color: muted }
+            }
+          }
+        }
+      }
+    }
+
+    if len(confirmDelete) > 0 {
+      Box {
+        fill: true
+        background: alpha("#000000", 0.55)
+        align: center
+        padding: 24
+        Box {
+          fill: width
+          padding: 16
+          radius: 16 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(border, 0.65)
+          Column {
+            gap: 10
+            Text { text: str.deleteConfirmTitle; fontSize: 15; fontWeight: 700; color: foreground; align: center }
+            Text { text: str.deleteConfirmText(len(confirmDelete)); fontSize: 12; color: muted; align: center }
+            Row {
+              fill: width
+              gap: 8
+              Box {
+                weight: 1
+                padding: [10, 8]
+                radius: 12 * corners
+                background: background
+                border: 1
+                borderColor: alpha(border, 0.55)
+                onTap: { confirmDelete = []; deleteFromViewer = false }
+                Text { text: str.cancel; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [10, 8]
+                radius: 12 * corners
+                border: 1
+                borderColor: red
+                background: alpha(red, 0.12)
+                onTap: {
+                  let dropPaths = confirmDelete.filter(i => i >= 0 && i < len(photoList)).map(i => photoList[i])
+                  let rels = dropPaths.filter(p => startsWith(p, "~/")).map(p => replace(p, "~/", ""))
+                  favorites = favorites.filter(p => !contains(dropPaths, p))
+                  let keep = range(len(photoList)).filter(i => !any(confirmDelete, x => x == i))
+                  photoList = keep.map(i => photoList[i])
+                  photoAlbum = keep.map(i => photoAlbum[i])
+                  if len(rels) > 0 {
+                    run("python3 \"$HOME/.cache/photo-gallery/photos-delete.py\" ${sh(toJson(rels))}")
+                  }
+                  if deleteFromViewer {
+                    viewIndex = -1
+                    viewList = []
+                    showAlbumMenu = false
+                    deleteFromViewer = false
+                  }
+                  confirmDelete = []
+                  selectMode = false
+                  selected = []
+                  chosen = []
+                }
+                Text { text: str.delete; fontSize: 12; fontWeight: 600; color: red; align: center }
+              }
             }
           }
         }
