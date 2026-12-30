@@ -1,0 +1,576 @@
+widget "pr watch" {
+  size: 4x4
+  minSize: 3x2
+  padding: 0
+  meta {
+    owl: 31
+    description: "Watch a GitHub pull request: status, CI checks, review comments and remarks, with refresh and open-in-GitHub buttons"
+    version: "1.0"
+    license: "MIT"
+    category: "dev"
+  }
+
+  requires { pacman: ["curl", "jq"] }
+
+  strings {
+    en {
+      loading: "Loading GitHub status…"
+      offline: "GitHub is temporarily unavailable"
+      retry: "Will check again in 10 minutes"
+      noRemarks: "No remarks yet"
+      merged: "PR merged 🎉"
+      waitingApproval: "Waiting for CI approval by maintainer"
+      waitingReview: "Waiting for checks or review"
+      closed: "PR closed"
+      reviewFix: "review · changes requested"
+      reviewOk: "review · approved"
+      review: "review"
+      line: "line comment"
+      comment: "comment"
+      noText: "(no text)"
+      more: n => "+${n} more — open the card"
+      refresh: "⟳ Refresh"
+      open: "Open ↗"
+      openPr: "Open PR ↗"
+      openComment: "Open comment ↗"
+      lastChange: ago => "Last PR change: ${ago}"
+      watchPr: "Which PR to watch"
+      repoLabel: "Repository (owner/repo)"
+      repoPlaceholder: "owner/repo"
+      numberLabel: "PR number"
+      numberPlaceholder: "1350"
+      apply: "Apply"
+      hintTitle: "No PR selected"
+      hintText: "Enter a repository and PR number to start watching."
+      checking: "Checking…"
+      unavailable: "Offline"
+      mergedState: "Merged"
+      draftState: "Draft"
+      openState: "Open"
+      closedState: "Closed"
+      emptyState: "Not selected"
+      ciChecking: "CI: …"
+      ciSuccess: "CI: ✅ passed"
+      ciFailure: "CI: ❌ failed"
+      ciRunning: "CI: ⏳ running"
+      ciApproval: "CI: ⏳ approval needed"
+      ciNone: "CI: no checks"
+      prFallback: "PR"
+      changes: n => " · changes requested: ${n}"
+      changesShort: n => "fix: ${n}"
+      remarksCount: n => n == 1 ? "1 remark" : "${n} remarks"
+      ago: s => "${s} ago"
+    }
+    ru {
+      loading: "Загружаю статус GitHub…"
+      offline: "GitHub временно недоступен"
+      retry: "Проверит снова через 10 минут"
+      noRemarks: "Замечаний пока нет"
+      merged: "PR принят 🎉"
+      waitingApproval: "Ждёт одобрения CI мейнтейнером"
+      waitingReview: "Ждёт проверки или ревью"
+      closed: "PR закрыт"
+      reviewFix: "ревью · требуют исправить"
+      reviewOk: "ревью · одобрено"
+      review: "ревью"
+      line: "комментарий к строке"
+      comment: "комментарий"
+      noText: "(без текста)"
+      more: n => "Ещё ${n} — откройте карточку"
+      refresh: "⟳ Обновить"
+      open: "Открыть ↗"
+      openPr: "Открыть PR ↗"
+      openComment: "Открыть комментарий ↗"
+      lastChange: ago => "Последнее изменение PR: ${ago}"
+      watchPr: "Какой PR отслеживать"
+      repoLabel: "Репозиторий (owner/repo)"
+      repoPlaceholder: "owner/repo"
+      numberLabel: "Номер PR"
+      numberPlaceholder: "1350"
+      apply: "Применить"
+      hintTitle: "PR не выбран"
+      hintText: "Укажите репозиторий и номер PR, чтобы начать отслеживание."
+      checking: "Проверка…"
+      unavailable: "Нет связи"
+      mergedState: "Принят"
+      draftState: "Черновик"
+      openState: "Открыт"
+      closedState: "Закрыт"
+      emptyState: "Не выбран"
+      ciChecking: "CI: …"
+      ciSuccess: "CI: ✅ пройдено"
+      ciFailure: "CI: ❌ ошибка"
+      ciRunning: "CI: ⏳ идёт"
+      ciApproval: "CI: ⏳ нужно одобрение"
+      ciNone: "CI: нет проверок"
+      prFallback: "PR"
+      changes: n => " · требуют исправления: ${n}"
+      changesShort: n => "исправить: ${n}"
+      remarksCount: n => n % 10 == 1 && n % 100 != 11 ? "${n} замечание" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "${n} замечания" : "${n} замечаний")
+      ago: s => "${s} назад"
+    }
+  }
+
+  state repo = "" persist
+  state prNumber = "" persist
+  state editRepo = ""
+  state editPr = ""
+
+  source pr = cmd("set -u\nrepo=${sh(repo)}\nnum=${sh(prNumber)}\n" + """
+    if [ -z "$repo" ] || [ -z "$num" ]; then
+      echo '{"ok":true,"empty":true,"remarks":[],"count":0,"changes":0,"ci":"none"}'
+      exit 0
+    fi
+    api="https://api.github.com/repos/$repo"
+    dir=$(mktemp -d)
+    trap 'rm -rf "$dir"' EXIT
+    get() { curl -fsS --max-time 20 -H "Accept: application/vnd.github+json" -H "User-Agent: omalauncher-pr-watch" "$1"; }
+    json_file() {
+      if ! get "$1" > "$2" 2>/dev/null || [ ! -s "$2" ]; then
+        printf '%s' "${3:-[]}" > "$2"
+      fi
+    }
+    if ! get "$api/pulls/$num?per_page=100" > "$dir/pr" 2>/dev/null || [ ! -s "$dir/pr" ]; then
+      echo '{"ok":false,"error":"github"}'
+      exit 0
+    fi
+    sha=$(jq -r '.head.sha // empty' "$dir/pr" 2>/dev/null)
+    json_file "$api/pulls/$num/reviews?per_page=100" "$dir/reviews" '[]'
+    json_file "$api/pulls/$num/comments?per_page=100" "$dir/rc" '[]'
+    json_file "$api/issues/$num/comments?per_page=100" "$dir/ic" '[]'
+    if [ -n "$sha" ]; then
+      json_file "$api/actions/runs?head_sha=$sha&per_page=100" "$dir/runs" '{"workflow_runs":[]}'
+    else
+      printf '%s' '{"workflow_runs":[]}' > "$dir/runs"
+    fi
+    jq -cn --slurpfile pr "$dir/pr" --slurpfile reviews "$dir/reviews" --slurpfile rc "$dir/rc" --slurpfile ic "$dir/ic" --slurpfile runs "$dir/runs" '
+      ($pr[0] | if type == "object" then . else {} end) as $p
+      | ($reviews[0] | if type == "array" then . else [] end) as $rv
+      | ($rc[0] | if type == "array" then . else [] end) as $line
+      | ($ic[0] | if type == "array" then . else [] end) as $issue
+      | (($runs[0].workflow_runs // []) | if type == "array" then . else [] end) as $wr
+      | (
+          ($issue | map({
+            author: (.user.login // "?"),
+            kind: "comment",
+            state: "",
+            path: "",
+            body: (.body // ""),
+            preview: ((.body // "") | gsub("\\s+"; " ") | .[0:220]),
+            created: (.created_at // ""),
+            url: (.html_url // "")
+          }))
+          + ($line | map({
+            author: (.user.login // "?"),
+            kind: "line",
+            state: "",
+            path: (if (.path // "") != "" then ((.path // "") + (if ((.line // .original_line) // null) != null then ":" + (((.line // .original_line) | tostring)) else "" end)) else "" end),
+            body: (.body // ""),
+            preview: ((.body // "") | gsub("\\s+"; " ") | .[0:220]),
+            created: (.created_at // ""),
+            url: (.html_url // "")
+          }))
+          + ($rv | map(select(((.body // "") | length) > 0 or .state == "CHANGES_REQUESTED" or .state == "APPROVED" or .state == "DISMISSED")) | map({
+            author: (.user.login // "?"),
+            kind: "review",
+            state: (.state // ""),
+            path: "",
+            body: (.body // ""),
+            preview: ((.body // "") | gsub("\\s+"; " ") | .[0:220]),
+            created: ((.submitted_at // .submitted_at // "")),
+            url: (.html_url // "")
+          }))
+        ) as $all
+      | (($wr | sort_by(.created_at // "") | reverse | .[0]) // {}) as $run
+      | ($run.conclusion // "") as $runConclusion
+      | ($run.status // "") as $runStatus
+      | (if $runConclusion == "failure" or $runConclusion == "timed_out" or $runConclusion == "startup_failure" then "failure"
+         elif $runStatus == "in_progress" or $runStatus == "queued" or $runStatus == "waiting" or $runStatus == "requested" or $runStatus == "pending" then "running"
+         elif $runConclusion == "action_required" then "action_required"
+         elif $runConclusion == "success" then "success"
+         else "none" end) as $ci
+      | {
+          ok: true,
+          empty: false,
+          state: ($p.state // "unknown"),
+          merged: ($p.merged // false),
+          draft: ($p.draft // false),
+          mergeable: ($p.mergeable_state // ""),
+          updated: ($p.updated_at // ""),
+          remarks: ($all | sort_by(.created // "") | reverse),
+          count: ($all | length),
+          changes: ([$all[] | select(.state == "CHANGES_REQUESTED")] | length),
+          review_state: (($rv | map(select(.state == "CHANGES_REQUESTED" or .state == "APPROVED")) | sort_by(.submitted_at // "") | reverse | .[0].state) // ""),
+          ci: $ci
+        }
+    '
+  
+  """) every 10m json timeout 30s
+  source now = clock every 1m
+
+  let repoTrim = trim(repo)
+  let repoParts = split(repoTrim, "/")
+  let repoShort = len(repoParts) > 1 ? repoParts[1] : repoTrim
+  let prNum = trim(prNumber)
+  let prLabel = prNum == "" ? str.prFallback : "PR #${prNum}"
+  let prUrl = "https://github.com/${repoTrim}/pull/${prNum}"
+  let ok = pr != null && pr.ok == true
+  let empty = ok && pr.empty == true
+  let remarks = ok && !empty && pr.remarks != null ? pr.remarks : []
+  let remarkCount = len(remarks)
+  let stateText = pr == null ? str.checking : (!ok ? str.unavailable : (empty ? str.emptyState : (pr.merged == true ? str.mergedState : (pr.state == "open" ? (pr.draft == true ? str.draftState : str.openState) : str.closedState))))
+  let stateColor = pr == null ? muted : (!ok ? yellow : (empty ? muted : (pr.merged == true ? green : (pr.state == "open" ? accent : red))))
+  let ciText = pr == null || !ok || empty ? str.ciChecking : (pr.ci == "success" ? str.ciSuccess : (pr.ci == "failure" ? str.ciFailure : (pr.ci == "running" ? str.ciRunning : (pr.ci == "action_required" ? str.ciApproval : str.ciNone))))
+  let ciColor = pr == null || !ok || empty ? muted : (pr.ci == "success" ? green : (pr.ci == "failure" ? red : (pr.ci == "action_required" ? yellow : (pr.ci == "running" ? accent : muted))))
+  let changesText = ok && !empty && pr.changes > 0 ? str.changes(pr.changes) : ""
+  let changesShort = ok && !empty && pr.changes > 0 ? str.changesShort(pr.changes) : ""
+  let updatedAt = ok && !empty ? parseTime(pr.updated ?? "") : null
+  let updatedAgo = updatedAt == null ? "" : str.ago(fmtAgo(updatedAt, now))
+  let short = (tileHeight ?? 999) < 150
+
+  onTap: {
+    editRepo = repo
+    editPr = prNumber
+    screen()
+  }
+
+  Box {
+    fill: true
+
+    // Рамка как у развёрнутой версии: accent, 2 dp, отступ 6 dp и скруглённые углы.
+    Box {
+      fill: true
+      padding: 6
+      Box {
+        fill: true
+        border: 2
+        borderColor: accent
+        radius: 8 * corners
+      }
+    }
+
+    Column {
+      fill: true
+      padding: short ? 10 : 12
+      gap: short ? 4 : 6
+
+    Row {
+      fill: width
+      gap: 6
+      align: center
+      Box { size: 8; radius: 4; background: stateColor }
+      Text { text: prLabel; fontSize: 12; fontWeight: 700; color: foreground; weight: 1; maxLines: 1 }
+      Text { text: stateText; fontSize: 10; fontWeight: 700; color: stateColor; maxLines: 1 }
+    }
+
+    Row {
+      fill: width
+      gap: 6
+      align: center
+      padding: [6, 0, 0, 0]
+      Text { text: repoShort; fontSize: 10; fontWeight: short ? 600 : 400; color: short ? foreground : muted; weight: 1; maxLines: 1 }
+      if !short && updatedAgo != "" {
+        Text { text: updatedAgo; fontSize: 9; color: muted; maxLines: 1 }
+      }
+    }
+
+    Row {
+      fill: width
+      padding: short ? [4, 4] : [6, 6]
+      radius: 8
+      background: alpha(ciColor, 0.12)
+      border: 1
+      borderColor: alpha(ciColor, 0.35)
+      align: center
+      Text { text: ciText; fontSize: 10; fontWeight: 600; color: ciColor; maxLines: 1; align: center }
+    }
+
+    if pr == null {
+      Text { text: str.loading; fontSize: 11; color: muted; align: center }
+    } else if !ok {
+      Text { text: str.offline; fontSize: 11; fontWeight: 600; color: yellow; align: center }
+      Text { text: str.retry; fontSize: 9; color: muted; align: center }
+    } else if empty {
+      Column {
+        fill: width
+        weight: 1
+        gap: 3
+        align: center
+        justify: center
+        Text { text: str.hintTitle; fontSize: short ? 11 : 12; fontWeight: 700; color: foreground; align: center; maxLines: 1 }
+        if !short { Text { text: str.hintText; fontSize: 10; color: muted; align: center; maxLines: 3 } }
+      }
+    } else if remarkCount == 0 {
+      Column {
+        fill: width
+        weight: 1
+        gap: 3
+        align: center
+        justify: center
+        Text { text: str.noRemarks; fontSize: short ? 11 : 12; fontWeight: 600; color: green; align: center; maxLines: 1 }
+        if !short {
+          Text {
+            text: pr.merged == true ? str.merged : (pr.state == "open" ? (pr.ci == "action_required" ? str.waitingApproval : str.waitingReview) : str.closed)
+            fontSize: 10
+            color: muted
+            align: center
+            maxLines: 2
+          }
+        }
+      }
+    } else {
+      Row {
+        fill: width
+        gap: 6
+        align: center
+        Text { text: str.remarksCount(remarkCount); fontSize: 11; fontWeight: 700; color: pr.changes > 0 ? yellow : accent; weight: 1; maxLines: 1 }
+        if changesShort != "" {
+          Box {
+            padding: [2, 5]
+            radius: 6
+            background: alpha(yellow, 0.16)
+            Text { text: changesShort; fontSize: 9; fontWeight: 600; color: yellow; maxLines: 1 }
+          }
+        }
+      }
+
+      if short {
+        Text {
+          text: "${remarks[0].author}: ${remarks[0].preview == "" ? str.noText : remarks[0].preview}"
+          fontSize: 10
+          color: foreground
+          maxLines: 1
+        }
+      } else {
+        for r in remarks.take(2) key r.url {
+          Column {
+            fill: width
+            gap: 2
+            padding: [6, 6]
+            radius: 8
+            background: alpha(foreground, 0.05)
+            border: 1
+            borderColor: alpha(border, 0.45)
+            Row {
+              fill: width
+              gap: 4
+              align: center
+              Text { text: "@${r.author}"; fontSize: 9; fontWeight: 700; color: accent; maxLines: 1 }
+              Text {
+                text: r.kind == "review" ? (r.state == "CHANGES_REQUESTED" ? str.reviewFix : (r.state == "APPROVED" ? str.reviewOk : str.review)) : (r.kind == "line" ? str.line : str.comment)
+                fontSize: 9
+                color: r.state == "CHANGES_REQUESTED" ? yellow : muted
+                weight: 1
+                maxLines: 1
+              }
+            }
+            if r.path != "" {
+              Text { text: r.path; fontSize: 8; font: mono; color: muted; maxLines: 1 }
+            }
+            Text { text: r.preview == "" ? str.noText : r.preview; fontSize: 10; color: foreground; maxLines: 2 }
+          }
+        }
+
+        if remarkCount > 2 {
+          Text { text: str.more(remarkCount - 2); fontSize: 9; color: accent; align: center; maxLines: 1 }
+        }
+      }
+    }
+
+    Row {
+      fill: width
+      gap: 6
+      Box {
+        weight: 1
+        padding: [6, 6]
+        radius: 8
+        background: alpha(accent, 0.08)
+        border: 1
+        borderColor: alpha(accent, 0.55)
+        onTap: refresh()
+        Text { text: str.refresh; fontSize: 10; fontWeight: 600; color: foreground; align: center; maxLines: 1 }
+      }
+      Box {
+        weight: 1
+        padding: [6, 6]
+        radius: 8
+        background: alpha(accent, 0.14)
+        border: 1
+        borderColor: accent
+        onTap: url(prUrl)
+        Text { text: str.open; fontSize: 10; fontWeight: 600; color: accent; align: center; maxLines: 1 }
+      }
+    }
+  }
+  }
+
+  screen {
+    title: "${prLabel} · ${repoShort}"
+    Column {
+      fill: true
+      gap: 10
+      padding: [12, 12]
+      scroll: true
+
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        Box { size: 10; radius: 5; background: stateColor }
+        Text { text: prLabel; fontSize: 16; fontWeight: 700; color: foreground; weight: 1 }
+        Text { text: stateText; fontSize: 12; fontWeight: 700; color: stateColor }
+      }
+
+      Box {
+        fill: width
+        padding: [9, 9]
+        radius: 10
+        background: alpha(ciColor, 0.12)
+        border: 1
+        borderColor: alpha(ciColor, 0.4)
+        Text { text: ciText; fontSize: 12; fontWeight: 600; color: ciColor; align: center }
+      }
+
+      if updatedAgo != "" {
+        Text { text: str.lastChange(updatedAgo); fontSize: 10; color: muted; align: center }
+      }
+
+      Row {
+        fill: width
+        gap: 8
+        Button { text: str.refresh; weight: 1; onTap: refresh() }
+        Button { text: str.openPr; weight: 1; color: accent; onTap: url(prUrl) }
+      }
+
+      Column {
+        fill: width
+        gap: 5
+        padding: 10
+        radius: 10
+        background: surface
+        border: 1
+        borderColor: alpha(border, 0.5)
+        Text { text: str.watchPr; fontSize: 12; fontWeight: 600; color: foreground }
+        Text { text: str.repoLabel; fontSize: 9; color: muted }
+        Input {
+          text: editRepo
+          placeholder: str.repoPlaceholder
+          onChange: editRepo = value
+          onSubmit: {
+            let r = trim(value)
+            if r != "" && contains(r, "/") {
+              repo = r
+              editRepo = r
+            }
+          }
+        }
+        Text { text: str.numberLabel; fontSize: 9; color: muted }
+        Input {
+          text: editPr
+          placeholder: str.numberPlaceholder
+          onChange: editPr = value
+          onSubmit: {
+            let n = trim(value)
+            if n != "" {
+              prNumber = n
+              editPr = n
+            }
+          }
+        }
+        Box {
+          fill: width
+          padding: [8, 7]
+          radius: 8 * corners
+          background: alpha(accent, 0.16)
+          border: 1
+          borderColor: accent
+          onTap: {
+            let r = trim(editRepo)
+            let n = trim(editPr)
+            if r != "" && contains(r, "/") && n != "" {
+              repo = r
+              prNumber = n
+              refresh()
+            }
+          }
+          Text { text: str.apply; fontSize: 11; fontWeight: 700; color: accent; align: center }
+        }
+      }
+
+      if pr == null {
+        Text { text: str.loading; fontSize: 12; color: muted; align: center }
+      } else if !ok {
+        Text { text: str.offline; fontSize: 12; color: yellow; align: center }
+      } else if empty {
+        Column {
+          fill: width
+          gap: 4
+          padding: [18, 12]
+          radius: 12
+          background: alpha(accent, 0.08)
+          border: 1
+          borderColor: alpha(accent, 0.35)
+          align: center
+          Text { text: str.hintTitle; fontSize: 15; fontWeight: 700; color: foreground; align: center }
+          Text { text: str.hintText; fontSize: 12; color: muted; align: center }
+        }
+      } else if remarkCount == 0 {
+        Column {
+          fill: width
+          gap: 4
+          padding: [18, 12]
+          radius: 12
+          background: alpha(green, 0.08)
+          border: 1
+          borderColor: alpha(green, 0.35)
+          align: center
+          Text { text: str.noRemarks; fontSize: 15; fontWeight: 700; color: green; align: center }
+          Text {
+            text: pr.merged == true ? str.merged : (pr.state == "open" ? (pr.ci == "action_required" ? str.waitingApproval : str.waitingReview) : str.closed)
+            fontSize: 12
+            color: muted
+            align: center
+          }
+        }
+      } else {
+        Text { text: "${str.remarksCount(remarkCount)}${changesText}"; fontSize: 12; fontWeight: 600; color: pr.changes > 0 ? yellow : accent }
+
+        for r in remarks key r.url {
+          Column {
+            fill: width
+            gap: 5
+            padding: 10
+            radius: 10
+            background: surface
+            border: 1
+            borderColor: alpha(border, 0.55)
+
+            Row {
+              fill: width
+              gap: 6
+              align: center
+              Text { text: "@${r.author}"; fontSize: 12; fontWeight: 700; color: accent; maxLines: 1 }
+              Text {
+                text: r.kind == "review" ? (r.state == "CHANGES_REQUESTED" ? str.reviewFix : (r.state == "APPROVED" ? str.reviewOk : str.review)) : (r.kind == "line" ? str.line : str.comment)
+                fontSize: 10
+                color: r.state == "CHANGES_REQUESTED" ? yellow : muted
+                weight: 1
+                maxLines: 1
+              }
+            }
+
+            if r.path != "" {
+              Text { text: r.path; fontSize: 10; font: mono; color: muted; maxLines: 2 }
+            }
+
+            Text { text: r.body == "" ? str.noText : r.body; fontSize: 12; color: foreground; maxLines: 16 }
+
+            if r.url != "" {
+              Button { text: str.openComment; color: muted; onTap: url(r.url) }
+            }
+          }
+        }
+      }
+    }
+  }
+}
