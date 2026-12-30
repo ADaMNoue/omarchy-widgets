@@ -1,8 +1,8 @@
 app "PyIDE" {
   meta {
     owl: 29
-    description: "Python IDE with embedded micro editor, live syntax highlighting, pinch/slider zoom, AI edit support, terminal/REPL/pdb, working pip/venv manager, setup wizard, and Pydroid-style settings"
-    version: "1.6.0"
+    description: "Python IDE with embedded micro editor, live syntax highlighting, pinch/slider zoom, AI edit support, terminal/REPL/pdb, pip/venv manager and setup wizard"
+    version: "1.6.1"
     license: "MIT"
     category: "dev"
   }

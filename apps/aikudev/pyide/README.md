@@ -1,6 +1,6 @@
 # PyIDE
 
-A full Python IDE app for Omalauncher (`v1.6.0`), built with embedded `micro` syntax editing, a smooth native `Raw` editor mode, real Python execution, interactive Terminal / REPL / `pdb`, offline-capable `venv + pip` management, an optional AI coding assistant, and customizable floating dev pets.
+A full Python IDE app for Omalauncher (`v1.6.1`), built with embedded `micro` syntax editing, a smooth native `Raw` editor mode, real Python execution, interactive Terminal / REPL / `pdb`, offline-capable `venv + pip` management, an optional AI coding assistant, and customizable floating dev pets.
 
 ## Features
 
