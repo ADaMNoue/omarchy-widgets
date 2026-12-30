@@ -232,14 +232,14 @@ app "Photo Gallery" {
     <circle cx="122" cy="122" r="4" fill="#FFFFFF" opacity="0.8"/>
   </svg>"""
 
-  // Фото хранятся в одном persist-списке, а альбом каждого фото — во втором
-  // списке по тому же индексу. Избранное хранит строки-пути фото.
+  // Библиотека фото, альбомы и избранное хранятся в файле .library.json,
+  // а скрипт отдаёт по одной странице (списки в OWL обрезаются на 1000).
   source atlas = file("~/.local/share/omalauncher-photos/.atlas.json") json
   source resumeClock = clock every 1s
   source gallerySync = cmd("""
     d="$HOME/.cache/photo-gallery"
     mkdir -p "$d"
-    if [ "$(cat "$d/.version" 2>/dev/null)" != "3" ]; then
+    if [ "$(cat "$d/.version" 2>/dev/null)" != "4" ]; then
       cat > "$d/photos-sync.py" <<'PHOTOS_SYNC_PY'
 #!/usr/bin/env python3
 '''Sync photos from Samsung Gallery (phone DCIM folder) into the "Фото" owl app.
@@ -247,9 +247,10 @@ app "Photo Gallery" {
 Requires the user to grant the phone's DCIM folder to the launcher
 (settings › permissions › phone folders), exposed to Linux via `omalauncher`.
 Prints JSON:
-  {"ok": true, "active": ["~/...", ...], "added": [...], "removed": [...]}
-or {"ok": false, "reason": "...", "active": [], "added": [], "removed": []}
+  {"ok": true, "partial": false, "folders": [...], "count": N, "added_count": N, "removed_count": N}
+or {"ok": false, "reason": "...", ...}
 '''
+import fcntl
 import hashlib
 import json
 import os
@@ -264,6 +265,8 @@ EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif", ".av
 DEST = Path.home() / ".local/share/omalauncher-photos"
 MANIFEST = DEST / ".gallery-sync.json"
 HASHFILE = DEST / ".hashes"
+LIBRARY = DEST / ".library.json"
+LOCKFILE = DEST / ".library.lock"
 
 
 def run_json(args, timeout=90):
@@ -394,9 +397,65 @@ def save_hashes(hmap):
         pass
 
 
+def _norm_lib_entry(item):
+    if not isinstance(item, dict):
+        return None
+    path = item.get("path")
+    if not isinstance(path, str) or not path:
+        return None
+    album = item.get("album") if isinstance(item.get("album"), str) else "general"
+    try:
+        rot = int(item.get("rot", 0)) % 360
+    except Exception:
+        rot = 0
+    return {"path": path, "album": album, "fav": item.get("fav") is True, "rot": rot}
+
+
+def update_library(active_files, partial):
+    active_paths = {"~/" + str((DEST / n).relative_to(Path.home())) for n in active_files}
+    DEST.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(LOCKFILE, "w") as lf:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+            raw = {}
+            if LIBRARY.is_file():
+                try:
+                    loaded = json.loads(LIBRARY.read_text())
+                    if isinstance(loaded, dict):
+                        raw = loaded
+                except Exception:
+                    raw = {}
+            entries = []
+            seen = set()
+            if isinstance(raw.get("entries"), list):
+                for item in raw["entries"]:
+                    e = _norm_lib_entry(item)
+                    if e is not None and e["path"] not in seen:
+                        seen.add(e["path"])
+                        entries.append(e)
+            covers = raw.get("covers") if isinstance(raw.get("covers"), dict) else {}
+            aligns = raw.get("aligns") if isinstance(raw.get("aligns"), dict) else {}
+            if partial:
+                kept = list(entries)
+                existing = {e["path"] for e in kept}
+                for path in sorted(active_paths - existing):
+                    kept.append({"path": path, "album": "general", "fav": False, "rot": 0})
+            else:
+                kept = [e for e in entries if e["path"] in active_paths]
+                existing = {e["path"] for e in kept}
+                for path in sorted(active_paths - existing):
+                    kept.append({"path": path, "album": "general", "fav": False, "rot": 0})
+            lib = {"entries": kept, "covers": covers, "aligns": aligns}
+            tmp = LIBRARY.with_name(LIBRARY.name + ".tmp")
+            tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
+            os.replace(tmp, LIBRARY)
+    except Exception:
+        pass
+
+
 def main():
     def fail(reason):
-        print(json.dumps({"ok": False, "reason": reason, "active": [], "added": [], "removed": []}))
+        print(json.dumps({"ok": False, "reason": reason, "count": 0, "added_count": 0, "removed_count": 0}))
 
     started = time.time()
     deadline = started + 150
@@ -433,17 +492,43 @@ def main():
     except Exception:
         pass
     deleted_set = set(deleted)
+    manifest_mtime = [None]
 
-    def save_progress(sources_map):
+    def reload_deleted():
         try:
-            tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
-            tmp.write_text(json.dumps(
-                {"sources": sources_map, "deleted": sorted(deleted_set)},
-                ensure_ascii=False, separators=(",", ":"),
-            ))
-            os.replace(tmp, MANIFEST)
+            mt = MANIFEST.stat().st_mtime_ns
+        except OSError:
+            return
+        if manifest_mtime[0] == mt:
+            return
+        manifest_mtime[0] = mt
+        try:
+            stored = json.loads(MANIFEST.read_text())
+            if isinstance(stored, dict):
+                raw_deleted = stored.get("deleted") if isinstance(stored.get("deleted"), list) else []
+                for x in raw_deleted:
+                    if isinstance(x, str) and x:
+                        deleted_set.add(x)
         except Exception:
             pass
+
+    reload_deleted()
+
+    def save_progress(sources_map, partial=True):
+        try:
+            with open(LOCKFILE, "w") as lf:
+                fcntl.flock(lf, fcntl.LOCK_EX)
+                reload_deleted()
+                clean = {k: v for k, v in sources_map.items() if k not in deleted_set}
+                tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
+                tmp.write_text(json.dumps(
+                    {"sources": clean, "deleted": sorted(deleted_set)},
+                    ensure_ascii=False, separators=(",", ":"),
+                ))
+                os.replace(tmp, MANIFEST)
+        except Exception:
+            pass
+        update_library(active_files, partial)
         save_hashes(hmap)
 
     hmap = load_hashes()
@@ -463,6 +548,7 @@ def main():
                 partial = True
                 break
             src = e["path"]
+            reload_deleted()
             if src in deleted_set:
                 sources.pop(src, None)
                 continue
@@ -521,7 +607,7 @@ def main():
             active_files.add(local_name)
             batch += 1
             if batch >= batch_size:
-                save_progress(sources)
+                save_progress(sources, True)
                 batch = 0
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
@@ -536,17 +622,22 @@ def main():
             if of and (DEST / of).is_file():
                 active_files.add(of)
 
-    active_paths = [f"~/{str((DEST / n).relative_to(Path.home()))}" for n in sorted(active_files)]
+    reload_deleted()
+    for src in list(sources):
+        if src in deleted_set:
+            sources.pop(src, None)
+    referenced = {v.get("file") for v in sources.values() if isinstance(v, dict) and isinstance(v.get("file"), str)}
+    active_files.intersection_update(referenced)
 
     if partial or errors:
-        save_progress({k: v for k, v in sources.items() if k in prev_sources or k in seen_paths})
+        save_progress({k: v for k, v in sources.items() if k in prev_sources or k in seen_paths}, True)
         print(json.dumps({
             "ok": True,
             "partial": True,
             "folders": bases,
-            "active": active_paths,
-            "added": added,
-            "removed": [],
+            "count": len(active_files),
+            "added_count": len(added),
+            "removed_count": 0,
         }, ensure_ascii=False))
         return
 
@@ -565,13 +656,7 @@ def main():
                 hmap.pop(h, None)
         removed.append("~/" + str(p.relative_to(Path.home())))
 
-    save_progress(sources)
-    try:
-        tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
-        tmp.write_text(json.dumps({"sources": sources, "deleted": sorted(deleted_set)}, ensure_ascii=False, separators=(",", ":")))
-        os.replace(tmp, MANIFEST)
-    except Exception:
-        pass
+    save_progress(sources, False)
 
     if added or removed:
         helper_dir = Path(__file__).resolve().parent
@@ -586,7 +671,7 @@ def main():
             except Exception:
                 pass
 
-    print(json.dumps({"ok": True, "partial": False, "folders": bases, "active": active_paths, "added": added, "removed": removed}, ensure_ascii=False))
+    print(json.dumps({"ok": True, "partial": False, "folders": bases, "count": len(active_files), "added_count": len(added), "removed_count": len(removed)}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
@@ -891,7 +976,475 @@ if deleted_names and manifest.is_file():
     except Exception:
         pass
 PHOTOS_DELETE_PY
-      printf '%s' '3' > "$d/.version"
+      cat > "$d/photos-library.py" <<'PHOTOS_LIBRARY_PY'
+#!/usr/bin/env python3
+'''Photo library on disk for the Photo Gallery app.
+
+Keeps every photo, its album, favorite flag and rotation in one JSON file so the
+widget can ask for one page at a time (OWL lists stop at 1000 items).
+'''
+import fcntl
+import hashlib
+import json
+import os
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+
+HOME = Path.home().resolve()
+DEST = HOME / ".local/share/omalauncher-photos"
+LIB = DEST / ".library.json"
+MANIFEST = DEST / ".gallery-sync.json"
+LOCK = DEST / ".library.lock"
+
+
+@contextmanager
+def locked():
+    DEST.mkdir(parents=True, exist_ok=True)
+    with open(LOCK, "w") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        yield
+
+
+def lib_path_for_abs(path: Path) -> str:
+    return "~/" + str(path.relative_to(HOME))
+
+
+def abs_for_lib(path: str):
+    if not isinstance(path, str) or not path or path.startswith("/"):
+        return None
+    if ".." in Path(path).parts:
+        return None
+    rel = path[2:] if path.startswith("~/") else path
+    target = (HOME / rel).resolve()
+    try:
+        target.relative_to(HOME)
+    except ValueError:
+        return None
+    return target
+
+
+def normalize_entry(e):
+    if not isinstance(e, dict):
+        return None
+    p = e.get("path")
+    if not isinstance(p, str) or not p:
+        return None
+    rot = e.get("rot", 0)
+    try:
+        rot = int(rot) % 360
+    except Exception:
+        rot = 0
+    return {
+        "path": p,
+        "album": e.get("album") if isinstance(e.get("album"), str) else "general",
+        "fav": e.get("fav") is True,
+        "rot": rot,
+    }
+
+
+def init_library():
+    entries = []
+    seen = set()
+    try:
+        stored = json.loads(MANIFEST.read_text())
+    except Exception:
+        stored = {}
+    if isinstance(stored, dict) and isinstance(stored.get("sources"), dict):
+        files = []
+        for item in stored["sources"].values():
+            if not isinstance(item, dict):
+                continue
+            name = item.get("file")
+            if not isinstance(name, str) or not name or "/" in name or "\\" in name:
+                continue
+            if (DEST / name).is_file() and name not in seen:
+                seen.add(name)
+                files.append(name)
+        for name in sorted(files):
+            entries.append({
+                "path": lib_path_for_abs(DEST / name),
+                "album": "general",
+                "fav": False,
+                "rot": 0,
+            })
+    return {"entries": entries, "covers": {}, "aligns": {}}
+
+
+def load_locked():
+    if not LIB.is_file():
+        lib = init_library()
+        save_locked(lib)
+        return lib
+    try:
+        raw = json.loads(LIB.read_text())
+    except Exception:
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+    entries = []
+    seen = set()
+    if isinstance(raw.get("entries"), list):
+        for item in raw["entries"]:
+            e = normalize_entry(item)
+            if e is not None and e["path"] not in seen:
+                seen.add(e["path"])
+                entries.append(e)
+    covers = raw.get("covers") if isinstance(raw.get("covers"), dict) else {}
+    aligns = raw.get("aligns") if isinstance(raw.get("aligns"), dict) else {}
+    return {
+        "entries": entries,
+        "covers": {str(k): str(v) for k, v in covers.items() if isinstance(k, str) and isinstance(v, str) and v},
+        "aligns": {str(k): v for k, v in aligns.items() if isinstance(k, str) and v in ("top", "center", "bottom")},
+    }
+
+
+def save_locked(lib):
+    DEST.mkdir(parents=True, exist_ok=True)
+    tmp = LIB.with_name(LIB.name + ".tmp")
+    tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
+    os.replace(tmp, LIB)
+
+
+def record_deleted(deleted_names):
+    if not deleted_names or not MANIFEST.is_file():
+        return
+    try:
+        data = json.loads(MANIFEST.read_text())
+        if not isinstance(data, dict):
+            data = {}
+        sources = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+        deleted = set(str(x) for x in (data.get("deleted") or []) if isinstance(x, str) and x)
+        for src, entry in list(sources.items()):
+            if isinstance(entry, dict) and entry.get("file") in deleted_names:
+                deleted.add(src)
+                sources.pop(src, None)
+        data["sources"] = sources
+        data["deleted"] = sorted(deleted)
+        tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        os.replace(tmp, MANIFEST)
+    except Exception:
+        pass
+
+
+def pretty_json(obj):
+    print(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
+
+
+def cmd_page(args):
+    try:
+        page_no = int(args[0])
+    except Exception:
+        page_no = 0
+    sort = args[1] if len(args) > 1 else "newest"
+    album = args[2] if len(args) > 2 else "all"
+    try:
+        size = max(1, int(args[3]))
+    except Exception:
+        size = 180
+    with locked():
+        lib = load_locked()
+    entries = lib["entries"]
+    if album in ("all", ""):
+        filtered = list(entries)
+    elif album == "fav":
+        filtered = [e for e in entries if e.get("fav")]
+    else:
+        filtered = [e for e in entries if e.get("album") == album]
+    if sort != "oldest":
+        filtered = list(reversed(filtered))
+    total = len(filtered)
+    pages = max(1, (total + size - 1) // size)
+    page_no = max(0, min(page_no, pages - 1))
+    start = page_no * size
+    items = filtered[start:start + size]
+
+    ordered = list(reversed(entries)) if sort != "oldest" else entries
+    stats = {}
+    for e in ordered:
+        aid = e.get("album") or ""
+        if aid == "":
+            continue
+        st = stats.get(aid)
+        if st is None:
+            st = {"count": 0, "cover": None, "align": lib["aligns"].get(aid, "center"), "chosen": None}
+            stats[aid] = st
+        st["count"] += 1
+        if st["cover"] is None:
+            st["cover"] = e["path"]
+    for aid, st in stats.items():
+        chosen = lib["covers"].get(aid)
+        if chosen and any(e.get("path") == chosen and e.get("album") == aid for e in entries):
+            st["cover"] = chosen
+            st["chosen"] = chosen
+        else:
+            st["chosen"] = None
+        st["align"] = lib["aligns"].get(aid, "center")
+
+    favs = [e for e in ordered if e.get("fav")]
+    pretty_json({
+        "ok": True,
+        "library_total": len(entries),
+        "total": total,
+        "page": page_no,
+        "pages": pages,
+        "items": [
+            {
+                "path": e["path"],
+                "album": e.get("album", ""),
+                "fav": e.get("fav", False),
+                "rot": e.get("rot", 0),
+            }
+            for e in items
+        ],
+        "fav_count": len(favs),
+        "fav_cover": favs[0]["path"] if favs else None,
+        "albums": stats,
+    })
+
+
+def parse_paths(raw):
+    try:
+        data = json.loads(raw)
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [p for p in data if isinstance(p, str) and p]
+
+
+def cmd_set_album(args):
+    album = args[0] if args else ""
+    paths = set(parse_paths(args[1])) if len(args) > 1 else set()
+    with locked():
+        lib = load_locked()
+        changed = False
+        for e in lib["entries"]:
+            if e["path"] in paths and e.get("album", "") != album:
+                e["album"] = album
+                changed = True
+        if changed:
+            save_locked(lib)
+    pretty_json({"ok": True, "changed": len(paths)})
+
+
+def cmd_set_fav(args):
+    fav = (args[0] if args else "false") == "true"
+    paths = set(parse_paths(args[1])) if len(args) > 1 else set()
+    with locked():
+        lib = load_locked()
+        changed = False
+        for e in lib["entries"]:
+            if e["path"] in paths and bool(e.get("fav")) != fav:
+                e["fav"] = fav
+                changed = True
+        if changed:
+            save_locked(lib)
+    pretty_json({"ok": True, "changed": len(paths)})
+
+
+def cmd_set_cover(args):
+    album = args[0] if args else ""
+    path = args[1] if len(args) > 1 else ""
+    with locked():
+        lib = load_locked()
+        if path and any(e.get("path") == path and e.get("album") == album for e in lib["entries"]):
+            lib["covers"][album] = path
+        else:
+            lib["covers"].pop(album, None)
+        save_locked(lib)
+    pretty_json({"ok": True})
+
+
+def cmd_set_align(args):
+    album = args[0] if args else ""
+    align = args[1] if len(args) > 1 else "center"
+    if align not in ("top", "center", "bottom"):
+        align = "center"
+    with locked():
+        lib = load_locked()
+        lib["aligns"][album] = align
+        save_locked(lib)
+    pretty_json({"ok": True})
+
+
+def cmd_rotate(args):
+    path = args[0] if args else ""
+    rot = 0
+    with locked():
+        lib = load_locked()
+        for e in lib["entries"]:
+            if e["path"] == path:
+                e["rot"] = (int(e.get("rot", 0)) + 90) % 360
+                rot = e["rot"]
+                save_locked(lib)
+                break
+    pretty_json({"ok": True, "rot": rot})
+
+
+def cmd_delete(args):
+    paths = parse_paths(args[0]) if args else []
+    deleted_names = set()
+    with locked():
+        lib = load_locked()
+        drop = set()
+        for item in paths:
+            target = abs_for_lib(item)
+            if target is None:
+                continue
+            if target.is_file():
+                deleted_names.add(target.name)
+                try:
+                    target.unlink()
+                except OSError:
+                    pass
+            drop.add(item)
+        if drop:
+            lib["entries"] = [e for e in lib["entries"] if e["path"] not in drop]
+            for album, cover in list(lib["covers"].items()):
+                if cover in drop:
+                    lib["covers"].pop(album, None)
+            save_locked(lib)
+        record_deleted(deleted_names)
+    pretty_json({"ok": True, "deleted": len(drop)})
+
+
+def cmd_dedupe(args):
+    removed = 0
+    with locked():
+        lib = load_locked()
+        seen = set()
+        kept = []
+        dropped = set()
+        for e in lib["entries"]:
+            target = abs_for_lib(e["path"])
+            keep = True
+            if target is not None and target.is_file():
+                h = hashlib.sha256()
+                try:
+                    with open(target, "rb") as f:
+                        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                            h.update(chunk)
+                    digest = h.hexdigest()
+                    if digest in seen:
+                        keep = False
+                    else:
+                        seen.add(digest)
+                except Exception:
+                    pass
+            if keep:
+                kept.append(e)
+            else:
+                dropped.add(e["path"])
+                removed += 1
+        if removed:
+            lib["entries"] = kept
+            for album, cover in list(lib["covers"].items()):
+                if cover in dropped:
+                    lib["covers"].pop(album, None)
+            save_locked(lib)
+    pretty_json({"ok": True, "removed": removed})
+
+
+def cmd_import_legacy(args):
+    if not args:
+        pretty_json({"ok": False})
+        return
+    try:
+        legacy = json.loads(Path(args[0]).read_text())
+    except Exception:
+        legacy = {}
+    if not isinstance(legacy, dict):
+        legacy = {}
+    paths = legacy.get("paths") if isinstance(legacy.get("paths"), list) else []
+    albums = legacy.get("albums") if isinstance(legacy.get("albums"), list) else []
+    favs = legacy.get("favorites") if isinstance(legacy.get("favorites"), list) else []
+    covers = legacy.get("covers") if isinstance(legacy.get("covers"), dict) else {}
+    aligns = legacy.get("aligns") if isinstance(legacy.get("aligns"), dict) else {}
+    rots = legacy.get("rotations") if isinstance(legacy.get("rotations"), dict) else {}
+    with locked():
+        lib = load_locked()
+        by_path = {e["path"]: e for e in lib["entries"]}
+        for i, p in enumerate(paths):
+            if not isinstance(p, str) or not p:
+                continue
+            e = by_path.get(p)
+            if e is None:
+                e = {"path": p, "album": "general", "fav": False, "rot": 0}
+                by_path[p] = e
+            if i < len(albums):
+                al = albums[i]
+                e["album"] = al if isinstance(al, str) and al else "general"
+            if p in rots:
+                try:
+                    e["rot"] = int(rots[p]) % 360
+                except Exception:
+                    pass
+        for p in favs:
+            if isinstance(p, str) and p in by_path:
+                by_path[p]["fav"] = True
+        order = []
+        seen = set()
+        for p in paths:
+            if isinstance(p, str) and p in by_path and p not in seen:
+                seen.add(p)
+                order.append(by_path[p])
+        for e in lib["entries"]:
+            if e["path"] not in seen:
+                seen.add(e["path"])
+                order.append(e)
+        lib["entries"] = order
+        for k, v in covers.items():
+            if isinstance(k, str) and isinstance(v, str) and v:
+                lib["covers"][k] = v
+        for k, v in aligns.items():
+            if isinstance(k, str) and v in ("top", "center", "bottom"):
+                lib["aligns"][k] = v
+        save_locked(lib)
+    pretty_json({"ok": True})
+
+
+def cmd_init(args):
+    with locked():
+        load_locked()
+    pretty_json({"ok": True})
+
+
+def main():
+    if len(sys.argv) < 2:
+        pretty_json({"ok": False})
+        return
+    cmd = sys.argv[1]
+    args = sys.argv[2:]
+    if cmd == "page":
+        cmd_page(args)
+    elif cmd == "set-album":
+        cmd_set_album(args)
+    elif cmd == "set-fav":
+        cmd_set_fav(args)
+    elif cmd == "set-cover":
+        cmd_set_cover(args)
+    elif cmd == "set-align":
+        cmd_set_align(args)
+    elif cmd == "rotate":
+        cmd_rotate(args)
+    elif cmd == "delete":
+        cmd_delete(args)
+    elif cmd == "dedupe":
+        cmd_dedupe(args)
+    elif cmd == "import-legacy":
+        cmd_import_legacy(args)
+    elif cmd == "init":
+        cmd_init(args)
+    else:
+        pretty_json({"ok": False, "error": "unknown command"})
+
+
+if __name__ == "__main__":
+    main()
+PHOTOS_LIBRARY_PY
+      printf '%s' '4' > "$d/.version"
     fi
     python3 "$d/photos-sync.py"
   """) every 1m json timeout 180s
@@ -913,7 +1466,6 @@ PHOTOS_DELETE_PY
   state viewList = []
   state draftAlbum = ""
   state targetAlbum = "" persist
-  state dedupeResult = null persist
   state selectMode = false
   state selected = []
   state chooseFor = ""
@@ -941,6 +1493,16 @@ PHOTOS_DELETE_PY
   state albumAligns = {} persist
   state rotations = {} persist
   state migratedGeneral = false persist
+  state migratedLibrary = false persist
+
+  source libPage = cmd("""
+    d="$HOME/.cache/photo-gallery"
+    if [ -f "$d/photos-library.py" ]; then
+      python3 "$d/photos-library.py" page ${int(photoPage)} ${sh(sortNewest ? "newest" : "oldest")} ${sh(chooseFor != "" ? "all" : (openAlbum == "" ? "all" : openAlbum))} 180
+    else
+      echo '{"ok":false,"library_total":0,"total":0,"page":0,"pages":1,"items":[],"fav_count":0,"fav_cover":null,"albums":{}}'
+    fi
+  """) every 10s json timeout 20s
 
   // При каждом открытии/возврате в приложение всегда показываем «Альбомы».
   on resumeClock first {
@@ -972,81 +1534,58 @@ PHOTOS_DELETE_PY
   }
 
 
-  on dedupeResult first {
-    let parsed = dedupeResult == null ? [] : parseJson(dedupeResult)
-    let dropIdxs = parsed == null ? [] : parsed
-    if len(dropIdxs) > 0 {
-      let dropPaths = dropIdxs.map(i => photoList[i])
-      favorites = favorites.filter(p => !contains(dropPaths, p))
-      let keep = range(len(photoList)).filter(i => !any(dropIdxs, x => x == i))
-      photoList = keep.map(i => photoList[i])
-      photoAlbum = keep.map(i => photoAlbum[i])
-      selected = []
-    }
-    dedupeResult = null
-  }
-
-  // Фото из Samsung Gallery (папка DCIM): новые попадают в «Общий»,
-  // удалённые из Gallery исчезают и из приложения.
+  // Синхронизация сама обновляет .library.json; после первого запуска
+  // переносим старые persist-данные в файл библиотеки один раз.
   on gallerySync first {
-    if value != null && value.ok == true {
-      let active = value.active == null ? [] : value.active
-      let activeSet = active
-      let partialSync = value.partial == true
-      let gen = find(albums, a => a.id == "general" || lower(a.name) == lower(str.generalAlbum) || lower(a.name) == lower("общий"))
-      let gid = gen == null ? "general" : gen.id
-      if gen == null {
-        albums = albums + [{id: "general", name: str.generalAlbum}]
+    if !migratedLibrary {
+      if gallerySync != null {
+        let legacy = toJson({
+          paths: photoList,
+          albums: photoAlbum,
+          favorites: favorites,
+          covers: albumCovers,
+          aligns: albumAligns,
+          rotations: rotations
+        })
+        run("d=\"$HOME/.cache/photo-gallery\"; mkdir -p \"$d\"; if [ -f \"$d/photos-library.py\" ]; then printf '%s' ${sh(legacy)} > \"$d/legacy.json\" && python3 \"$d/photos-library.py\" import-legacy \"$d/legacy.json\"; fi")
+        photoList = []
+        photoAlbum = []
+        favorites = []
+        albumCovers = {}
+        albumAligns = {}
+        rotations = {}
       }
-      if !partialSync {
-        let currentLocal = photoList.filter(p => startsWith(p, "~/"))
-        let gone = currentLocal.filter(p => !contains(activeSet, p))
-        if len(gone) > 0 {
-          let keep = range(len(photoList)).filter(i => !contains(gone, photoList[i]))
-          favorites = favorites.filter(p => !contains(gone, p))
-          photoList = keep.map(i => photoList[i])
-          photoAlbum = keep.map(i => photoAlbum[i])
-          viewIndex = -1
-          viewList = []
-          selectMode = false
-          selected = []
-          chosen = []
-        }
-      }
-      let added = active.filter(p => !contains(photoList, p))
-      if len(added) > 0 {
-        photoList = photoList + added
-        photoAlbum = photoAlbum + added.map(p => gid)
-      }
+      migratedLibrary = true
     }
   }
 
   let openAlbumObj = find(albums, a => a.id == openAlbum)
   let albumName = openAlbum == "all" ? str.allPhotos : (openAlbum == "fav" ? str.favorites : (openAlbumObj == null ? str.albumFallback : openAlbumObj.name))
-  let pageSize = 180
-  let totalPhotos = len(photoList)
-  let totalPages = max(1, ceil(totalPhotos / pageSize))
-  let page = clamp(photoPage, 0, totalPages - 1)
-  let pageStart = sortNewest ? max(0, totalPhotos - (page + 1) * pageSize) : page * pageSize
-  let pageEnd = sortNewest ? max(0, totalPhotos - page * pageSize) : min(totalPhotos, pageStart + pageSize)
-  let pageBase = sortNewest ? reverse(range(pageStart, pageEnd)) : range(pageStart, pageEnd)
-  let allBase = sortNewest ? reverse(range(len(photoList))) : range(len(photoList))
-  let pageFav = pageBase.filter(i => contains(favorites, photoList[i]))
-  let indices = openAlbum == "all" || openAlbum == "" ? pageBase : (openAlbum == "fav" ? pageFav : pageBase.filter(i => photoAlbum[i] == openAlbum))
-  let favCount = count(photoList, p => contains(favorites, p))
-  let favCover = find(photoList, p => contains(favorites, p))
-  let currentPhoto = viewIndex >= 0 && viewIndex < len(photoList) ? photoList[viewIndex] : null
-  let currentAlbum = viewIndex >= 0 && viewIndex < len(photoAlbum) ? photoAlbum[viewIndex] : ""
+  let libItems = libPage != null && libPage.ok == true && libPage.items != null ? libPage.items : []
+  let libAlbums = libPage != null && libPage.albums != null ? libPage.albums : {}
+  let pagePhotos = libItems.map(p => p.path)
+  let pageAlbum = libItems.map(p => p.album == null ? "" : p.album)
+  let pageFav = libItems.map(p => p.fav == true)
+  let pageRots = libItems.map(p => num(p.rot ?? 0, 0))
+  let totalPhotos = libPage != null && libPage.library_total != null ? libPage.library_total : 0
+  let totalPages = libPage != null && libPage.pages != null ? max(1, libPage.pages) : 1
+  let page = libPage != null && libPage.page != null ? libPage.page : 0
+  let items = range(len(libItems))
+  let favCount = libPage != null && libPage.fav_count != null ? libPage.fav_count : 0
+  let favCover = libPage != null ? libPage.fav_cover : null
+  let openAlbumStat = get(libAlbums, openAlbum, null)
+  let currentPhoto = viewIndex >= 0 && viewIndex < len(pagePhotos) ? pagePhotos[viewIndex] : null
+  let currentAlbum = viewIndex >= 0 && viewIndex < len(pageAlbum) ? pageAlbum[viewIndex] : ""
   let currentAlbumObj = find(albums, a => a.id == currentAlbum)
   let currentAlbumName = currentAlbum == "" ? str.noAlbum : (currentAlbumObj == null ? str.albumFallback : currentAlbumObj.name)
-  let isFav = currentPhoto != null && contains(favorites, currentPhoto)
+  let isFav = currentPhoto != null && viewIndex >= 0 && viewIndex < len(pageFav) && pageFav[viewIndex]
   let viewPos = indexOf(viewList, viewIndex)
   let viewTotal = len(viewList)
   let gridCellHeight = gridCols == 2 ? 158 : (gridCols == 4 ? 82 : 112)
   let chooseAlbumObj = find(albums, a => a.id == chooseFor)
   let chooseName = chooseAlbumObj == null ? str.albumFallback : chooseAlbumObj.name
-  let chooseList = pageBase.filter(i => photoAlbum[i] != chooseFor)
-  let currentRotation = currentPhoto == null ? 0 : num(get(rotations, currentPhoto, 0), 0)
+  let chooseList = range(len(pagePhotos)).filter(i => pageAlbum[i] != chooseFor)
+  let currentRotation = currentPhoto == null ? 0 : (viewIndex >= 0 && viewIndex < len(pageRots) ? pageRots[viewIndex] : 0)
   let currentDisplay = currentPhoto == null ? null : (startsWith(currentPhoto, "~/") ? replace(currentPhoto, "omalauncher-photos/", "omalauncher-photos/thumbs/display/") + ".webp" : currentPhoto)
   let panW = screenWidth ?? 400
   let panH = screenHeight ?? 800
@@ -1148,10 +1687,10 @@ PHOTOS_DELETE_PY
             border: 1
             borderColor: alpha(border, 0.6)
             onTap: {
-              if len(indices) > 0 && len(selected) == len(indices) { selected = [] }
-              else { selected = indices }
+              if len(items) > 0 && len(selected) == len(items) { selected = [] }
+              else { selected = items }
             }
-            Text { text: len(indices) > 0 && len(selected) == len(indices) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            Text { text: len(items) > 0 && len(selected) == len(items) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
           }
           Box {
             width: 88
@@ -1268,8 +1807,9 @@ PHOTOS_DELETE_PY
           }
           if coverMode {
             Text { text: str.crop; fontSize: 11; color: muted }
+            let alignNow = openAlbumStat == null ? "center" : (openAlbumStat.align ?? "center")
             for al in [{id: "top", label: str.alignTop}, {id: "center", label: str.alignCenter}, {id: "bottom", label: str.alignBottom}] key al.id {
-              let onAl = get(albumAligns, openAlbum, "center") == al.id
+              let onAl = alignNow == al.id
               Box {
                 weight: 1
                 padding: [8, 5]
@@ -1277,7 +1817,7 @@ PHOTOS_DELETE_PY
                 background: onAl ? accent : surface
                 border: 1
                 borderColor: onAl ? accent : alpha(border, 0.5)
-                onTap: albumAligns = set(albumAligns, openAlbum, al.id)
+                onTap: run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-align ${sh(openAlbum)} ${sh(al.id)}")
                 Text { text: al.label; fontSize: 11; fontWeight: 600; color: onAl ? background : foreground; align: center }
               }
             }
@@ -1309,7 +1849,8 @@ PHOTOS_DELETE_PY
               border: 1
               borderColor: alpha(border, 0.6)
               onTap: {
-                photoAlbum = photoAlbum.map((al, i) => any(selected, x => x == i) ? "" : al)
+                let selPaths = selected.map(i => pagePhotos[i])
+                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson(selPaths))}")
                 selectMode = false
                 selected = []
               }
@@ -1323,7 +1864,8 @@ PHOTOS_DELETE_PY
                 border: 1
                 borderColor: alpha(border, 0.6)
                 onTap: {
-                  photoAlbum = photoAlbum.map((al, i) => any(selected, x => x == i) ? a.id : al)
+                  let selPaths = selected.map(i => pagePhotos[i])
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson(selPaths))}")
                   selectMode = false
                   selected = []
                 }
@@ -1342,8 +1884,8 @@ PHOTOS_DELETE_PY
                 border: 1
                 borderColor: alpha(border, 0.6)
                 onTap: {
-                  let dropPaths = selected.map(i => photoList[i])
-                  favorites = favorites.filter(p => !contains(dropPaths, p))
+                  let selPaths = selected.map(i => pagePhotos[i])
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-fav false ${sh(toJson(selPaths))}")
                   selectMode = false
                   selected = []
                 }
@@ -1386,9 +1928,10 @@ PHOTOS_DELETE_PY
           weight: 1
           for idx in items key idx {
             let isSel = selectMode && any(selected, x => x == idx)
-            let favHere = contains(favorites, photoList[idx])
-            let rawSrc = photoList[idx]
-            let isChosenCover = coverMode && get(albumCovers, openAlbum, null) == rawSrc
+            let favHere = pageFav[idx]
+            let rawSrc = pagePhotos[idx]
+            let chosenCoverHere = openAlbumStat == null ? null : openAlbumStat.chosen
+            let isChosenCover = coverMode && chosenCoverHere == rawSrc
             Box {
               height: cellH
               clip: true
@@ -1396,7 +1939,7 @@ PHOTOS_DELETE_PY
               background: alpha(border, 0.2)
               onTap: {
                 if coverMode {
-                  albumCovers = set(albumCovers, openAlbum, rawSrc)
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-cover ${sh(openAlbum)} ${sh(rawSrc)}")
                 } else if selectMode {
                   selected = any(selected, x => x == idx) ? selected.filter(x => x != idx) : selected + [idx]
                 } else {
@@ -1527,7 +2070,7 @@ PHOTOS_DELETE_PY
             lazy: true
             weight: 1
             for idx in chooseList key idx {
-              let raw = photoList[idx]
+              let raw = pagePhotos[idx]
               let isCh = any(chosen, x => x == idx)
               Box {
                 height: gridCellHeight
@@ -1575,7 +2118,8 @@ PHOTOS_DELETE_PY
             background: len(chosen) > 0 ? accent : alpha(accent, 0.35)
             onTap: {
               if len(chosen) > 0 {
-                photoAlbum = photoAlbum.map((al, i) => any(chosen, x => x == i) ? chooseFor : al)
+                let addPaths = chosen.map(i => pagePhotos[i])
+                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(chooseFor)} ${sh(toJson(addPaths))}")
                 chooseFor = ""
                 chosen = []
                 selectMode = false
@@ -1696,7 +2240,8 @@ PHOTOS_DELETE_PY
               borderColor: isFav ? #FF5A7A : alpha(border, 0.5)
               onTap: {
                 if currentPhoto != null {
-                  favorites = contains(favorites, currentPhoto) ? favorites.filter(p => p != currentPhoto) : favorites + [currentPhoto]
+                  let favArg = isFav ? "false" : "true"
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-fav ${sh(favArg)} ${sh(toJson([currentPhoto]))}")
                 }
               }
               Text { text: isFav ? str.inFavorites : str.addToFavorites; fontSize: 12; fontWeight: 600; color: isFav ? #FF5A7A : foreground; align: center }
@@ -1710,7 +2255,7 @@ PHOTOS_DELETE_PY
               borderColor: alpha(border, 0.5)
               onTap: {
                 if currentPhoto != null {
-                  rotations = set(rotations, currentPhoto, (currentRotation + 90) % 360)
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" rotate ${sh(currentPhoto)}")
                 }
               }
               Text { text: "↻"; fontSize: 19; fontWeight: 700; color: accent; align: center }
@@ -1825,7 +2370,9 @@ PHOTOS_DELETE_PY
                   border: 1
                   borderColor: currentAlbum == "" ? accent : alpha(border, 0.55)
                   onTap: {
-                    photoAlbum = set(photoAlbum, viewIndex, "")
+                    if currentPhoto != null {
+                      run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson([currentPhoto]))}")
+                    }
                     showAlbumMenu = false
                     viewIndex = -1
                     viewList = []
@@ -1840,7 +2387,9 @@ PHOTOS_DELETE_PY
                     border: 1
                     borderColor: currentAlbum == a.id ? accent : alpha(border, 0.55)
                     onTap: {
-                      photoAlbum = set(photoAlbum, viewIndex, a.id)
+                      if currentPhoto != null {
+                        run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson([currentPhoto]))}")
+                      }
                       showAlbumMenu = false
                       viewIndex = -1
                       viewList = []
@@ -1902,7 +2451,7 @@ PHOTOS_DELETE_PY
       }
       }
     } else if openAlbum != "" {
-      GalleryPane { items: indices }
+      GalleryPane { items: items }
     } else {
       // Главный экран с вкладками: Фото / Альбомы / Настройки.
       Column {
@@ -1939,7 +2488,7 @@ PHOTOS_DELETE_PY
           Box {
             fill: true
             weight: 1
-            GalleryPane { items: indices }
+            GalleryPane { items: items }
           }
         } else if tab == "albums" {
           Column {
@@ -2024,15 +2573,13 @@ PHOTOS_DELETE_PY
                 gap: 8
                 AlbumCard { cid: "fav"; cardName: str.favorites; cardCount: favCount; cover: favCover; align: "center" }
                 for a, ai in albums key a.id {
-                  let idxs = allBase.filter(i => photoAlbum[i] == a.id)
-                  let pathsInAlbum = idxs.map(i => photoList[i])
-                  let chosenCover = get(albumCovers, a.id, null)
-                  let albumCover = chosenCover != null && contains(pathsInAlbum, chosenCover) ? chosenCover : (len(idxs) > 0 ? photoList[idxs[0]] : null)
-                  let coverAlign = get(albumAligns, a.id, "center")
+                  let ast = get(libAlbums, a.id, null)
+                  let albumCover = ast == null ? null : ast.cover
+                  let coverAlign = ast == null ? "center" : (ast.align ?? "center")
                   Column {
                     fill: width
                     gap: 4
-                    AlbumCard { cid: a.id; cardName: a.name; cardCount: count(photoAlbum, al => al == a.id); cover: albumCover; align: coverAlign }
+                    AlbumCard { cid: a.id; cardName: a.name; cardCount: ast == null ? 0 : (ast.count ?? 0); cover: albumCover; align: coverAlign }
                     if reorderAlbums {
                       Row {
                         fill: width
@@ -2098,7 +2645,7 @@ PHOTOS_DELETE_PY
               borderColor: !syncNeedsFolders ? alpha(border, 0.5) : alpha(yellow, 0.5)
               Text { text: str.syncTitle; fontSize: 13; fontWeight: 600; color: foreground }
               Text {
-                text: gallerySync == null ? str.checkingAccess : (gallerySync.ok == true && !syncNeedsFolders ? str.syncOk(len(photoList)) : (gallerySync.ok == true ? str.syncNeedPicturesDetail : str.syncNeedDcimPicturesDetail))
+                text: gallerySync == null ? str.checkingAccess : (gallerySync.ok == true && !syncNeedsFolders ? str.syncOk(totalPhotos) : (gallerySync.ok == true ? str.syncNeedPicturesDetail : str.syncNeedDcimPicturesDetail))
                 fontSize: 11
                 color: !syncNeedsFolders ? muted : yellow
               }
@@ -2191,7 +2738,7 @@ PHOTOS_DELETE_PY
                 fill: width
                 gap: 8
                 Text { text: str.photos; fontSize: 12; color: muted; weight: 1 }
-                Text { text: "${len(photoList)}"; fontSize: 12; fontWeight: 600; color: foreground }
+                Text { text: "${totalPhotos}"; fontSize: 12; fontWeight: 600; color: foreground }
               }
               Row {
                 fill: width
@@ -2212,7 +2759,7 @@ PHOTOS_DELETE_PY
                 background: alpha(accent, 0.12)
                 border: 1
                 borderColor: alpha(accent, 0.45)
-                onTap: dedupeResult = run("sh \"$HOME/.cache/photo-gallery/photos-dedupe-run.sh\" ${sh(toJson(photoList))}")
+                onTap: run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" dedupe")
                 Text { text: str.removeDuplicates; fontSize: 12; fontWeight: 600; color: accent; align: center }
               }
               Text { text: str.storageNote; fontSize: 10; color: muted }
@@ -2260,14 +2807,9 @@ PHOTOS_DELETE_PY
                 borderColor: red
                 background: alpha(red, 0.12)
                 onTap: {
-                  let dropPaths = confirmDelete.filter(i => i >= 0 && i < len(photoList)).map(i => photoList[i])
-                  let rels = dropPaths.filter(p => startsWith(p, "~/")).map(p => replace(p, "~/", ""))
-                  favorites = favorites.filter(p => !contains(dropPaths, p))
-                  let keep = range(len(photoList)).filter(i => !any(confirmDelete, x => x == i))
-                  photoList = keep.map(i => photoList[i])
-                  photoAlbum = keep.map(i => photoAlbum[i])
-                  if len(rels) > 0 {
-                    run("python3 \"$HOME/.cache/photo-gallery/photos-delete.py\" ${sh(toJson(rels))}")
+                  let dropPaths = confirmDelete.filter(i => i >= 0 && i < len(pagePhotos)).map(i => pagePhotos[i])
+                  if len(dropPaths) > 0 {
+                    run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" delete ${sh(toJson(dropPaths))}")
                   }
                   if deleteFromViewer {
                     viewIndex = -1
