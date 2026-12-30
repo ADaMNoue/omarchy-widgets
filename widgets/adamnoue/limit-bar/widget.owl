@@ -1,0 +1,549 @@
+widget "limit bar" {
+  meta {
+    owl: 19
+    description: "OpenCode model and balance bar (1x2): animated balance fish-tank, model picker, tank scale, currency or percent display and DeepSeek, OpenRouter or Moonshot accounts"
+    version: "1.0"
+    license: "MIT"
+    category: "dev"
+  }
+
+  size: 1x2
+  minSize: 1x2
+  padding: 4
+  fps: 15
+
+  requires { pacman: ["sqlite", "coreutils", "jq", "curl", "opencode"] }
+
+  source limit = cmd("""
+    cfg=$HOME/.config/opencode/opencode.json
+    m=$(jq -r '
+      if (.model | type) == "object" then
+        (.model.providerID // "") + "/" + (.model.model // "")
+      else
+        (.model // "")
+      end' "$cfg" 2>/dev/null | tr -cd 'a-zA-Z0-9_./:#-')
+    case "$m" in
+      deepseek/*)
+        key=$(opencode auth export 2>/dev/null | jq -r '.[] | select(.integrationID=="deepseek") | .value.key // empty' | head -1)
+        resp=""
+        if [ -n "$key" ]; then
+          resp=$(curl -fsS --max-time 15 https://api.deepseek.com/user/balance -H "Authorization: Bearer $key" 2>/dev/null)
+        fi
+        if printf '%s' "$resp" | jq -e '.balance_infos | length > 0' >/dev/null 2>&1; then
+          info=$(printf '%s' "$resp" | jq -c '([.balance_infos[] | select(.currency=="CNY")] | first) // .balance_infos[0]')
+          avail=$(printf '%s' "$resp" | jq -r '.is_available // false')
+          cur=$(printf '%s' "$info" | jq -r '.currency // "CNY"')
+          bal=$(printf '%s' "$info" | jq -r '.total_balance // "0"')
+          sym=$(printf '%s' "$info" | jq -r 'if .currency == "USD" then "$" elif .currency == "CNY" then "¥" else "" end')
+          er=$(curl -fsS --max-time 10 https://open.er-api.com/v6/latest/CNY 2>/dev/null)
+          rate=$(printf '%s' "$er" | jq -r '.rates.RUB // empty' 2>/dev/null | tr -cd '0-9.')
+          usdrate=$(printf '%s' "$er" | jq -r 'if (.rates.USD // 0) > 0 then (.rates.RUB / .rates.USD) else empty end' 2>/dev/null | tr -cd '0-9.')
+          if [ -n "$rate" ]; then
+            mkdir -p "$HOME/.cache/limit-bar"
+            printf '%s %s\n' "$rate" "${usdrate:-0}" > "$HOME/.cache/limit-bar/rub-rate.$$" && mv -f "$HOME/.cache/limit-bar/rub-rate.$$" "$HOME/.cache/limit-bar/rub-rate"
+          elif [ -r "$HOME/.cache/limit-bar/rub-rate" ]; then
+            read -r rate usdrate < "$HOME/.cache/limit-bar/rub-rate"
+          fi
+          if [ -n "$rate" ]; then
+            compact=$(awk -v b="${bal:-0}" -v r="$rate" 'BEGIN { printf "%.1fк", (b*r)/1000 }')
+            rub=$(awk -v b="${bal:-0}" -v r="$rate" 'BEGIN { printf "%.2f", b*r }')
+            jq -nc --arg disp "$compact" --arg short "$compact" --argjson rub "$rub" --argjson ok "$avail" --arg orig "$bal" --arg origcur "$cur" --argjson rate "$rate" --argjson usdrate "${usdrate:-0}" \
+              '{kind:"credits", available:$ok, currency:"RUB", symbol:"₽", display:$disp, short:$short, balance:$rub, orig_balance:($orig|tonumber? // 0), orig_currency:$origcur, rate_cny_rub:$rate, rate_usd_rub:$usdrate, cap:0, used:0, avail:$rub}'
+          else
+            num=$(awk -v b="${bal:-0}" 'BEGIN { printf "%.2f", b }')
+            disp="${sym}${num}"
+            jq -nc --arg cur "$cur" --arg sym "$sym" --arg disp "$disp" --argjson bal "${bal:-0}" --argjson ok "$avail" \
+              '{kind:"credits", available:$ok, currency:$cur, symbol:$sym, balance:$bal, orig_balance:($bal|tonumber? // 0), orig_currency:$cur, rate_cny_rub:0, rate_usd_rub:0, display:$disp, short:$disp, cap:0, used:0, avail:$bal}'
+          fi
+        else
+          echo '{"kind":"credits","available":false,"currency":"CNY","symbol":"¥","orig_balance":0,"orig_currency":"CNY","rate_cny_rub":0,"rate_usd_rub":0,"balance":0,"display":"¥0.00","short":"¥0.00","cap":0,"used":0,"avail":0}'
+        fi
+        ;;
+      *)
+        db=$HOME/.local/share/opencode/opencode.db
+        cap=1000
+        used=0
+        if [ -r "$db" ]; then
+          day=$(date -d 'today 00:00' +%s)
+          filled=$(sqlite3 -readonly -cmd ".timeout 8000" "$db" "SELECT count(*) FROM session_message WHERE type='assistant';" 2>/dev/null || echo 0)
+          if [ "${filled:-0}" -gt 0 ]; then
+            tbl=session_message; where="type='assistant'"
+          else
+            tbl=message; where="json_extract(data,'$.role')='assistant'"
+          fi
+          used=$(sqlite3 -readonly -cmd ".timeout 8000" "$db" "SELECT count(*) FROM $tbl WHERE $where AND time_created/1000 >= $day;" 2>/dev/null || echo 0)
+        fi
+        echo "{\"kind\":\"messages\",\"used\":${used:-0},\"cap\":$cap,\"avail\":$(( ${cap} - ${used:-0} ))}"
+        ;;
+    esac
+  """) every 5m json timeout 25s
+
+  state aquariumMax = 10000 persist
+  state maxDraft = "10000"
+  state balanceDisplay = "rub" persist
+  state screenTab = "models"
+  state accountMode = "opencode" persist
+  state otherName = "" persist
+  state otherProvider = "deepseek" persist
+  state deepseekKey = null secret
+  state openrouterKey = null secret
+  state moonshotKey = null secret
+
+  source dsBalance = http(otherProvider != "deepseek" || deepseekKey == null ? null : "https://api.deepseek.com/user/balance", {Authorization: "Bearer ${deepseekKey}"}) every 5m timeout 25s json status
+  source orBalance = http(otherProvider != "openrouter" || openrouterKey == null ? null : "https://openrouter.ai/api/v1/credits", {Authorization: "Bearer ${openrouterKey}"}) every 5m timeout 25s json status
+  source msBalance = http(otherProvider != "moonshot" || moonshotKey == null ? null : "https://api.moonshot.cn/v1/users/me/balance", {Authorization: "Bearer ${moonshotKey}"}) every 5m timeout 25s json status
+  source fx = http("https://open.er-api.com/v6/latest/CNY") every 1h timeout 15s json status
+  source fxFile = file("~/.cache/limit-bar/rub-rate")
+
+  source cfgModel = cmd("""
+    m=$(jq -r '
+      if (.model | type) == "object" then
+        (.model.providerID // "") + "/" + (.model.model // "")
+      else
+        (.model // "")
+      end' ~/.config/opencode/opencode.json 2>/dev/null | tr -cd 'a-zA-Z0-9_./:#-')
+    if [ -z "$m" ]; then
+      db=$HOME/.local/share/opencode/opencode.db
+      if [ -r "$db" ]; then
+        m=$(sqlite3 -readonly -cmd ".timeout 8000" "$db" "SELECT json_extract(data,'$.model.providerID') || '/' || json_extract(data,'$.model.id') FROM session_message WHERE type='assistant' AND json_extract(data,'$.model.id') IS NOT NULL AND json_extract(data,'$.model.id') != '' ORDER BY time_created DESC LIMIT 1;" 2>/dev/null | tr -cd 'a-zA-Z0-9_./:-')
+      fi
+    fi
+    printf '%s' "${m:-opencode/big-pickle}"
+  """) every 10s
+
+  source catalog = cmd("""
+    opencode api get /api/model 2>/dev/null | jq -c '
+      [ .data[]
+        | select(.status == "active" and .enabled == true)
+        | select((.modelID | test("embedding")) | not)
+        | select(
+            .providerID == "deepseek"
+            or (.providerID == "opencode"
+                and ((.cost // []) | length > 0 and all(.input == 0 and .output == 0)))
+          )
+        | {
+            id: (.providerID + "/" + .modelID),
+            name: .name,
+            provider: .providerID,
+            price: (
+              if (.providerID != "opencode" and ((.cost // []) | length > 0)) then
+                ((.cost[0].input // 0 | tostring) + "/" + (.cost[0].output // 0 | tostring))
+              else "free" end
+            )
+          }
+      ]
+      | group_by(.id)
+      | map(.[0])
+      | sort_by(.provider, .name)
+    ' 2>/dev/null || echo '[]'
+  """) every 15m json timeout 30s
+
+  onTap: screen()
+
+  let models = catalog == null ? [] : catalog
+  let otherKeySet = otherProvider == "deepseek" ? deepseekKey != null : (otherProvider == "openrouter" ? openrouterKey != null : moonshotKey != null)
+  let otherSource = otherProvider == "deepseek" ? dsBalance : (otherProvider == "openrouter" ? orBalance : msBalance)
+  let otherOk = otherSource != null && otherSource.ok == true
+  let otherData = otherOk ? otherSource.out : null
+  let fxData = fx != null && fx.ok == true ? fx.out : null
+  let fxWords = words(fxFile ?? "")
+  let fxFileRub = len(fxWords) > 0 ? num(fxWords[0], 0) : 0
+  let fxFileUsdRub = len(fxWords) > 1 ? num(fxWords[1], 0) : 0
+  let fxRub = fxData != null && fxData.rates != null ? num(fxData.rates.RUB ?? 0, 0) : fxFileRub
+  let fxUsd = fxData != null && fxData.rates != null ? num(fxData.rates.USD ?? 0, 0) : 0
+  let fxUsdRub = fxRub > 0 && fxUsd > 0 ? fxRub / fxUsd : fxFileUsdRub
+  let dsInfos = otherProvider == "deepseek" && otherData != null && otherData.balance_infos != null ? otherData.balance_infos : []
+  let dsInfo = find(dsInfos, b => b.currency == "CNY") ?? (len(dsInfos) > 0 ? dsInfos[0] : null)
+  let dsOrig = dsInfo == null ? 0 : num(dsInfo.total_balance ?? 0, 0)
+  let dsCur = dsInfo == null ? "CNY" : (dsInfo.currency ?? "CNY")
+  let orOrig = otherProvider == "openrouter" && otherData != null ? max(num(otherData.data.total_credits ?? 0, 0) - num(otherData.data.total_usage ?? 0, 0), 0) : 0
+  let msOrig = otherProvider == "moonshot" && otherData != null ? num(otherData.data.available_balance ?? 0, 0) : 0
+  let otherOrig = otherProvider == "deepseek" ? dsOrig : (otherProvider == "openrouter" ? orOrig : msOrig)
+  let otherCur = otherProvider == "deepseek" ? dsCur : (otherProvider == "openrouter" ? "USD" : "CNY")
+  let otherAvailable = otherOk && (otherProvider == "deepseek" ? otherData.is_available == true : true)
+  let otherRubBalance = otherCur == "USD" ? (fxUsdRub > 0 ? otherOrig * fxUsdRub : otherOrig) : (otherCur == "CNY" ? (fxRub > 0 ? otherOrig * fxRub : otherOrig) : otherOrig)
+  let otherLimit = {
+    kind: "credits",
+    available: otherAvailable,
+    balance: otherRubBalance,
+    orig_balance: otherOrig,
+    orig_currency: otherCur,
+    rate_cny_rub: fxRub,
+    rate_usd_rub: fxUsdRub,
+    cap: 0,
+    used: 0,
+    avail: otherRubBalance
+  }
+  let useOther = accountMode == "custom" && otherKeySet
+  let activeLimit = useOther ? otherLimit : limit
+  let isCredits = activeLimit == null ? false : activeLimit.kind == "credits"
+  let available = activeLimit == null ? false : activeLimit.available == true
+  let display = activeLimit == null ? "¥0.00" : (activeLimit.display == null ? "¥0.00" : activeLimit.display)
+  let shortDisplay = activeLimit == null ? "¥0" : (activeLimit.short == null ? display : activeLimit.short)
+  let cap = activeLimit == null ? 1 : (activeLimit.cap > 0 ? activeLimit.cap : 1)
+  let used = activeLimit == null ? 0 : activeLimit.used
+  let rawRatio = isCredits ? (available ? 1 : 0) : (cap > 0 ? used / cap : 0)
+  let ratio = rawRatio > 1 ? 1 : (rawRatio < 0 ? 0 : rawRatio)
+  let pct = round(rawRatio * 100)
+  let balanceRub = activeLimit == null ? 0 : num(activeLimit.balance, 0)
+  let origBalance = activeLimit == null ? 0 : num(activeLimit.orig_balance ?? 0, 0)
+  let origCurrency = activeLimit == null ? "CNY" : (activeLimit.orig_currency ?? "CNY")
+  let rateCnyRub = activeLimit == null ? 0 : num(activeLimit.rate_cny_rub ?? 0, 0)
+  let rateUsdRub = activeLimit == null ? 0 : num(activeLimit.rate_usd_rub ?? 0, 0)
+  let cnyBalance = origCurrency == "CNY" ? origBalance : (origCurrency == "USD" && rateCnyRub > 0 && rateUsdRub > 0 ? origBalance * rateUsdRub / rateCnyRub : origBalance)
+  let usdBalance = origCurrency == "USD" ? origBalance : (origCurrency == "CNY" && rateCnyRub > 0 && rateUsdRub > 0 ? origBalance * rateCnyRub / rateUsdRub : origBalance)
+  let tankMax = max(aquariumMax, 1000)
+  let waterRatio = clamp(isCredits ? balanceRub / tankMax : ratio, 0, 1)
+  let rubValueText = fixed(balanceRub / 1000, 1) + "к₽"
+  let cnyValueText = fixed(cnyBalance / 1000, 1) + "к¥"
+  let usdValueText = "$" + fixed(usdBalance / 1000, 1) + "к"
+  let rubFullText = fixed(balanceRub, 2) + "₽"
+  let cnyFullText = fixed(cnyBalance, 2) + "¥"
+  let usdFullText = "$" + fixed(usdBalance, 2)
+  let pctValueText = "${round(waterRatio * 100)}%"
+  let balanceDisplayText = balanceDisplay == "cny" ? cnyValueText : (balanceDisplay == "usd" ? usdValueText : (balanceDisplay == "percent" ? pctValueText : rubValueText))
+  let balanceFullText = balanceDisplay == "cny" ? cnyFullText : (balanceDisplay == "usd" ? usdFullText : (balanceDisplay == "percent" ? pctValueText : rubFullText))
+  let current = cfgModel == "" || cfgModel == null ? "opencode/big-pickle" : trim(cfgModel)
+  let active = find(models, m => m.id == current)
+  let short = active == null ? replace(current, "opencode/", "") : active.name
+  let letter = current == "deepseek/deepseek-flash" ? "DsF" : upper(take(short, 3))
+  let capText = "${used}/${cap}"
+  let valueText = isCredits ? balanceDisplayText : "${pct}%"
+  let detailText = isCredits ? "Баланс DeepSeek: ${balanceFullText} · ${available ? "можно тратить" : "недоступен"}" : "Дневной лимит: ${capText} (${pct}%)"
+
+  Column {
+    fill: true
+    gap: 2
+    align: center
+    padding: [4, 2, 2, 2]
+
+    Text { text: letter; fontSize: 15; fontWeight: 700; color: accent; align: center; maxLines: 1 }
+    Canvas {
+      fill: width
+      weight: 1
+      let pad = 3
+      let tx = pad
+      let ty = 1
+      let tw = max(1, width - pad * 2)
+      let th = max(1, height - 2)
+      let bottom = ty + th
+      let surface = bottom - th * waterRatio
+      let amp = waterRatio > 0.01 && waterRatio < 0.99 ? 2.2 : 0
+      let pts = range(13).map(i => [tx + i * tw / 12, surface + sin(i * 0.9 + time * 2.0) * amp + sin(i * 0.45 - time * 1.4) * amp * 0.5])
+
+      // Аквариум: фон и стеклянная рамка.
+      rect(tx, ty, tw, th, radius: 7, fill: #081826)
+      clip(tx + 1, ty + 1, tw - 2, th - 2) {
+        if waterRatio > 0 {
+          let waterPts = flatten([pts, [[tx + tw, bottom], [tx, bottom]]])
+          path(waterPts, closed: true, fill: linear(0, surface, 0, bottom, [alpha(#45BDEB, 0.88), alpha(#0B5A9E, 0.96)]))
+          path(pts, stroke: alpha(#C7F1FF, 0.9), width: 1.4, cap: round)
+        }
+        // Пузырьки поднимаются к поверхности.
+        if waterRatio > 0.03 {
+          for i in range(4) {
+            let bx = tx + tw * (0.16 + i * 0.22) + sin(time * (0.7 + i * 0.13) + i) * 3
+            let span = max(1, bottom - surface - 4)
+            let ph = (time * (0.16 + i * 0.035) + i * 0.27) % 1
+            let by = bottom - 2 - ph * span
+            if by > surface + 2 {
+              circle(bx, by, 1.1 + (i % 2) * 0.45, fill: alpha(#DDF6FF, 0.58))
+            }
+          }
+        }
+        // Рыбка плавает в воде, когда её достаточно.
+        if waterRatio > 0.18 {
+          let fishX = tx + tw * (0.5 + 0.28 * sin(time * 0.55))
+          let fishY = surface + (bottom - surface) * 0.55
+          let tail = sin(time * 5.5) * 1.5
+          path([[fishX - 3, fishY], [fishX - 8, fishY - 3 + tail], [fishX - 8, fishY + 3 + tail]], closed: true, fill: #FFB347)
+          circle(fishX, fishY, 3, fill: #FF9D2E)
+          circle(fishX + 1.2, fishY - 0.8, 0.7, fill: #3A1600)
+        }
+      }
+      rect(tx, ty, tw, th, radius: 7, stroke: alpha(cyan, 0.65), width: 1.5)
+      line(tx + 5, ty + 5, tx + 5, bottom - 5, stroke: alpha(#FFFFFF, 0.1), width: 2, cap: round)
+    }
+    Text { text: valueText; fontSize: len(valueText) >= 8 ? 6 : (len(valueText) >= 6 ? 7 : 8); fontWeight: 600; color: foreground; align: center; maxLines: 1 }
+  }
+
+  screen {
+    title: screenTab == "settings" ? "Настройки" : "Модели"
+    Column {
+      fill: true
+      gap: 10
+      padding: 16
+      scroll: true
+
+      Row {
+        fill: width
+        gap: 8
+        for st in [{id: "models", label: "Модели"}, {id: "settings", label: "Настройки"}] key st.id {
+          let on = screenTab == st.id
+          Box {
+            weight: 1
+            padding: [9, 8]
+            radius: 10 * corners
+            background: on ? accent : surface
+            border: 1
+            borderColor: on ? accent : alpha(border, 0.5)
+            onTap: screenTab = st.id
+            Text { text: st.label; fontSize: 12; fontWeight: 700; color: on ? background : foreground; align: center }
+          }
+        }
+      }
+
+      if screenTab == "settings" {
+        Text { text: "Настройки"; style: title }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: 12
+          radius: 12 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(border, 0.5)
+          Text { text: "Другой аккаунт"; fontSize: 13; fontWeight: 600; color: foreground }
+          Text {
+            text: accountMode == "custom" && otherKeySet ? (otherName != "" ? "Подключён другой аккаунт: ${otherName}" : "Подключён другой аккаунт") : "Сейчас используется аккаунт из OpenCode"
+            fontSize: 11
+            color: muted
+          }
+          Row {
+            fill: width
+            gap: 6
+            for pr in [{id: "deepseek", label: "DeepSeek"}, {id: "openrouter", label: "OpenRouter"}, {id: "moonshot", label: "Moonshot"}] key pr.id {
+              let onPr = otherProvider == pr.id
+              Box {
+                weight: 1
+                padding: [8, 6]
+                radius: 8 * corners
+                background: onPr ? accent : background
+                border: 1
+                borderColor: onPr ? accent : alpha(border, 0.5)
+                onTap: otherProvider = pr.id
+                Text { text: pr.label; fontSize: 10; fontWeight: onPr ? 700 : 500; color: onPr ? background : foreground; align: center; maxLines: 1 }
+              }
+            }
+          }
+          if accountMode == "custom" && otherKeySet {
+            Text {
+              text: otherSource == null ? "Проверка подключения…" : (otherOk ? "Подключение работает" : "Ошибка подключения — проверьте ключ")
+              fontSize: 10
+              fontWeight: 600
+              color: otherSource == null ? muted : (otherOk ? green : red)
+            }
+          }
+          Text { text: "Название аккаунта (для себя)"; fontSize: 9; color: muted }
+          Input {
+            text: otherName
+            placeholder: "Например: Мама или Работа"
+            onChange: otherName = value
+          }
+          Text { text: otherProvider == "deepseek" ? "API-ключ DeepSeek" : (otherProvider == "openrouter" ? "API-ключ OpenRouter" : "API-ключ Moonshot (Kimi)"); fontSize: 9; color: muted }
+          if otherProvider == "deepseek" {
+            Input {
+              password: true
+              placeholder: deepseekKey == null ? "Введите ключ и нажмите Enter" : "Ключ сохранён — введите новый, чтобы заменить"
+              onSubmit: {
+                if trim(value) != "" {
+                  deepseekKey = trim(value)
+                  accountMode = "custom"
+                }
+              }
+            }
+          } else if otherProvider == "openrouter" {
+            Input {
+              password: true
+              placeholder: openrouterKey == null ? "Введите ключ и нажмите Enter" : "Ключ сохранён — введите новый, чтобы заменить"
+              onSubmit: {
+                if trim(value) != "" {
+                  openrouterKey = trim(value)
+                  accountMode = "custom"
+                }
+              }
+            }
+          } else {
+            Input {
+              password: true
+              placeholder: moonshotKey == null ? "Введите ключ и нажмите Enter" : "Ключ сохранён — введите новый, чтобы заменить"
+              onSubmit: {
+                if trim(value) != "" {
+                  moonshotKey = trim(value)
+                  accountMode = "custom"
+                }
+              }
+            }
+          }
+          Row {
+            fill: width
+            gap: 8
+            Box {
+              weight: 1
+              padding: [9, 7]
+              radius: 10 * corners
+              background: otherKeySet ? accent : alpha(accent, 0.35)
+              onTap: {
+                if otherKeySet {
+                  accountMode = "custom"
+                }
+              }
+              Text { text: "Подключить"; fontSize: 11; fontWeight: 700; color: otherKeySet ? background : alpha(background, 0.6); align: center }
+            }
+            if accountMode == "custom" {
+              Box {
+                weight: 1
+                padding: [9, 7]
+                radius: 10 * corners
+                background: background
+                border: 1
+                borderColor: alpha(border, 0.55)
+                onTap: accountMode = "opencode"
+                Text { text: "Вернуть OpenCode"; fontSize: 11; fontWeight: 600; color: foreground; align: center }
+              }
+            }
+          }
+          if deepseekKey != null || openrouterKey != null || moonshotKey != null {
+            Box {
+              fill: width
+              padding: [7, 6]
+              radius: 8 * corners
+              background: alpha(red, 0.10)
+              border: 1
+              borderColor: alpha(red, 0.35)
+              onTap: { deepseekKey = null; openrouterKey = null; moonshotKey = null; accountMode = "opencode"; otherName = "" }
+              Text { text: "Отключить другие аккаунты"; fontSize: 10; fontWeight: 600; color: red; align: center }
+            }
+          }
+          Text { text: "Ключи хранятся зашифрованно на телефоне и не попадают в файл виджета. Поддерживаются DeepSeek, OpenRouter и Moonshot (Kimi)."; fontSize: 9; color: muted }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: 12
+          radius: 12 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(border, 0.5)
+          Text { text: "Максимум шкалы аквариума"; fontSize: 13; fontWeight: 600; color: foreground }
+          Text { text: "Полный аквариум = ${tankMax} ₽. Сейчас в аквариуме: ${balanceFullText}."; fontSize: 11; color: muted }
+          Row {
+            gap: 6
+            for p in [5000, 10000, 20000, 50000] key p {
+              let onP = tankMax == p
+              Box {
+                weight: 1
+                padding: [8, 6]
+                radius: 8 * corners
+                background: onP ? accent : background
+                border: 1
+                borderColor: onP ? accent : alpha(border, 0.5)
+                onTap: { aquariumMax = p; maxDraft = "${p}" }
+                Text { text: "${p}"; fontSize: 10; fontWeight: onP ? 700 : 500; color: onP ? background : foreground; align: center }
+              }
+            }
+          }
+          Row {
+            fill: width
+            gap: 8
+            align: center
+            Input {
+              width: 160
+              height: 38
+              text: maxDraft
+              placeholder: "Своя сумма, ₽"
+              onChange: maxDraft = value
+              onSubmit: {
+                let n = round(num(value, 0))
+                if n >= 1000 {
+                  aquariumMax = n
+                  maxDraft = "${n}"
+                }
+              }
+            }
+            Box {
+              padding: [10, 10]
+              radius: 10 * corners
+              background: accent
+              onTap: {
+                let n = round(num(maxDraft, 0))
+                if n >= 1000 {
+                  aquariumMax = n
+                  maxDraft = "${n}"
+                }
+              }
+              Text { text: "Применить"; fontSize: 11; fontWeight: 700; color: background; align: center }
+            }
+          }
+          Text { text: "Минимум — 1000 ₽. Значение сохраняется в настройках виджета."; fontSize: 10; color: muted }
+        }
+
+        Column {
+          fill: width
+          gap: 8
+          padding: 12
+          radius: 12 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(border, 0.5)
+          Text { text: "Отображение баланса"; fontSize: 13; fontWeight: 600; color: foreground }
+          Text { text: "Сейчас выбрано: ${balanceFullText}"; fontSize: 11; color: muted }
+          Row {
+            gap: 6
+            for bd in [{id: "rub", label: "₽"}, {id: "cny", label: "¥"}, {id: "usd", label: "$"}, {id: "percent", label: "%"}] key bd.id {
+              let onBd = balanceDisplay == bd.id
+              Box {
+                weight: 1
+                padding: [8, 6]
+                radius: 8 * corners
+                background: onBd ? accent : background
+                border: 1
+                borderColor: onBd ? accent : alpha(border, 0.5)
+                onTap: balanceDisplay = bd.id
+                Text { text: bd.label; fontSize: 12; fontWeight: onBd ? 700 : 500; color: onBd ? background : foreground; align: center }
+              }
+            }
+          }
+          Text { text: "Валюта баланса (₽, ¥, $) или процент заполнения аквариума от максимума."; fontSize: 10; color: muted }
+        }
+      } else {
+        Text { text: "Модели и лимит"; style: title }
+        Text { text: "Активная: ${short}"; style: body; color: muted }
+        Text { text: detailText; style: small; color: muted }
+        Text { text: "Доступно моделей: ${len(models)}"; style: small; color: muted }
+
+        for m in models key m.id {
+          let on = m.id == current
+          let ltr = upper(take(m.name, 1))
+          Row {
+            fill: width
+            gap: 10
+            align: center
+            padding: [10, 10]
+            background: on ? alpha(accent, 0.18) : surface
+            radius: 8 * corners
+            border: on ? 1 : 0
+            borderColor: accent
+            onTap: {
+              run("m=${sh(m.id)}; tmp=$(mktemp); jq --arg m \"$m\" '.model=$m' ~/.config/opencode/opencode.json > \"$tmp\" && mv \"$tmp\" ~/.config/opencode/opencode.json; p=$(printf '%s' \"$m\" | cut -d/ -f1); mod=$(printf '%s' \"$m\" | cut -d/ -f2-); sid=$(opencode api get /api/session 2>/dev/null | jq -r --arg home \"$HOME\" '[.data[] | select(.location.directory==$home and .outcome!=\"failed\" and .time.idle != null)] | sort_by(.time.updated) | last | .id // empty'); if [ -n \"$sid\" ]; then opencode api post \"/api/session/$sid/model\" -d \"{\\\"model\\\":{\\\"providerID\\\":\\\"$p\\\",\\\"id\\\":\\\"$mod\\\"}}\" >/dev/null 2>&1 || true; fi")
+            }
+
+            Text { text: ltr; fontSize: 16; fontWeight: 700; color: on ? accent : foreground; width: 20; align: center }
+            Column {
+              weight: 1
+              gap: 2
+              Text { text: m.name; fontSize: 12; fontWeight: on ? 700 : 400; color: on ? accent : foreground; maxLines: 1 }
+              Text { text: m.provider; fontSize: 9; color: muted; maxLines: 1 }
+            }
+
+            Text { text: m.price; fontSize: 10; fontWeight: 600; color: muted; align: end }
+          }
+        }
+
+        Text { text: "Нажми на модель, чтобы сделать её активной по умолчанию в OpenCode."; style: small; color: muted }
+      }
+    }
+  }
+}
