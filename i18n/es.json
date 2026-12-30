@@ -72,6 +72,22 @@
         "description": "Your Xiaomi robot vacuum over your own wi-fi: battery, state, start, stop, dock, modes, a drive pad, and its floor plan drawn on the phone with rooms you tap to clean. A Mi login fetches the map."
       }
     },
+    "adamnoue/limit-bar": {
+      "name": "barra de límite",
+      "description": "Modelo y saldo de OpenCode (1x2): pecera animada con tu saldo, selector de modelo, escala, vista en moneda o porcentaje y cuentas de DeepSeek, OpenRouter o Moonshot",
+      "source": {
+        "name": "limit bar",
+        "description": "OpenCode model and balance bar (1x2): animated balance fish-tank, model picker, tank scale, currency or percent display and DeepSeek, OpenRouter or Moonshot accounts"
+      }
+    },
+    "adamnoue/pr-watch": {
+      "name": "vigía de pr",
+      "description": "Sigue un pull request de GitHub: estado, pruebas de CI, comentarios de revisión y observaciones, con botones para actualizar y abrir en GitHub",
+      "source": {
+        "name": "pr watch",
+        "description": "Watch a GitHub pull request: status, CI checks, review comments and remarks, with refresh and open-in-GitHub buttons"
+      }
+    },
     "afrokam/afterburner-panel": {
       "name": "panel afterburner",
       "description": "Monitor de rendimiento: CPU, memoria, disco, temperatura, batería y brillo",
@@ -888,6 +904,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/file-spider": {
+      "name": "Araña de archivos",
+      "description": "Araña de neón sobre un globo de carpetas y fichas. Los agentes instalados orbitan en calma; si uno trabaja, la araña caza comandos; si no, cuelga y teje. Toca Globe/Tiles.",
+      "source": {
+        "name": "File Spider",
+        "description": "Neon spider over a folder globe and folder/command tiles. Installed agents orbit quietly; an active CLI wakes the spider to hunt commands, idle it hangs and spins. Tap Globe/Tiles."
+      }
+    },
     "dreamucxe/pins-slideshow": {
       "name": "pase de fotos",
       "description": "Pase de fotos de una carpeta del teléfono: al azar, en orden o las más nuevas primero, con el intervalo que elijas. Toca para ver los controles",
@@ -1278,6 +1302,14 @@
       "source": {
         "name": "youtube volleyball",
         "description": "YouTube volleyball full matches (NCAA, FIVB, VNL, beach). Cycles thumbnails about once a minute; tap opens the video"
+      }
+    },
+    "fserg37/owlchat": {
+      "name": "OwlChat",
+      "description": "Chat público con varias salas en un servidor de su autor, fserg37, con respuestas, mensajes privados, traducción e imágenes que se cargan al tocarlas",
+      "source": {
+        "name": "OwlChat",
+        "description": "Multi-room public chat on a server run by its author, fserg37, with replies, private messages, translation and pictures that load on a tap"
       }
     },
     "futtawuh/dns-invaders": {
@@ -2814,6 +2846,38 @@
       "source": {
         "name": "wallpapers",
         "description": "Pick the home screen's wallpaper: the theme's own, every Omarchy background, open community art from OpenDesktop and Wikimedia Commons photos"
+      }
+    },
+    "mustansirabdullah/arch-panel": {
+      "name": "panel arch",
+      "description": "Tu teléfono como lo entintaría fastfetch: el sistema, el hardware y el espacio en tres pantallas, a un toque una de otra, con el logo de Arch",
+      "source": {
+        "name": "arch-panel",
+        "description": "Your phone the way fastfetch would ink it: the system, the hardware and the space on three screens, a tap apart, with the Arch logo"
+      }
+    },
+    "mustansirabdullah/burj-khalifa": {
+      "name": "burj-khalifa",
+      "description": "El centro de Dubái de noche en torno al Burj Khalifa, dibujado solo con sus luces, con el reloj encima. Doble toque para fijarlo; luego gíralo con un dedo y pellizca para ampliar",
+      "source": {
+        "name": "burj-khalifa",
+        "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
+      }
+    },
+    "mustansirabdullah/film-quotes": {
+      "name": "frases de cine",
+      "description": "Una frase de película cada hora, corta, fría o divertida, bajo su título en una banda de tinta. 45 elegidas a mano; un toque trae la siguiente",
+      "source": {
+        "name": "film-quotes",
+        "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
+      }
+    },
+    "mustansirabdullah/streak-wall": {
+      "name": "muro de racha",
+      "description": "Tu racha de Duolingo como días rayados en el muro de una celda. La raya de hoy va punteada hasta hacer la lección, y el muro se vuelve blanco después de las 20:00",
+      "source": {
+        "name": "streak-wall",
+        "description": "Your Duolingo streak as days scratched into a cell wall. Today's scratch is dotted until the lesson is done, and the wall turns white after 8 pm"
       }
     },
     "nakimirai/spectrum-waterfall": {
@@ -5034,6 +5098,14 @@
         "description": "Runs in the background all day reading the screen via accessibility access (not in the Google Play build) to count scrolls with themes, charts, and nudges."
       }
     },
+    "aikudev/pyide": {
+      "name": "PyIDE",
+      "description": "IDE de Python con editor micro integrado, resaltado de sintaxis en vivo, zoom con gesto o control, edición con IA, terminal/REPL/pdb, gestor de pip/venv y asistente de configuración",
+      "source": {
+        "name": "PyIDE",
+        "description": "Python IDE with embedded micro editor, live syntax highlighting, pinch/slider zoom, AI edit support, terminal/REPL/pdb, pip/venv manager and setup wizard"
+      }
+    },
     "aikudev/rail-rush": {
       "name": "rail rush",
       "description": "Corredor infinito en 3D por ruinas en la jungla: desliza para esquivar trenes, recoge monedas y mejora tus potenciadores",
@@ -6242,6 +6314,14 @@
       "source": {
         "name": "riso",
         "description": "Home as a risograph zine: pink, blue and yellow ink on newsprint. A cover with your day, the weather and headlines, a question a day, the news and Basecamp."
+      }
+    },
+    "hermes-os/small-world": {
+      "name": "mundo pequeño",
+      "description": "Tu inicio es un pequeño planeta: gíralo hacia tu día, gente, música, tiempo, apps y teléfono. Toca un edificio y crece para contarte más.",
+      "source": {
+        "name": "small-world",
+        "description": "Home is a little planet: roll it to your day, people, music, weather, apps and phone. Tap a building and it grows to tell you more."
       }
     },
     "hermes-os/t9": {

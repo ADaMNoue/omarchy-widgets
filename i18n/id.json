@@ -72,6 +72,22 @@
         "description": "Your Xiaomi robot vacuum over your own wi-fi: battery, state, start, stop, dock, modes, a drive pad, and its floor plan drawn on the phone with rooms you tap to clean. A Mi login fetches the map."
       }
     },
+    "adamnoue/limit-bar": {
+      "name": "bilah batas",
+      "description": "Model dan saldo OpenCode (1x2): akuarium saldo beranimasi, pemilih model, skala akuarium, tampilan mata uang atau persen, dan akun DeepSeek, OpenRouter, atau Moonshot",
+      "source": {
+        "name": "limit bar",
+        "description": "OpenCode model and balance bar (1x2): animated balance fish-tank, model picker, tank scale, currency or percent display and DeepSeek, OpenRouter or Moonshot accounts"
+      }
+    },
+    "adamnoue/pr-watch": {
+      "name": "pemantau pr",
+      "description": "Pantau pull request GitHub: status, pemeriksaan CI, komentar tinjauan, dan catatan, dengan tombol segarkan dan buka di GitHub",
+      "source": {
+        "name": "pr watch",
+        "description": "Watch a GitHub pull request: status, CI checks, review comments and remarks, with refresh and open-in-GitHub buttons"
+      }
+    },
     "afrokam/afterburner-panel": {
       "name": "afterburner panel",
       "description": "Monitor performa: CPU, memori, disk, suhu, baterai, dan kecerahan",
@@ -888,6 +904,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/file-spider": {
+      "name": "Laba-laba Berkas",
+      "description": "Laba-laba neon di atas globe folder dan ubin. Agen terpasang mengorbit tenang; saat ada yang bekerja, laba-laba memburu perintah, selain itu ia bergantung dan memintal. Ketuk Globe/Tiles.",
+      "source": {
+        "name": "File Spider",
+        "description": "Neon spider over a folder globe and folder/command tiles. Installed agents orbit quietly; an active CLI wakes the spider to hunt commands, idle it hangs and spins. Tap Globe/Tiles."
+      }
+    },
     "dreamucxe/pins-slideshow": {
       "name": "slideshow foto",
       "description": "Slideshow foto dari folder ponsel: acak, berurutan, atau terbaru dulu, dengan jeda pilihanmu. Ketuk untuk kontrol",
@@ -1278,6 +1302,14 @@
       "source": {
         "name": "youtube volleyball",
         "description": "YouTube volleyball full matches (NCAA, FIVB, VNL, beach). Cycles thumbnails about once a minute; tap opens the video"
+      }
+    },
+    "fserg37/owlchat": {
+      "name": "OwlChat",
+      "description": "Obrolan publik banyak ruang di server milik pembuatnya, fserg37, dengan balasan, pesan pribadi, terjemahan, dan gambar yang dimuat saat diketuk",
+      "source": {
+        "name": "OwlChat",
+        "description": "Multi-room public chat on a server run by its author, fserg37, with replies, private messages, translation and pictures that load on a tap"
       }
     },
     "futtawuh/dns-invaders": {
@@ -2814,6 +2846,38 @@
       "source": {
         "name": "wallpapers",
         "description": "Pick the home screen's wallpaper: the theme's own, every Omarchy background, open community art from OpenDesktop and Wikimedia Commons photos"
+      }
+    },
+    "mustansirabdullah/arch-panel": {
+      "name": "panel arch",
+      "description": "Ponselmu seperti digambar fastfetch dengan tinta: sistem, perangkat keras, dan ruang di tiga layar, berjarak satu ketukan, dengan logo Arch",
+      "source": {
+        "name": "arch-panel",
+        "description": "Your phone the way fastfetch would ink it: the system, the hardware and the space on three screens, a tap apart, with the Arch logo"
+      }
+    },
+    "mustansirabdullah/burj-khalifa": {
+      "name": "burj-khalifa",
+      "description": "Pusat kota Dubai malam hari di sekitar Burj Khalifa, digambar hanya dari lampunya, dengan jam di atasnya. Ketuk dua kali untuk mengunci, lalu putar dengan jari dan cubit untuk zoom",
+      "source": {
+        "name": "burj-khalifa",
+        "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
+      }
+    },
+    "mustansirabdullah/film-quotes": {
+      "name": "kutipan film",
+      "description": "Satu kalimat film setiap jam, singkat, dingin, atau lucu, di bawah judulnya pada pita tinta. 45 dipilih sendiri, ketuk untuk yang berikutnya",
+      "source": {
+        "name": "film-quotes",
+        "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
+      }
+    },
+    "mustansirabdullah/streak-wall": {
+      "name": "dinding runtunan",
+      "description": "Runtunan Duolingo-mu sebagai hari yang digores di dinding sel. Goresan hari ini putus-putus sampai pelajaran selesai, dan dinding memutih setelah pukul 20.00",
+      "source": {
+        "name": "streak-wall",
+        "description": "Your Duolingo streak as days scratched into a cell wall. Today's scratch is dotted until the lesson is done, and the wall turns white after 8 pm"
       }
     },
     "nakimirai/spectrum-waterfall": {
@@ -5034,6 +5098,14 @@
         "description": "Runs in the background all day reading the screen via accessibility access (not in the Google Play build) to count scrolls with themes, charts, and nudges."
       }
     },
+    "aikudev/pyide": {
+      "name": "PyIDE",
+      "description": "IDE Python dengan editor micro bawaan, sorotan sintaks langsung, zoom cubit/penggeser, bantuan edit AI, terminal/REPL/pdb, pengelola pip/venv, dan panduan penyiapan",
+      "source": {
+        "name": "PyIDE",
+        "description": "Python IDE with embedded micro editor, live syntax highlighting, pinch/slider zoom, AI edit support, terminal/REPL/pdb, pip/venv manager and setup wizard"
+      }
+    },
     "aikudev/rail-rush": {
       "name": "rail rush",
       "description": "Lari tanpa akhir 3D melewati reruntuhan hutan: geser untuk menghindari kereta, kumpulkan koin, dan tingkatkan boost",
@@ -6242,6 +6314,14 @@
       "source": {
         "name": "riso",
         "description": "Home as a risograph zine: pink, blue and yellow ink on newsprint. A cover with your day, the weather and headlines, a question a day, the news and Basecamp."
+      }
+    },
+    "hermes-os/small-world": {
+      "name": "dunia kecil",
+      "description": "Layar utamamu planet kecil: gulirkan ke harimu, orang, musik, cuaca, aplikasi, dan ponsel. Ketuk bangunan dan ia tumbuh untuk bercerita lebih banyak.",
+      "source": {
+        "name": "small-world",
+        "description": "Home is a little planet: roll it to your day, people, music, weather, apps and phone. Tap a building and it grows to tell you more."
       }
     },
     "hermes-os/t9": {

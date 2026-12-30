@@ -72,6 +72,22 @@
         "description": "Your Xiaomi robot vacuum over your own wi-fi: battery, state, start, stop, dock, modes, a drive pad, and its floor plan drawn on the phone with rooms you tap to clean. A Mi login fetches the map."
       }
     },
+    "adamnoue/limit-bar": {
+      "name": "limit çubuğu",
+      "description": "OpenCode modeli ve bakiyesi (1x2): bakiyeni gösteren hareketli akvaryum, model seçici, ölçek, para birimi ya da yüzde ve DeepSeek, OpenRouter veya Moonshot hesapları",
+      "source": {
+        "name": "limit bar",
+        "description": "OpenCode model and balance bar (1x2): animated balance fish-tank, model picker, tank scale, currency or percent display and DeepSeek, OpenRouter or Moonshot accounts"
+      }
+    },
+    "adamnoue/pr-watch": {
+      "name": "pr gözcüsü",
+      "description": "Bir GitHub pull request’ini izle: durum, CI denetimleri, inceleme yorumları ve notlar; yenileme ve GitHub’da açma düğmeleriyle",
+      "source": {
+        "name": "pr watch",
+        "description": "Watch a GitHub pull request: status, CI checks, review comments and remarks, with refresh and open-in-GitHub buttons"
+      }
+    },
     "afrokam/afterburner-panel": {
       "name": "afterburner panel",
       "description": "Performans izleyici: CPU, bellek, disk, sıcaklık, pil ve parlaklık",
@@ -888,6 +904,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/file-spider": {
+      "name": "Dosya Örümceği",
+      "description": "Klasör küresi ve karolar üzerinde neon örümcek. Yüklü ajanlar sessizce döner; biri çalışınca örümcek komut avlar, yoksa asılı durup ağ örer. Globe/Tiles’a dokun.",
+      "source": {
+        "name": "File Spider",
+        "description": "Neon spider over a folder globe and folder/command tiles. Installed agents orbit quietly; an active CLI wakes the spider to hunt commands, idle it hangs and spins. Tap Globe/Tiles."
+      }
+    },
     "dreamucxe/pins-slideshow": {
       "name": "fotoğraf gösterisi",
       "description": "Telefondaki bir klasörden fotoğraf gösterisi: rastgele, sırayla veya en yeni önce, seçtiğiniz aralıkla. Kontroller için dokunun",
@@ -1278,6 +1302,14 @@
       "source": {
         "name": "youtube volleyball",
         "description": "YouTube volleyball full matches (NCAA, FIVB, VNL, beach). Cycles thumbnails about once a minute; tap opens the video"
+      }
+    },
+    "fserg37/owlchat": {
+      "name": "OwlChat",
+      "description": "Yazarı fserg37’nin sunucusunda çok odalı herkese açık sohbet: yanıtlar, özel mesajlar, çeviri ve dokununca yüklenen resimler",
+      "source": {
+        "name": "OwlChat",
+        "description": "Multi-room public chat on a server run by its author, fserg37, with replies, private messages, translation and pictures that load on a tap"
       }
     },
     "futtawuh/dns-invaders": {
@@ -2814,6 +2846,38 @@
       "source": {
         "name": "wallpapers",
         "description": "Pick the home screen's wallpaper: the theme's own, every Omarchy background, open community art from OpenDesktop and Wikimedia Commons photos"
+      }
+    },
+    "mustansirabdullah/arch-panel": {
+      "name": "arch paneli",
+      "description": "Telefonun, fastfetch mürekkeple çizseydi: sistem, donanım ve alan, birbirinden bir dokunuş uzakta üç ekranda, Arch logosuyla",
+      "source": {
+        "name": "arch-panel",
+        "description": "Your phone the way fastfetch would ink it: the system, the hardware and the space on three screens, a tap apart, with the Arch logo"
+      }
+    },
+    "mustansirabdullah/burj-khalifa": {
+      "name": "burj-khalifa",
+      "description": "Burj Khalifa çevresinde gece Dubai merkezi, yalnızca ışıklarıyla çizilmiş, üstünde saat. Kilitlemek için çift dokun, sonra parmağınla döndür ve kıstırarak yakınlaştır",
+      "source": {
+        "name": "burj-khalifa",
+        "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
+      }
+    },
+    "mustansirabdullah/film-quotes": {
+      "name": "film replikleri",
+      "description": "Her saat bir film repliği; kısa, soğuk ya da komik, mürekkep bandında adının altında. Elle seçilmiş 45 replik, dokununca sıradaki gelir",
+      "source": {
+        "name": "film-quotes",
+        "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
+      }
+    },
+    "mustansirabdullah/streak-wall": {
+      "name": "seri duvarı",
+      "description": "Duolingo serin, hücre duvarına kazınmış günler olarak. Bugünün çiziği ders bitene kadar noktalı, duvar da saat 20.00’den sonra beyaza döner",
+      "source": {
+        "name": "streak-wall",
+        "description": "Your Duolingo streak as days scratched into a cell wall. Today's scratch is dotted until the lesson is done, and the wall turns white after 8 pm"
       }
     },
     "nakimirai/spectrum-waterfall": {
@@ -5034,6 +5098,14 @@
         "description": "Runs in the background all day reading the screen via accessibility access (not in the Google Play build) to count scrolls with themes, charts, and nudges."
       }
     },
+    "aikudev/pyide": {
+      "name": "PyIDE",
+      "description": "Gömülü micro düzenleyicili Python IDE: canlı sözdizimi renklendirme, kıstırma/kaydırıcıyla yakınlaştırma, YZ ile düzenleme, terminal/REPL/pdb, pip/venv yöneticisi ve kurulum sihirbazı",
+      "source": {
+        "name": "PyIDE",
+        "description": "Python IDE with embedded micro editor, live syntax highlighting, pinch/slider zoom, AI edit support, terminal/REPL/pdb, pip/venv manager and setup wizard"
+      }
+    },
     "aikudev/rail-rush": {
       "name": "rail rush",
       "description": "Orman harabelerinde 3D sonsuz koşu: trenlerden kaçmak için kaydırın, jeton toplayın ve güçlendirmelerinizi geliştirin",
@@ -6242,6 +6314,14 @@
       "source": {
         "name": "riso",
         "description": "Home as a risograph zine: pink, blue and yellow ink on newsprint. A cover with your day, the weather and headlines, a question a day, the news and Basecamp."
+      }
+    },
+    "hermes-os/small-world": {
+      "name": "küçük dünya",
+      "description": "Ana ekranın küçük bir gezegen: gününe, insanlara, müziğe, havaya, uygulamalara ve telefona yuvarla. Bir binaya dokun, büyüyüp daha fazlasını anlatsın.",
+      "source": {
+        "name": "small-world",
+        "description": "Home is a little planet: roll it to your day, people, music, weather, apps and phone. Tap a building and it grows to tell you more."
       }
     },
     "hermes-os/t9": {

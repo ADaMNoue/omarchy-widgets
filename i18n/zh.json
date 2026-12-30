@@ -72,6 +72,22 @@
         "description": "Your Xiaomi robot vacuum over your own wi-fi: battery, state, start, stop, dock, modes, a drive pad, and its floor plan drawn on the phone with rooms you tap to clean. A Mi login fetches the map."
       }
     },
+    "adamnoue/limit-bar": {
+      "name": "额度条",
+      "description": "OpenCode 模型与余额（1x2）：会动的余额鱼缸、模型选择、鱼缸刻度、货币或百分比显示，支持 DeepSeek、OpenRouter 或 Moonshot 账户",
+      "source": {
+        "name": "limit bar",
+        "description": "OpenCode model and balance bar (1x2): animated balance fish-tank, model picker, tank scale, currency or percent display and DeepSeek, OpenRouter or Moonshot accounts"
+      }
+    },
+    "adamnoue/pr-watch": {
+      "name": "pr 守望",
+      "description": "关注一个 GitHub pull request：状态、CI 检查、评审意见和评论，带刷新和在 GitHub 中打开的按钮",
+      "source": {
+        "name": "pr watch",
+        "description": "Watch a GitHub pull request: status, CI checks, review comments and remarks, with refresh and open-in-GitHub buttons"
+      }
+    },
     "afrokam/afterburner-panel": {
       "name": "afterburner panel",
       "description": "性能监视器：CPU、内存、磁盘、温度、电池和亮度",
@@ -888,6 +904,14 @@
         "description": "Switches the Omarchy theme at local sunrise and sunset, computed offline"
       }
     },
+    "dreamucxe/file-spider": {
+      "name": "文件蜘蛛",
+      "description": "霓虹蜘蛛守着文件夹地球仪和方块。已安装的智能体静静环绕；有智能体工作时蜘蛛会追捕命令，空闲时悬挂旋转。轻点 Globe/Tiles。",
+      "source": {
+        "name": "File Spider",
+        "description": "Neon spider over a folder globe and folder/command tiles. Installed agents orbit quietly; an active CLI wakes the spider to hunt commands, idle it hangs and spins. Tap Globe/Tiles."
+      }
+    },
     "dreamucxe/pins-slideshow": {
       "name": "照片幻灯片",
       "description": "播放手机文件夹中的照片：随机、按顺序或最新优先，间隔自选。点按打开控制",
@@ -1278,6 +1302,14 @@
       "source": {
         "name": "youtube volleyball",
         "description": "YouTube volleyball full matches (NCAA, FIVB, VNL, beach). Cycles thumbnails about once a minute; tap opens the video"
+      }
+    },
+    "fserg37/owlchat": {
+      "name": "OwlChat",
+      "description": "多房间公共聊天，服务器由作者 fserg37 运行，支持回复、私信、翻译，图片轻点后才加载",
+      "source": {
+        "name": "OwlChat",
+        "description": "Multi-room public chat on a server run by its author, fserg37, with replies, private messages, translation and pictures that load on a tap"
       }
     },
     "futtawuh/dns-invaders": {
@@ -2814,6 +2846,38 @@
       "source": {
         "name": "wallpapers",
         "description": "Pick the home screen's wallpaper: the theme's own, every Omarchy background, open community art from OpenDesktop and Wikimedia Commons photos"
+      }
+    },
+    "mustansirabdullah/arch-panel": {
+      "name": "arch 面板",
+      "description": "像 fastfetch 用墨水画出的手机：系统、硬件和空间分为三屏，轻点切换，附 Arch 标志",
+      "source": {
+        "name": "arch-panel",
+        "description": "Your phone the way fastfetch would ink it: the system, the hardware and the space on three screens, a tap apart, with the Arch logo"
+      }
+    },
+    "mustansirabdullah/burj-khalifa": {
+      "name": "burj-khalifa",
+      "description": "哈利法塔周围的迪拜市中心夜景，只用灯光绘成，上方有时钟。双击锁定，然后用手指转动、捏合缩放",
+      "source": {
+        "name": "burj-khalifa",
+        "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
+      }
+    },
+    "mustansirabdullah/film-quotes": {
+      "name": "电影台词",
+      "description": "每小时一句电影台词，简短、冷峻或好笑，写在墨色横条上的片名下方。45 句手工挑选，轻点换下一句",
+      "source": {
+        "name": "film-quotes",
+        "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
+      }
+    },
+    "mustansirabdullah/streak-wall": {
+      "name": "连胜墙",
+      "description": "把你的 Duolingo 连胜刻成牢房墙上的一道道划痕。今天的划痕在完成课程前是虚线，晚上 8 点后墙面变白",
+      "source": {
+        "name": "streak-wall",
+        "description": "Your Duolingo streak as days scratched into a cell wall. Today's scratch is dotted until the lesson is done, and the wall turns white after 8 pm"
       }
     },
     "nakimirai/spectrum-waterfall": {
@@ -5034,6 +5098,14 @@
         "description": "Runs in the background all day reading the screen via accessibility access (not in the Google Play build) to count scrolls with themes, charts, and nudges."
       }
     },
+    "aikudev/pyide": {
+      "name": "PyIDE",
+      "description": "Python IDE：内置 micro 编辑器、实时语法高亮、捏合或滑块缩放、AI 编辑、终端/REPL/pdb、pip/venv 管理和设置向导",
+      "source": {
+        "name": "PyIDE",
+        "description": "Python IDE with embedded micro editor, live syntax highlighting, pinch/slider zoom, AI edit support, terminal/REPL/pdb, pip/venv manager and setup wizard"
+      }
+    },
     "aikudev/rail-rush": {
       "name": "rail rush",
       "description": "穿越丛林遗迹的 3D 无尽跑酷：滑动躲避列车，收集金币，升级道具",
@@ -6242,6 +6314,14 @@
       "source": {
         "name": "riso",
         "description": "Home as a risograph zine: pink, blue and yellow ink on newsprint. A cover with your day, the weather and headlines, a question a day, the news and Basecamp."
+      }
+    },
+    "hermes-os/small-world": {
+      "name": "小小世界",
+      "description": "主屏幕是一颗小星球：转到你的一天、联系人、音乐、天气、应用和手机。点一下建筑，它就会长大，告诉你更多。",
+      "source": {
+        "name": "small-world",
+        "description": "Home is a little planet: roll it to your day, people, music, weather, apps and phone. Tap a building and it grows to tell you more."
       }
     },
     "hermes-os/t9": {
