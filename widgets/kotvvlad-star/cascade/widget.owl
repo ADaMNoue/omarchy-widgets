@@ -2,7 +2,7 @@ widget "Cascade" {
   meta {
     owl: 21
     description: "Move and rotate falling blocks to clear rows. Chain clears in a single drop to multiply your score."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "games"
   }
@@ -46,7 +46,7 @@ widget "Cascade" {
 
   lock: mode == "play"
   fps: mode == "play" || request != "" ? 30 : 5
-  source wall = clock every 100ms
+  source wall = clock every 500ms
 
   // begin states
   state game = null persist
