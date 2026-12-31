@@ -18,9 +18,10 @@ restarting the local server if it is already running are the only permission/pro
 - Activity panel ("Ход работы") with reasoning, tool calls and events.
 - Top limit bar: active model selector, DeepSeek balance and daily/weekly spend converted to the currency of the selected language (Russian ₽ RUB, English $ USD, German/French € EUR, Japanese ¥ JPY, Chinese ¥ CNY).
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
-- Dashboard: clock, weather, calendar tasks and Binance crypto chart.
+- Dashboard: language picker, calculator, GitHub PR notifications, clock, weather, calendar tasks and Binance crypto chart.
 - Themes, fonts, panel appearance and OpenCode connection diagnostics (OpenCode is the only supported backend).
 - Six interface languages: English, Russian, German, Japanese, Chinese and French. The first bottom widget tab on the left is the language tab, showing the active language flag; it opens the language picker. The choice is stored in the browser and can also be set with `?lang=en|ru|de|ja|zh|fr`.
+- Calculator tab (buttons and keyboard) and PR notifications tab (GitHub notifications for pull requests, unread badge, refresh and open in phone browser).
 - Per-start random access token: every request without it is rejected, including `/config/` and `/pick-photo`.
 - Model switching leaves `opencode.json` unchanged and reports an error when the file cannot be parsed as JSON.
 - Built-in donation link and SVG QR code in settings and sidebar.
