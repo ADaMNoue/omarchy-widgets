@@ -29,7 +29,7 @@ app "AI WorkStation Mobile" {
       installed: "Installed"
       notInstalled: "Not installed yet"
       statusLabel: "Status:"
-      footnote: "Version 0.0.1c · MIT · Author: Adam Noue"
+      footnote: "Version 0.0.1d · MIT · Author: Adam Noue"
     }
     ru {
       subtitle: "Мобильный клиент для ИИ-агента OpenCode"
@@ -50,7 +50,7 @@ app "AI WorkStation Mobile" {
       installed: "Установлено"
       notInstalled: "Ещё не установлено"
       statusLabel: "Статус:"
-      footnote: "Версия 0.0.1c · MIT · Автор: Adam Noue"
+      footnote: "Версия 0.0.1d · MIT · Автор: Adam Noue"
     }
   }
 
@@ -1237,7 +1237,7 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
         <div class="side-about-line"></div>
         <div class="side-about-name"><span class="brand-emblem" aria-hidden="true"><span></span><span></span></span>AI WorkStation Mobile</div>
         <div class="side-about-author">Author: Adam Noue</div>
-        <div class="side-about-version">Ver 0.0.1c</div>
+        <div class="side-about-version">Ver 0.0.1d</div>
         <a class="side-donate" href="https://www.donationalerts.com/r/adamnoue" target="_blank" rel="noopener">❤ Support the project</a>
       </div>
       <button class="edge-tab edge-tab-left" id="leftEdgeTab" type="button" title="Show/hide topics panel" aria-label="Show/hide topics panel">
@@ -1326,7 +1326,7 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
         <div class="composer-repo-line">
           <a class="composer-repo-link" href="https://github.com/ADaMNoue/ai-workstation-mobile" target="_blank" rel="noopener">github.com/ADaMNoue/ai-workstation-mobile</a>
           <span class="composer-repo-sep">·</span>
-          <span class="composer-repo-version">Ver 0.0.1c</span>
+          <span class="composer-repo-version">Ver 0.0.1d</span>
         </div>
       </div>
 
@@ -6214,7 +6214,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
         <div class="settings-pane" data-set-pane="about">
           <div class="about-block">
             <div class="about-title"><span class="brand-emblem" aria-hidden="true"><span></span><span></span></span>AI WorkStation Mobile</div>
-            <div class="about-line"><span>Версия:</span> Ver 0.0.1c (мобильная версия)</div>
+            <div class="about-line"><span>Версия:</span> Ver 0.0.1d (мобильная версия)</div>
             <div class="about-line"><span>Автор:</span> Adam Noue</div>
             <div class="about-line"><span>Назначение:</span> мобильный клиент для работы с ИИ-агентом OpenCode (агент Build и другие агенты OpenCode, рабочая папка /root).</div>
             <div class="about-line"><span>Подключение:</span> OpenCode — полная работа чата, тем, инструментов и потока событий.</div>
