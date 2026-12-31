@@ -1156,27 +1156,20 @@ if BROWSER="$(find_browser)"; then
     tail -n 400 "$RUN_LOG" > "$RUN_LOG.tmp" 2>/dev/null && mv -f "$RUN_LOG.tmp" "$RUN_LOG" 2>/dev/null || true
   fi
   if [ "${AI_WS_MOBILE_LAUNCHER:-0}" = "1" ]; then
-    # Keep the Linux app session alive: if Chromium exits (crash or the
-    # launcher closing only the window), reopen it with a short backoff.
+    # Launch Chromium once. Closing the window ends the app; only a crash
+    # (non-zero exit) gets a single restart, not an endless reopen loop.
     set +e
-    crash_count=0
-    while :; do
-      log_run "starting chromium (attempt $((crash_count + 1)))"
-      start_ts=$(date +%s)
+    log_run "starting chromium"
+    "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --start-maximized "$@" >> "$RUN_LOG" 2>&1
+    code=$?
+    log_run "chromium exited code=$code"
+    if [ "$code" -ne 0 ] && [ "$code" -ne 143 ] && [ "$code" -ne 130 ]; then
+      sleep 2
+      log_run "chromium crashed (code=$code); restarting once"
       "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --start-maximized "$@" >> "$RUN_LOG" 2>&1
-      code=$?
-      end_ts=$(date +%s)
-      log_run "chromium exited code=$code after $((end_ts - start_ts))s"
-      crash_count=$((crash_count + 1))
-      if [ $((end_ts - start_ts)) -ge 60 ]; then
-        crash_count=1
-      fi
-      if [ "$crash_count" -le 2 ]; then
-        sleep 2
-      else
-        sleep 10
-      fi
-    done
+      log_run "chromium exited code=$? after crash restart"
+    fi
+    exit 0
   fi
   exec "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --window-size=1160,840 "$@"
 elif command -v xdg-open >/dev/null 2>&1; then
