@@ -20,7 +20,7 @@ restarting the local server if it is already running are the only permission/pro
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
 - Dashboard: clock, weather, calendar tasks and Binance crypto chart.
 - Themes, fonts, panel appearance and OpenCode connection diagnostics (OpenCode is the only supported backend).
-- Six interface languages: English, Russian, German, Japanese, Chinese and French. A flag button at the bottom (next to the version) opens the language picker and shows the active language flag; the choice is stored in the browser. It can also be set with `?lang=en|ru|de|ja|zh|fr`.
+- Six interface languages: English, Russian, German, Japanese, Chinese and French. The first bottom widget tab on the left is the language tab, showing the active language flag; it opens the language picker. The choice is stored in the browser and can also be set with `?lang=en|ru|de|ja|zh|fr`.
 - Per-start random access token: every request without it is rejected, including `/config/` and `/pick-photo`.
 - Model switching leaves `opencode.json` unchanged and reports an error when the file cannot be parsed as JSON.
 - Built-in donation link and SVG QR code in settings and sidebar.
@@ -53,8 +53,8 @@ With Chromium for Testing 161 Russian input from the system keyboard works norma
 
 ## Interface languages
 
-The app UI is translated into English, Russian, German, Japanese, Chinese and French. The flag button
-at the bottom of the window opens the language picker; the button shows the active language flag.
+The app UI is translated into English, Russian, German, Japanese, Chinese and French. The first bottom
+widget tab on the left shows a flag and opens the language picker; the tab shows the active language flag.
 The preview screenshot is taken from the English UI with sample chats and a hidden balance; no API keys or personal data are shown.
 
 ## Files embedded in app.owl
