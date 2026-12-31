@@ -1903,7 +1903,7 @@ button:disabled { opacity: .4; cursor: default; }
 }
 .edge-topic-num {
   --edge-angle: 0deg;
-  position: absolute; inset: 3mm; z-index: 1;
+  position: absolute; inset: 3mm 2mm; z-index: 1;
   display: flex; align-items: center; justify-content: center;
   border-radius: 4px;
   background: #3dff8a; color: #000000;
@@ -1934,7 +1934,7 @@ button:disabled { opacity: .4; cursor: default; }
 .edge-tab-left svg { position: relative; z-index: 1; }
 .edge-tab-right { left: -40px; border-radius: 10px 0 0 10px; border-right: none; padding: 0; }
 .edge-work-status {
-  position: absolute; inset: 3mm; z-index: 1;
+  position: absolute; inset: 3mm 2mm; z-index: 1;
   display: flex; align-items: center; justify-content: center;
   border-radius: 4px;
   background: #d8e2f2; border: 2px solid #ffffff;
