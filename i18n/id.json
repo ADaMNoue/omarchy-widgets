@@ -504,6 +504,14 @@
         "description": "Uptime Kuma status page on a server you choose: ring gauge of monitors up, per-monitor ping, sparklines, 24h uptime, certificate days, and a settings card for the URL."
       }
     },
+    "bigweeed/owlguard": {
+      "name": "OwlGuard",
+      "description": "Memantau perubahan file widget-mu. Bandingkan versi, lihat situs dan data yang disebut sebuah file, karantina file itu, atau kembalikan salinan lama dari arsip atau tempat sampah",
+      "source": {
+        "name": "OwlGuard",
+        "description": "Watches your widget files for changes. Compare versions, see which sites and data a file mentions, quarantine it, or bring back an older copy from the archive or trash"
+      }
+    },
     "blankplusblank/glass-happiness-tank": {
       "name": "Widget Glass Happiness",
       "description": "Terarium Glass Happiness-mu di layar utama: tangki, langit dan cuaca di jendelanya, kelembapan tiap tanaman, dan catatan saat ada yang haus",
@@ -2872,6 +2880,14 @@
         "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
       }
     },
+    "mustansirabdullah/film-a-day": {
+      "name": "satu film sehari",
+      "description": "Satu film sehari dalam tinta hitam putih, ketuk untuk berikutnya. Diawali lima film bisu klasik; tambahkan nama Letterboxd-mu untuk melihat poster film yang kamu catat",
+      "source": {
+        "name": "film-a-day",
+        "description": "A film a day in black and white ink, tap for the next. Starts with five silent classics; add your Letterboxd name and it inks the posters of the films you logged"
+      }
+    },
     "mustansirabdullah/film-quotes": {
       "name": "kutipan film",
       "description": "Satu kalimat film setiap jam, singkat, dingin, atau lucu, di bawah judulnya pada pita tinta. 45 dipilih sendiri, ketuk untuk yang berikutnya",
@@ -2886,6 +2902,22 @@
       "source": {
         "name": "four-eyes",
         "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
+    "mustansirabdullah/inked-apps": {
+      "name": "aplikasi bertinta",
+      "description": "Enam aplikasi pilihanmu, ikonnya disapu kuas abu-abu gelap di panel manga miring. Pilih dari aplikasimu sendiri. Panel menjadi putih saat aplikasinya punya notifikasi",
+      "source": {
+        "name": "inked-apps",
+        "description": "Six apps of your choice, their icons brushed on in dark greys in leaning manga panels. Pick them from your own apps. A panel turns white while its app has a notification"
+      }
+    },
+    "mustansirabdullah/step-ridges": {
+      "name": "punggung langkah",
+      "description": "Sebulan langkahmu sebagai punggung gunung, satu garis per hari, hari ini paling depan. Dihitung launcher dari penghitung langkah ponsel dan disimpan di ponsel",
+      "source": {
+        "name": "step-ridges",
+        "description": "A month of your steps as mountain ridges, one line a day, today in front. Counted by the launcher from the phone's own step counter, and kept on the phone"
       }
     },
     "mustansirabdullah/streak-wall": {
@@ -3374,6 +3406,14 @@
       "source": {
         "name": "offgrid solar",
         "description": "Monitor Victron VRM solar power, battery charge and daily yield. Tap to connect your installation."
+      }
+    },
+    "rafaelsimakin-hue/breathe-478": {
+      "name": "napas 4-7-8",
+      "description": "Jeda napas 4-7-8 yang tenang: lingkaran membesar saat kamu menarik napas, bertahan, lalu mengecil saat mengembuskan napas. Empat putaran, ketuk untuk mulai atau berhenti",
+      "source": {
+        "name": "breathe 4-7-8",
+        "description": "A calm 4-7-8 breathing break: a circle grows as you breathe in, holds, and shrinks as you breathe out. Four rounds, tap to start or stop"
       }
     },
     "ranjithkannankattil/notes-drive": {
@@ -5096,6 +5136,14 @@
       "source": {
         "name": "playtime tracker",
         "description": "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."
+      }
+    },
+    "adamnoue/photo-gallery": {
+      "name": "Galeri Foto",
+      "description": "Galeri foto: menyinkronkan folder DCIM dan Pictures di ponsel, dengan favorit, album, sampul, rotasi, dan penampil layar penuh yang bisa diperbesar",
+      "source": {
+        "name": "Photo Gallery",
+        "description": "Photo gallery: syncs phone DCIM and Pictures folders, favorites, albums, covers, rotation and a zoomable fullscreen viewer"
       }
     },
     "aikudev/block-rush": {

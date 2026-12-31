@@ -504,6 +504,14 @@
         "description": "Uptime Kuma status page on a server you choose: ring gauge of monitors up, per-monitor ping, sparklines, 24h uptime, certificate days, and a settings card for the URL."
       }
     },
+    "bigweeed/owlguard": {
+      "name": "OwlGuard",
+      "description": "Vigia mudanças nos arquivos dos seus widgets. Compare versões, veja que sites e dados um arquivo menciona, coloque-o em quarentena ou recupere uma cópia antiga do arquivo ou da lixeira",
+      "source": {
+        "name": "OwlGuard",
+        "description": "Watches your widget files for changes. Compare versions, see which sites and data a file mentions, quarantine it, or bring back an older copy from the archive or trash"
+      }
+    },
     "blankplusblank/glass-happiness-tank": {
       "name": "Glass Happiness Widget",
       "description": "Seu terrário Glass Happiness na tela inicial: o aquário, o céu e o clima na janela, a umidade de cada planta e um aviso quando uma tiver sede",
@@ -2872,6 +2880,14 @@
         "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
       }
     },
+    "mustansirabdullah/film-a-day": {
+      "name": "um filme por dia",
+      "description": "Um filme por dia em tinta preta e branca, toque para o próximo. Começa com cinco clássicos mudos; com seu nome do Letterboxd, mostra os pôsteres dos filmes que você registrou",
+      "source": {
+        "name": "film-a-day",
+        "description": "A film a day in black and white ink, tap for the next. Starts with five silent classics; add your Letterboxd name and it inks the posters of the films you logged"
+      }
+    },
     "mustansirabdullah/film-quotes": {
       "name": "frases de filmes",
       "description": "Uma frase de filme a cada hora, curta, fria ou engraçada, sob o título em uma faixa de tinta. 45 escolhidas a dedo; um toque traz a próxima",
@@ -2886,6 +2902,22 @@
       "source": {
         "name": "four-eyes",
         "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
+    "mustansirabdullah/inked-apps": {
+      "name": "apps em nanquim",
+      "description": "Seis apps à sua escolha, com os ícones pincelados em cinza-escuro em quadros de mangá inclinados. Escolha entre os seus. Um quadro fica branco enquanto o app tem uma notificação",
+      "source": {
+        "name": "inked-apps",
+        "description": "Six apps of your choice, their icons brushed on in dark greys in leaning manga panels. Pick them from your own apps. A panel turns white while its app has a notification"
+      }
+    },
+    "mustansirabdullah/step-ridges": {
+      "name": "cristas de passos",
+      "description": "Um mês dos seus passos como cristas de montanha, uma linha por dia, hoje na frente. Contados pelo launcher com o pedômetro do celular e guardados no celular",
+      "source": {
+        "name": "step-ridges",
+        "description": "A month of your steps as mountain ridges, one line a day, today in front. Counted by the launcher from the phone's own step counter, and kept on the phone"
       }
     },
     "mustansirabdullah/streak-wall": {
@@ -3374,6 +3406,14 @@
       "source": {
         "name": "offgrid solar",
         "description": "Monitor Victron VRM solar power, battery charge and daily yield. Tap to connect your installation."
+      }
+    },
+    "rafaelsimakin-hue/breathe-478": {
+      "name": "respiração 4-7-8",
+      "description": "Uma pausa calma de respiração 4-7-8: um círculo cresce ao inspirar, segura e encolhe ao expirar. Quatro rodadas, toque para começar ou parar",
+      "source": {
+        "name": "breathe 4-7-8",
+        "description": "A calm 4-7-8 breathing break: a circle grows as you breathe in, holds, and shrinks as you breathe out. Four rounds, tap to start or stop"
       }
     },
     "ranjithkannankattil/notes-drive": {
@@ -5096,6 +5136,14 @@
       "source": {
         "name": "playtime tracker",
         "description": "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."
+      }
+    },
+    "adamnoue/photo-gallery": {
+      "name": "Galeria de fotos",
+      "description": "Galeria de fotos: sincroniza as pastas DCIM e Pictures do celular, com favoritos, álbuns, capas, rotação e um visualizador em tela cheia com zoom",
+      "source": {
+        "name": "Photo Gallery",
+        "description": "Photo gallery: syncs phone DCIM and Pictures folders, favorites, albums, covers, rotation and a zoomable fullscreen viewer"
       }
     },
     "aikudev/block-rush": {

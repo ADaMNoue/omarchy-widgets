@@ -504,6 +504,14 @@
         "description": "Uptime Kuma status page on a server you choose: ring gauge of monitors up, per-monitor ping, sparklines, 24h uptime, certificate days, and a settings card for the URL."
       }
     },
+    "bigweeed/owlguard": {
+      "name": "OwlGuard",
+      "description": "留意小组件文件的改动。比较版本，查看文件提到哪些网站和数据，将其隔离，或从存档或回收站找回旧副本",
+      "source": {
+        "name": "OwlGuard",
+        "description": "Watches your widget files for changes. Compare versions, see which sites and data a file mentions, quarantine it, or bring back an older copy from the archive or trash"
+      }
+    },
     "blankplusblank/glass-happiness-tank": {
       "name": "Glass Happiness Widget",
       "description": "把你的 Glass Happiness 生态缸放到主屏：缸体、窗外的天空和天气、每株植物的湿度，植物缺水时还会提醒",
@@ -2872,6 +2880,14 @@
         "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
       }
     },
+    "mustansirabdullah/film-a-day": {
+      "name": "每日一片",
+      "description": "每天一部黑白水墨风格的电影，点按看下一部。先从五部默片经典开始；填上你的 Letterboxd 用户名，就会画出你记录过的电影海报",
+      "source": {
+        "name": "film-a-day",
+        "description": "A film a day in black and white ink, tap for the next. Starts with five silent classics; add your Letterboxd name and it inks the posters of the films you logged"
+      }
+    },
     "mustansirabdullah/film-quotes": {
       "name": "电影台词",
       "description": "每小时一句电影台词，简短、冷峻或好笑，写在墨色横条上的片名下方。45 句手工挑选，轻点换下一句",
@@ -2886,6 +2902,22 @@
       "source": {
         "name": "four-eyes",
         "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
+    "mustansirabdullah/inked-apps": {
+      "name": "水墨应用",
+      "description": "自选六个应用，图标以深灰笔触画在倾斜的漫画分格里。从你自己的应用中挑选。应用有通知时，它的分格会变白",
+      "source": {
+        "name": "inked-apps",
+        "description": "Six apps of your choice, their icons brushed on in dark greys in leaning manga panels. Pick them from your own apps. A panel turns white while its app has a notification"
+      }
+    },
+    "mustansirabdullah/step-ridges": {
+      "name": "步数山脊",
+      "description": "把一个月的步数画成山脊，每天一条线，今天在最前面。由启动器通过手机自带的计步器统计，只保存在手机上",
+      "source": {
+        "name": "step-ridges",
+        "description": "A month of your steps as mountain ridges, one line a day, today in front. Counted by the launcher from the phone's own step counter, and kept on the phone"
       }
     },
     "mustansirabdullah/streak-wall": {
@@ -3374,6 +3406,14 @@
       "source": {
         "name": "offgrid solar",
         "description": "Monitor Victron VRM solar power, battery charge and daily yield. Tap to connect your installation."
+      }
+    },
+    "rafaelsimakin-hue/breathe-478": {
+      "name": "4-7-8 呼吸",
+      "description": "平静的 4-7-8 呼吸练习：吸气时圆圈变大，屏息时停住，呼气时缩小。共四轮，点按开始或停止",
+      "source": {
+        "name": "breathe 4-7-8",
+        "description": "A calm 4-7-8 breathing break: a circle grows as you breathe in, holds, and shrinks as you breathe out. Four rounds, tap to start or stop"
       }
     },
     "ranjithkannankattil/notes-drive": {
@@ -5096,6 +5136,14 @@
       "source": {
         "name": "playtime tracker",
         "description": "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."
+      }
+    },
+    "adamnoue/photo-gallery": {
+      "name": "照片图库",
+      "description": "照片图库：同步手机的 DCIM 和 Pictures 文件夹，支持收藏、相册、封面、旋转和可缩放的全屏查看",
+      "source": {
+        "name": "Photo Gallery",
+        "description": "Photo gallery: syncs phone DCIM and Pictures folders, favorites, albums, covers, rotation and a zoomable fullscreen viewer"
       }
     },
     "aikudev/block-rush": {
