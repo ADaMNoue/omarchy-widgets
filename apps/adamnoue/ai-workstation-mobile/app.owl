@@ -1903,10 +1903,9 @@ button:disabled { opacity: .4; cursor: default; }
 }
 .edge-topic-num {
   --edge-angle: 0deg;
-  position: relative; z-index: 1;
-  width: 24px; height: 24px; flex: 0 0 24px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 50%;
+  position: absolute; inset: 3mm; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
   background: #3dff8a; color: #000000;
   border: 2px solid #ffffff;
   font-size: 12px; font-weight: 900; line-height: 1;
@@ -1914,8 +1913,8 @@ button:disabled { opacity: .4; cursor: default; }
 }
 .edge-topic-num::before {
   content: "";
-  position: absolute; inset: -4px;
-  padding: 2px; border-radius: 50%;
+  position: absolute; inset: -3px;
+  padding: 2px; border-radius: 6px;
   background: conic-gradient(from var(--edge-angle),
     transparent 0deg 250deg,
     rgba(61, 255, 138, .25) 275deg,
@@ -1935,15 +1934,14 @@ button:disabled { opacity: .4; cursor: default; }
 .edge-tab-left svg { position: relative; z-index: 1; }
 .edge-tab-right { left: -40px; border-radius: 10px 0 0 10px; border-right: none; padding: 0; }
 .edge-work-status {
-  position: relative; z-index: 1;
-  width: 24px; height: 24px; flex: 0 0 24px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 50%;
+  position: absolute; inset: 3mm; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
   background: #d8e2f2; border: 2px solid #ffffff;
   box-shadow: 0 0 5px rgba(255, 255, 255, .35);
 }
 .edge-work-status::after {
-  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  content: ""; width: 7px; height: 28px; border-radius: 2px;
   background: #5c779e;
 }
 .edge-work-status.running {
