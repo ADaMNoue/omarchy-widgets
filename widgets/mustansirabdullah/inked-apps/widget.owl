@@ -1,0 +1,240 @@
+widget "inked-apps" {
+  meta {
+    owl: 24
+    description: "Six apps of your choice, their icons brushed on in dark greys in leaning manga panels. Pick them from your own apps. A panel turns white while its app has a notification"
+    version: "1.0"
+    license: "MIT"
+    category: "drawer"
+  }
+  size: 3x4
+  background: background
+  padding: 0
+  source d = android.drawer
+  // The six picked, by the drawer's key for each.
+  state picks = ["", "", "", "", "", ""] persist
+  state asking = -1
+  state change = false
+  state find = ""
+  let tag = "https://raw.githubusercontent.com/google/fonts/main/ofl/protestrevolution/ProtestRevolution-Regular.ttf"
+  let W = tileWidth ?? 195
+  let H = tileHeight ?? 304
+  let ink = foreground
+  let paper = background
+  let all = d.apps ?? []
+  let six = picks.map(k => k == "" ? null : first(all.filter(a => a.key == k)))
+  let lit = six.map(a => a != null && a.dot == true ? 1 : 0)
+  // Android's own apps first.
+  let found = take(find == "" ? all.sortBy(a => a.kind == "android" ? 0 : 1) : rank(all, find), 60)
+  let lib = """
+    uniform half4 ink;
+    uniform half4 paper;
+    uniform float dpw;
+    float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+    float h2(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+    float vn(float2 p) {
+      float2 i = floor(p);
+      float2 f = fract(p);
+      float2 u = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h2(i), h2(i + float2(1.0, 0.0)), u.x), mix(h2(i + float2(0.0, 1.0)), h2(i + float2(1.0, 1.0)), u.x), u.y);
+    }
+    float fbm(float2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      for (int i = 0; i < 5; i++) { v += a * vn(p); p = p * 2.03 + float2(17.0, 9.0); a *= 0.5; }
+      return v;
+    }
+    float dots(float2 q, float tone, float cell, float aa) {
+      if (tone < 0.03) { return 0.0; }
+      float2 r = float2(q.x + q.y, q.y - q.x) * 0.70710678 / cell;
+      float d = length(fract(r) - 0.5);
+      float rad = sqrt(clamp(tone, 0.0, 1.0)) * 0.72;
+      float w = aa / cell;
+      return 1.0 - smoothstep(rad - w, rad + w, d);
+    }
+    float seg(float2 p, float2 a, float2 b) {
+      float2 pa = p - a;
+      float2 ba = b - a;
+      float t = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+      return length(pa - ba * t);
+    }
+    float segT(float2 p, float2 a, float2 b) {
+      float2 ba = b - a;
+      return clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0);
+    }
+    float cover(float d, float w, float aa) { return 1.0 - smoothstep(w - aa, w + aa, d); }
+    // The art is printed dark on light whatever the theme: on a dark one its foreground is the paper and its background the ink,
+    // or every picture would come out as its negative.
+    half4 inked(float k) {
+      bool dark = dot(paper.rgb, half3(0.2126, 0.7152, 0.0722)) < dot(ink.rgb, half3(0.2126, 0.7152, 0.0722));
+      return mix(dark ? ink : paper, dark ? paper : ink, clamp(k, 0.0, 1.0));
+    }
+  """
+  component Frame(e, art = false, open = false) {
+    Canvas {
+      fill: true
+      let b = 1.5
+      let poly = [[e[0] + b, e[1] + b], [width - e[2] - b, e[3] + b], [width - e[4] - b, height - e[5] - b], [e[6] + b, height - e[7] - b]]
+      if art {
+        path([[0, 0], [width, 0], poly[1], poly[0]], closed: true, fill: background)
+        path([[width, 0], [width, height], poly[2], poly[1]], closed: true, fill: background)
+        path([[width, height], [0, height], poly[3], poly[2]], closed: true, fill: background)
+        if !open { path([[0, height], [0, 0], poly[0], poly[3]], closed: true, fill: background) }
+      } else {
+        path(poly, closed: true, fill: background)
+      }
+      path(poly, closed: true, stroke: foreground, width: 2.6)
+    }
+  }
+  // Six leaning panels and the gutters between them. A panel is white while its app has a notification dot.
+  let panels = """
+    uniform float3 litA;
+    uniform float3 litB;
+    half4 main(float2 p) {
+      float s = size.x / dpw;
+      float2 q = p / s;
+      float aa = 0.7 / s;
+      // Laid out on a sheet of 432 by 725.
+      float2 u = p / size * float2(432.0, 725.0);
+      float x = u.x / 432.0;
+      float y0 = mix(36.0, 22.0, x);
+      float y1 = mix(262.0, 254.0, x);
+      float y2 = mix(486.0, 494.0, x);
+      float row = u.y < y1 ? 0.0 : u.y < y2 ? 1.0 : 2.0;
+      float top = row < 0.5 ? y0 : row < 1.5 ? y1 : y2;
+      float foot = row < 0.5 ? y1 : row < 1.5 ? y2 : 725.0;
+      float f = (u.y - top) / (foot - top);
+      float mid = row > 0.5 && row < 1.5 ? mix(206.0, 226.0, f) : mix(226.0, 206.0, f);
+      float3 lit3 = u.x > mid ? litB : litA;
+      float on = row < 0.5 ? lit3.x : row < 1.5 ? lit3.y : lit3.z;
+      float k = on > 0.5 ? 1.0 - dots(q, (f - 0.55) * 0.5, 3.46, aa) : dots(q, (f - 0.45) * 0.16, 3.46, aa);
+      // Between two panels: a dark gutter with a line on each side.
+      float d = min(abs(u.x - mid), min(abs(u.y - y1), abs(u.y - y2)));
+      if (d < 6.0) { k = d < 2.0 ? 0.0 : 1.0; }
+      return mix(paper, ink, clamp(k, 0.0, 1.0));
+    }
+  """
+  // An app's own icon in dark greys, brushed on: a rough edge, dry streaks flying off up to the right, and a few specks.
+  let brush = """
+    uniform shader pic;
+    uniform float seed;
+    float raw(float2 v) { return v.x < 0.0 || v.x > 1.0 || v.y < 0.0 || v.y > 1.0 ? 0.0 : float(pic.eval(v).a); }
+    half4 main(float2 p) {
+      float2 v = p / size;
+      // The icon takes the middle; round it there's room for the streaks.
+      float2 c = (v - float2(0.47, 0.53)) / 0.70 + 0.5;
+      float2 n = float2(fbm(v * 9.0 + seed), fbm(v * 9.0 + seed + 31.0)) - 0.5;
+      float2 fine = float2(vn(v * 46.0 + seed), vn(v * 46.0 + seed + 7.0)) - 0.5;
+      // Its ground, just inside a tile's edges: the middle values, so a symbol crossing one doesn't count. 0 for a symbol that stands free.
+      float4 g = float4(raw(float2(0.5, 0.13)), raw(float2(0.5, 0.87)), raw(float2(0.13, 0.5)), raw(float2(0.87, 0.5)));
+      float lo = min(min(g.x, g.y), min(g.z, g.w));
+      float tile = lo < 0.05 ? 0.0 : (g.x + g.y + g.z + g.w - max(max(g.x, g.y), max(g.z, g.w)) - lo) * 0.5;
+      // The edge wavers, what's inside stays where it is so it can be read.
+      float a = smoothstep(0.04, 0.14, raw(c + n * 0.05 + fine * 0.022));
+      float r = raw(c + fine * 0.006);
+      // The ground a dark grey whatever it was, and the rest lighter or darker than it by as much as it was.
+      float level = tile < 0.05 ? 0.60 : clamp(0.27 + (r - tile) * 1.15, 0.05, 0.74);
+      // Dry brush: thin gaps along the stroke.
+      float along = dot(v, float2(0.88, -0.47));
+      float across = dot(v, float2(0.47, 0.88));
+      float dry = vn(float2(across * 64.0 + seed, along * 5.0));
+      level *= 1.0 - 0.45 * smoothstep(0.80, 0.90, dry) * step(0.42, fbm(v * 4.0 + seed + 3.0));
+      // Streaks: the shape pulled along the stroke, broken into hairs that thin out.
+      float hair = h1(floor(across * 58.0) + seed);
+      float reach = 0.0;
+      for (int i = 1; i < 9; i++) {
+        float t = float(i) / 8.0;
+        if (raw(c - float2(0.88, -0.47) * t * 0.26) > 0.1 && hair > 0.72 + 0.27 * t) { reach = 1.0; }
+      }
+      float thin = step(abs(fract(across * 58.0) - 0.5), 0.24);
+      if (a < 0.5 && reach * thin > 0.5) { a = 1.0; level = 0.42; }
+      // Specks near the shape.
+      float2 cell = floor(v * 15.0);
+      float2 spot = (cell + 0.3 + 0.4 * float2(h2(cell + seed + 5.0), h2(cell + seed + 9.0))) / 15.0;
+      float speck = h2(cell + seed);
+      if (a < 0.5 && speck > 0.88 && raw((spot - float2(0.47, 0.53)) / 0.94 + 0.5) > 0.1 && length(v - spot) < 0.010) { a = 1.0; level = 0.42; }
+      return half4(mix(paper.rgb, ink.rgb, half(level)) * half(a), half(a));
+    }
+  """
+  component Spot(i) {
+    let a = six[i]
+    let on = lit[i] == 1
+    let side = min(W / 2, H / 3) * 0.94
+    Box {
+      weight: 1
+      fill: height
+      align: center
+      onTap: { if a == null || change { find = ""; asking = i } else { open(a.key) } }
+      if a != null && a.hasIcon != false {
+        Shader { width: side; height: side; opacity: a.paused == true ? 0.4 : 0.99; fallback: transparent; uniforms: { ink: on ? paper : ink, paper: on ? ink : paper, dpw: side, pic: a.mask, seed: i * 13.7 + 1 }; code: lib + brush }
+      } else if a != null {
+        Text { text: a.initials ?? sub(a.name, 0, 2); font: tag; fontSize: 34; color: on ? paper : ink }
+      } else {
+        Canvas {
+          width: 40
+          height: 40
+          line(20, 8, 20.6, 32, stroke: mix(paper, ink, 0.6), width: 4, cap: round)
+          line(8, 20.6, 32, 20, stroke: mix(paper, ink, 0.6), width: 4, cap: round)
+        }
+      }
+      if change && a != null {
+        Row { gap: 0; justify: center; Column { gap: 0; padding: [6, 1]; background: paper; border: 1.5; borderColor: ink; radius: 0; rotation: -3; Text { text: "change"; font: tag; fontSize: 13; color: ink; maxLines: 1 } } }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    Shader { fill: true; fallback: surface; uniforms: { ink: ink, paper: paper, dpw: W, litA: [lit[0], lit[2], lit[4]], litB: [lit[1], lit[3], lit[5]] }; code: lib + panels }
+    Column {
+      fill: true
+      gap: 0
+      Row { weight: 1; fill: width; gap: 0; Spot { i: 0 }; Spot { i: 1 } }
+      Row { weight: 1; fill: width; gap: 0; Spot { i: 2 }; Spot { i: 3 } }
+      Row { weight: 1; fill: width; gap: 0; Spot { i: 4 }; Spot { i: 5 } }
+    }
+    Frame { e: [0, 0, 0, 0, 0, 0, 0, 0]; art: true }
+    // Where the gutters cross: tap it to change an app, and again when done.
+    if any(picks, k => k != "") {
+      Box {
+        width: 34
+        height: 34
+        offset: [W * 0.5 - 17, H * 0.356 - 17]
+        align: center
+        onTap: change = !change
+        Box { width: change ? 20 : 11; height: change ? 20 : 11; background: change ? ink : paper; border: 1.6; borderColor: ink; radius: 0; rotation: 45 }
+      }
+    }
+    Popup {
+      visible: asking >= 0
+      position: below
+      onDismiss: asking = -1
+      Column {
+        width: 270
+        height: 360
+        padding: 12
+        gap: 8
+        Input { text: find; placeholder: "find an app"; fontSize: 17; onChange: find = value; onSubmit: { if len(found) > 0 && asking >= 0 { picks = set(picks, asking, found[0].key); asking = -1; change = false } } }
+        Column {
+          weight: 1
+          fill: width
+          gap: 2
+          scroll: true
+          for a in found key a.key {
+            Row {
+              fill: width
+              gap: 12
+              padding: [4, 7]
+              align: center
+              onTap: { picks = set(picks, asking, a.key); asking = -1; change = false }
+              Image { src: a.mask; size: 24; tint: foreground }
+              Text { text: a.name; fontSize: 15; color: foreground; maxLines: 1; weight: 1 }
+            }
+          }
+        }
+        if asking >= 0 && picks[asking] != "" {
+          Text { text: "leave this one empty"; fontSize: 14; color: muted; onTap: { picks = set(picks, asking, ""); asking = -1; change = false } }
+        }
+      }
+    }
+  }
+}
