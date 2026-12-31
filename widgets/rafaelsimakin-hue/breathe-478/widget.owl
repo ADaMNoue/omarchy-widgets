@@ -1,19 +1,44 @@
-widget "пауза 4-7-8" {
+widget "breathe 4-7-8" {
   size: 4x3
   minSize: 3x2
 
   meta {
     owl: 23
-    description: "Спокойная пауза 4-7-8: анимированный круг, счётчик циклов, дыхание без спешки — для omalauncher и Omarchy"
-    version: "1.0"
+    description: "A calm 4-7-8 breathing break: a circle grows as you breathe in, holds, and shrinks as you breathe out. Four rounds, tap to start or stop"
+    version: "1.0.1"
     license: "MIT"
     category: "home"
+  }
+
+  strings {
+    en {
+      title: "BREATHE · 4-7-8"
+      round: (n, all) => "ROUND ${n}/${all}"
+      inhale: "breathe in"
+      hold: "hold"
+      exhale: "breathe out"
+      start: "tap"
+      seconds: n => "${n} s"
+      stop: "tap to stop"
+      idle: "in 4 · hold 7 · out 8"
+    }
+    ru {
+      title: "ПАУЗА · 4-7-8"
+      round: (n, all) => "КРУГ ${n}/${all}"
+      inhale: "вдох"
+      hold: "задержка"
+      exhale: "выдох"
+      start: "нажми"
+      seconds: n => "${n} сек"
+      stop: "нажми, чтобы остановить"
+      idle: "вдох 4 · пауза 7 · выдох 8"
+    }
   }
 
   state startedAt = 0 persist
   source now = clock every 1s
 
-  let steps = [["вдох", 4], ["задержка", 7], ["выдох", 8]]
+  let steps = [[str.inhale, 4], [str.hold, 7], [str.exhale, 8]]
   let cycleLen = 19
   let rounds = 4
   let endsAt = startedAt > 0 ? startedAt + rounds * cycleLen : 0
@@ -44,9 +69,9 @@ widget "пауза 4-7-8" {
       fill: width
       gap: 4
       align: center
-      Text { text: "ПАУЗА · 4-7-8"; style: label; color: #8fb3c7; bold: true; letterSpacing: 1; weight: 1; maxLines: 1 }
+      Text { text: str.title; style: label; color: #8fb3c7; bold: true; letterSpacing: 1; weight: 1; maxLines: 1 }
       if running {
-        Text { text: "КРУГ ${floor(elapsed / cycleLen) + 1}/${rounds}"; style: small; color: #8fb3c7; maxLines: 1 }
+        Text { text: str.round(floor(elapsed / cycleLen) + 1, rounds); style: small; color: #8fb3c7; maxLines: 1 }
       }
     }
 
@@ -72,16 +97,17 @@ widget "пауза 4-7-8" {
       Column {
         gap: 0
         align: center
-        Text { text: running ? "${phase}" : "нажми"; style: title; color: #f2f7f8; bold: true; align: center }
+        Text { text: running ? phase : str.start; style: title; color: #f2f7f8; bold: true; align: center }
         if running {
-          Text { text: "${left} сек"; style: small; color: #9fb7c4; align: center }
+          Text { text: str.seconds(left); style: small; color: #9fb7c4; align: center }
         }
       }
     }
 
     Text {
-      text: running ? "дыши спокойно · нажми, чтобы остановить" : "4 вдох · 7 задержка · 8 выдох · нажми, чтобы начать"
-      style: muted
+      text: running ? str.stop : str.idle
+      style: small
+      color: #8fb3c7
       align: center
       maxLines: 1
     }
