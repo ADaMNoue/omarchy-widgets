@@ -119,10 +119,13 @@ cat > "$D/server.py" <<'AIWS_EOF_SERVER_PY'
 # including its SSE event stream.
 import base64
 import datetime
+import hashlib
+import hmac
 import http.client
 import json
 import mimetypes
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -148,8 +151,25 @@ def find_opencode_bin():
 
 OPENCODE_BIN = find_opencode_bin()
 SERVICE_CONFIG = os.path.join(HOME, ".config", "opencode", "service.json")
-CHAT_CONFIG = os.path.join(BASE_DIR, "chat-config.json")
 PORT = int(os.environ.get("OPENCODE_CHAT_PORT", "8741"))
+TOKEN_DIR = os.path.join(HOME, ".cache", "ai-workstation-mobile")
+TOKEN_FILE = os.path.join(TOKEN_DIR, "token")
+AUTH_TOKEN = ""
+
+
+def create_auth_token():
+    global AUTH_TOKEN
+    AUTH_TOKEN = secrets.token_urlsafe(32)
+    try:
+        os.makedirs(TOKEN_DIR, exist_ok=True)
+        tmp = TOKEN_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(AUTH_TOKEN)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, TOKEN_FILE)
+    except Exception as exc:
+        print(f"cannot write token file: {exc}", file=sys.stderr)
+    return AUTH_TOKEN
 
 _service_url = os.environ.get("OPENCODE_SERVICE_URL")
 _service_url_ts = 0
@@ -215,17 +235,6 @@ def ensure_opencode_service(force=False):
         return get_service_url(force=True)
 
 
-def load_chat_config():
-    try:
-        with open(CHAT_CONFIG, "r", encoding="utf-8") as f:
-            return json.load(f) or {}
-    except Exception:
-        return {}
-
-def save_chat_config(data):
-    with open(CHAT_CONFIG, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
 MIME = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
@@ -239,12 +248,6 @@ MIME = {
 
 def get_service_url(force=False):
     global _service_url, _service_url_ts
-    cfg = load_chat_config()
-    override = (cfg.get("serviceUrl") or "").strip().rstrip("/")
-    if override:
-        _service_url = override
-        _service_url_ts = time.time()
-        return _service_url
     if _service_url and not force and time.time() - _service_url_ts < 20:
         return _service_url
     state_url, _ = read_service_state()
@@ -388,6 +391,22 @@ class Handler(BaseHTTPRequestHandler):
         if os.environ.get("OPENCODE_CHAT_DEBUG"):
             super().log_message(fmt, *args)
 
+    def _authorized(self, parsed):
+        values = [self.headers.get("X-AIWS-Token", "")]
+        cookie = self.headers.get("Cookie", "")
+        for part in cookie.split(";"):
+            part = part.strip()
+            if part.startswith("aiws_token="):
+                values.append(part[len("aiws_token="):])
+        qs = urllib.parse.parse_qs(parsed.query)
+        values.extend(qs.get("token", []))
+        for val in values:
+            if val and AUTH_TOKEN and hmac.compare_digest(val, AUTH_TOKEN):
+                if qs.get("token") and val in qs.get("token", []):
+                    self._set_auth_cookie = True
+                return True
+        return False
+
     def _send(self, status, body=b"", content_type="application/json; charset=utf-8", close=False):
         if isinstance(body, str):
             body = body.encode("utf-8")
@@ -395,6 +414,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if getattr(self, "_set_auth_cookie", False):
+            self.send_header("Set-Cookie", f"aiws_token={AUTH_TOKEN}; Path=/; HttpOnly; SameSite=Strict")
+            self._set_auth_cookie = False
         if close:
             self.send_header("Connection", "close")
             self.close_connection = True
@@ -744,6 +766,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
+        if not self._authorized(parsed):
+            return self._send(401, json.dumps({"error": "unauthorized"}), close=True)
         if path == "/ping":
             return self._send(200, b"ok", "text/plain; charset=utf-8")
         if path == "/widget/limits":
@@ -758,7 +782,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._test_connection()
         if path == "/open-browser":
             try:
-                subprocess.Popen(["xdg-open", f"http://127.0.0.1:{PORT}/"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(["xdg-open", f"http://127.0.0.1:{PORT}/?token={urllib.parse.quote(AUTH_TOKEN)}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return self._send(200, json.dumps({"ok": True}))
             except Exception as exc:
                 return self._send(200, json.dumps({"ok": False, "error": str(exc)}))
@@ -767,17 +791,11 @@ class Handler(BaseHTTPRequestHandler):
         return self._static(path)
 
     def _get_connection(self):
-        cfg = load_chat_config()
-        provider = (cfg.get("provider") or "opencode").strip() or "opencode"
-        override = (cfg.get("serviceUrl") or "").strip().rstrip("/")
-        effective = get_service_url(force=True) if provider == "opencode" else override
+        effective = get_service_url(force=True)
         return self._send(200, json.dumps({
             "ok": True,
-            "provider": provider,
-            "serviceUrl": override,
+            "provider": "opencode",
             "effectiveUrl": effective or "",
-            "apiKey": (cfg.get("apiKey") or ""),
-            "model": (cfg.get("model") or ""),
             "serviceConfig": SERVICE_CONFIG,
             "opencodeBin": OPENCODE_BIN,
             "port": PORT,
@@ -826,60 +844,24 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, json.dumps({"ok": True, "files": files}))
 
     def _set_connection(self):
-        length = int(self.headers.get("Content-Length", "0") or 0)
-        body = self.rfile.read(length) if length else b"{}"
-        try:
-            data = json.loads(body.decode("utf-8"))
-        except Exception:
-            return self._send(400, json.dumps({"error": "bad json"}))
-        cfg = load_chat_config()
-        cfg["provider"] = (data.get("provider") or "opencode").strip() or "opencode"
-        cfg["serviceUrl"] = (data.get("serviceUrl") or "").strip().rstrip("/")
-        cfg["apiKey"] = (data.get("apiKey") or "").strip()
-        cfg["model"] = (data.get("model") or "").strip()
-        save_chat_config(cfg)
-        global _service_url, _service_url_ts
-        _service_url = None
-        _service_url_ts = 0
-        effective = get_service_url(force=True) if cfg["provider"] == "opencode" else cfg["serviceUrl"]
-        return self._send(200, json.dumps({"ok": True, "provider": cfg["provider"], "serviceUrl": cfg["serviceUrl"], "effectiveUrl": effective or "", "model": cfg["model"]}))
+        return self._send(400, json.dumps({"error": "Only the OpenCode service is supported"}))
 
     def _test_connection(self):
-        cfg = load_chat_config()
-        provider = (cfg.get("provider") or "opencode").strip() or "opencode"
-        if provider == "opencode":
-            url = get_service_url(force=True)
-            if not url:
-                return self._send(200, json.dumps({"ok": False, "error": "URL сервиса OpenCode не найден"}))
-            try:
-                req = urllib.request.Request(url + "/api/session?limit=1", headers={"Accept": "application/json", **({"Authorization": get_auth_header()} if get_auth_header() else {})})
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    raw = resp.read().decode("utf-8", errors="replace")
-                try:
-                    parsed = json.loads(raw)
-                    if isinstance(parsed, dict) and parsed.get("error"):
-                        return self._send(200, json.dumps({"ok": False, "url": url, "error": str(parsed.get("error"))[:300]}, ensure_ascii=False))
-                    health_text = "OpenCode API отвечает"
-                except Exception as exc:
-                    return self._send(200, json.dumps({"ok": False, "url": url, "error": "некорректный ответ OpenCode: " + str(exc)}, ensure_ascii=False))
-                return self._send(200, json.dumps({"ok": True, "url": url, "health": health_text}, ensure_ascii=False))
-            except Exception as e:
-                return self._send(200, json.dumps({"ok": False, "url": url, "error": str(e)}))
-
-        # OpenAI-compatible / custom HTTP
-        url = (cfg.get("serviceUrl") or "").strip().rstrip("/")
+        url = get_service_url(force=True)
         if not url:
-            return self._send(200, json.dumps({"ok": False, "error": "URL API не задан"}))
-        headers = {"Accept": "application/json"}
-        api_key = (cfg.get("apiKey") or "").strip()
-        if api_key:
-            headers["Authorization"] = "Bearer " + api_key
-        test_url = url + "/models"
+            return self._send(200, json.dumps({"ok": False, "error": "OpenCode service URL not found"}))
         try:
-            req = urllib.request.Request(test_url, headers=headers)
+            req = urllib.request.Request(url + "/api/session?limit=1", headers={"Accept": "application/json", **({"Authorization": get_auth_header()} if get_auth_header() else {})})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 raw = resp.read().decode("utf-8", errors="replace")
-            return self._send(200, json.dumps({"ok": True, "url": url, "health": raw[:500]}))
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict) and parsed.get("error"):
+                    return self._send(200, json.dumps({"ok": False, "url": url, "error": str(parsed.get("error"))[:300]}, ensure_ascii=False))
+                health_text = "OpenCode API отвечает"
+            except Exception as exc:
+                return self._send(200, json.dumps({"ok": False, "url": url, "error": "некорректный ответ OpenCode: " + str(exc)}, ensure_ascii=False))
+            return self._send(200, json.dumps({"ok": True, "url": url, "health": health_text}, ensure_ascii=False))
         except Exception as e:
             return self._send(200, json.dumps({"ok": False, "url": url, "error": str(e)}))
 
@@ -900,8 +882,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with open(cfg_path, "r", encoding="utf-8") as f:
                     cfg = json.load(f)
+                if not isinstance(cfg, dict):
+                    raise ValueError("config root is not an object")
             except Exception:
-                cfg = {}
+                return self._send(400, json.dumps({"error": "Cannot parse opencode.json; the file was left unchanged"}))
         cfg["$schema"] = "https://opencode.ai/config.json"
         cfg["model"] = f"{provider}/{model}" if "/" not in model else model
         os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
@@ -937,7 +921,10 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, json.dumps({"ok": True, "model": cfg["model"]}))
 
     def do_POST(self):
-        path = urllib.parse.urlsplit(self.path).path
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        if not self._authorized(parsed):
+            return self._send(401, json.dumps({"error": "unauthorized"}), close=True)
         if path == "/config/model":
             return self._set_model()
         if path == "/config/connection":
@@ -946,7 +933,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._pick_photo()
         if path == "/open-browser":
             try:
-                subprocess.Popen(["xdg-open", f"http://127.0.0.1:{PORT}/"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(["xdg-open", f"http://127.0.0.1:{PORT}/?token={urllib.parse.quote(AUTH_TOKEN)}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 return self._send(200, json.dumps({"ok": True}))
             except Exception as exc:
                 return self._send(200, json.dumps({"ok": False, "error": str(exc)}))
@@ -955,17 +942,26 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, b"Not found", "text/plain; charset=utf-8")
 
     def do_PATCH(self):
-        if urllib.parse.urlsplit(self.path).path.startswith("/api/"):
+        parsed = urllib.parse.urlsplit(self.path)
+        if not self._authorized(parsed):
+            return self._send(401, json.dumps({"error": "unauthorized"}), close=True)
+        if parsed.path.startswith("/api/"):
             return self._proxy_api("PATCH")
         return self._send(404, b"Not found", "text/plain; charset=utf-8")
 
     def do_PUT(self):
-        if urllib.parse.urlsplit(self.path).path.startswith("/api/"):
+        parsed = urllib.parse.urlsplit(self.path)
+        if not self._authorized(parsed):
+            return self._send(401, json.dumps({"error": "unauthorized"}), close=True)
+        if parsed.path.startswith("/api/"):
             return self._proxy_api("PUT")
         return self._send(404, b"Not found", "text/plain; charset=utf-8")
 
     def do_DELETE(self):
-        if urllib.parse.urlsplit(self.path).path.startswith("/api/"):
+        parsed = urllib.parse.urlsplit(self.path)
+        if not self._authorized(parsed):
+            return self._send(401, json.dumps({"error": "unauthorized"}), close=True)
+        if parsed.path.startswith("/api/"):
             return self._proxy_api("DELETE")
         return self._send(404, b"Not found", "text/plain; charset=utf-8")
 
@@ -981,6 +977,7 @@ class QuietHTTPServer(ThreadingHTTPServer):
 
 
 def main():
+    create_auth_token()
     if not get_service_url(force=True):
         ensure_opencode_service(force=True)
     server = QuietHTTPServer(("127.0.0.1", PORT), Handler)
@@ -1067,31 +1064,39 @@ service_ready() {
 }
 
 if ! service_ready "$(service_url)"; then
-  timeout 8 "$OPENCODE_BIN" service start >/dev/null 2>&1 || true
-  for i in $(seq 1 24); do
-    if service_ready "$(service_url)"; then break; fi
-    sleep 0.25
-  done
+  # Do not make the window wait for OpenCode: server.py also starts it on demand.
+  ( timeout 8 "$OPENCODE_BIN" service start >/dev/null 2>&1 || true ) &
 fi
 
 # Start local chat server if needed (or restart it if it is not answering).
-if ! curl -s -o /dev/null "$URL/ping"; then
+TOKEN_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/ai-workstation-mobile/token"
+read_token() {
+  cat "$TOKEN_FILE" 2>/dev/null || true
+}
+ping_ok() {
+  tok="$(read_token)"
+  [ -n "$tok" ] || return 1
+  curl -fsS --max-time 2 -H "X-AIWS-Token: $tok" "$URL/ping" >/dev/null 2>&1
+}
+if ! ping_ok; then
+  if curl -s -o /dev/null --max-time 2 "$URL/ping"; then
+    # Old server without token auth: restart it with the reviewed server.py.
+    pkill -f '/root/.local/share/ai-workstation-mobile/server.py' >/dev/null 2>&1 || true
+    sleep 0.3
+  fi
+  rm -f "$TOKEN_FILE"
   if [ -f "$DIR/server.log" ]; then
     # keep the old log for debugging instead of growing a single file forever
     tail -n 200 "$DIR/server.log" > "$DIR/server.log.old" 2>/dev/null || true
   fi
   nohup python3 "$DIR/server.py" >"$DIR/server.log" 2>&1 &
-  for i in $(seq 1 60); do
-    if curl -s -o /dev/null "$URL/ping"; then break; fi
+  for i in $(seq 1 30); do
+    if ping_ok; then break; fi
     sleep 0.2
   done
 fi
-
-# Wait for OpenCode service to respond (best effort).
-for i in $(seq 1 30); do
-  if curl -s -o /dev/null "$URL/api/session?limit=1"; then break; fi
-  sleep 0.25
-done
+TOKEN="$(read_token)"
+APP_URL="$URL/?token=$TOKEN"
 
 find_browser() {
   if [ -n "${BROWSER_BIN:-}" ] && command -v "$BROWSER_BIN" >/dev/null 2>&1; then
@@ -1124,20 +1129,17 @@ if BROWSER="$(find_browser)"; then
     tail -n 400 "$RUN_LOG" > "$RUN_LOG.tmp" 2>/dev/null && mv -f "$RUN_LOG.tmp" "$RUN_LOG" 2>/dev/null || true
   fi
   if [ "${AI_WS_MOBILE_LAUNCHER:-0}" = "1" ]; then
-    # Keep the Linux app session alive and restart the window if Chromium crashes.
-    # A normal window close exits with code 0, so it is not reopened.
+    # Keep the Linux app session alive: if Chromium exits (crash or the
+    # launcher closing only the window), reopen it with a short backoff.
     set +e
     crash_count=0
     while :; do
       log_run "starting chromium (attempt $((crash_count + 1)))"
       start_ts=$(date +%s)
-      "$BROWSER" $EXTRA --app="$URL" --class=ai-workstation-mobile --start-maximized "$@" >> "$RUN_LOG" 2>&1
+      "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --start-maximized "$@" >> "$RUN_LOG" 2>&1
       code=$?
       end_ts=$(date +%s)
       log_run "chromium exited code=$code after $((end_ts - start_ts))s"
-      if [ "$code" -eq 0 ]; then
-        exit 0
-      fi
       crash_count=$((crash_count + 1))
       if [ $((end_ts - start_ts)) -ge 60 ]; then
         crash_count=1
@@ -1149,7 +1151,7 @@ if BROWSER="$(find_browser)"; then
       fi
     done
   fi
-  exec "$BROWSER" $EXTRA --app="$URL" --class=ai-workstation-mobile --window-size=1160,840 "$@"
+  exec "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --window-size=1160,840 "$@"
 elif command -v xdg-open >/dev/null 2>&1; then
   exec xdg-open "$URL"
 else
@@ -1159,7 +1161,7 @@ fi
 AIWS_EOF_RUN_SH
 cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1169,33 +1171,33 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
 </head>
 <body>
   <div class="app" id="app">
-    <aside class="sidebar" id="sidebar" aria-label="Темы общения">
+    <aside class="sidebar" id="sidebar" aria-label="Conversations">
       <div class="side-header">
         <div class="side-title">
           <span class="side-brand"><span class="brand-emblem" aria-hidden="true"><span></span><span></span></span>AI WorkStation Mobile</span>
         </div>
         <div class="side-actions">
-          <button class="side-btn side-close" id="sideToggle" type="button" title="Скрыть панель тем">✕</button>
+          <button class="side-btn side-close" id="sideToggle" type="button" title="Hide topics panel">✕</button>
         </div>
       </div>
       <div class="side-caption-row">
-        <div class="side-caption">Темы общения</div>
+        <div class="side-caption">Conversations</div>
         <div class="side-caption-actions">
-          <button class="side-caption-plus" id="sideSearchBtn" type="button" title="Поиск тем" aria-label="Поиск тем">
+          <button class="side-caption-plus" id="sideSearchBtn" type="button" title="Search topics" aria-label="Search topics">
             <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M15.2 15.2L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>
           </button>
-          <button class="side-caption-plus" id="sideNewBtn" type="button" title="Новая тема" aria-label="Новая тема">+</button>
+          <button class="side-caption-plus" id="sideNewBtn" type="button" title="New topic" aria-label="New topic">+</button>
         </div>
       </div>
       <div class="side-search-note" id="sideSearchNote" hidden>
-        <input class="side-search" id="sideSearch" type="search" placeholder="Поиск тем…" autocomplete="off" aria-label="Поиск тем">
+        <input class="side-search" id="sideSearch" type="search" placeholder="Search topics…" autocomplete="off" aria-label="Search topics">
       </div>
 
 
 
       <div class="side-scroll" id="sideScroll">
         <div class="side-list" id="sideList">
-          <div class="side-empty">Загрузка тем…</div>
+          <div class="side-empty">Loading topics…</div>
         </div>
       </div>
 
@@ -1209,15 +1211,15 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
         <div class="side-about-name"><span class="brand-emblem" aria-hidden="true"><span></span><span></span></span>AI WorkStation Mobile</div>
         <div class="side-about-author">Author: Adam Noue</div>
         <div class="side-about-version">Ver 0.0.1c</div>
-        <a class="side-donate" href="https://www.donationalerts.com/r/adamnoue" target="_blank" rel="noopener">❤ Поддержать проект</a>
+        <a class="side-donate" href="https://www.donationalerts.com/r/adamnoue" target="_blank" rel="noopener">❤ Support the project</a>
       </div>
-      <button class="edge-tab edge-tab-left" id="leftEdgeTab" type="button" title="Показать/скрыть панель тем" aria-label="Показать/скрыть панель тем">
+      <button class="edge-tab edge-tab-left" id="leftEdgeTab" type="button" title="Show/hide topics panel" aria-label="Show/hide topics panel">
         <span class="edge-topic-num" id="leftEdgeNum">1</span>
       </button>
     </aside>
 
     <main class="main">
-      <div class="limit-bar" id="limitBar" title="Обновить данные о лимите">
+      <div class="limit-bar" id="limitBar" title="Refresh usage limit data">
         <div class="limit-left" id="limitOverall" hidden></div>
         <div class="limit-right limit-badges" id="limitBadges"></div>
       </div>
@@ -1225,12 +1227,12 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
       <div class="chat-scroll" id="chatScroll">
         <div class="chat-container" id="chatContainer">
           <section class="chat-zone chat-zone-assistant">
-            <div class="chat-zone-head"><span class="zone-brand"><span class="brand-emblem" aria-hidden="true"><span></span><span></span></span>AI WorkStation Mobile</span> Ответы</div>
+            <div class="chat-zone-head"><span class="zone-brand"><span class="brand-emblem" aria-hidden="true"><span></span><span></span></span>AI WorkStation Mobile</span> Assistant</div>
             <div class="chat-zone-body" id="chatZoneAssistant"></div>
             <div class="choice-box" id="choiceBox" hidden></div>
           </section>
           <section class="chat-zone chat-zone-user">
-            <div class="chat-zone-head"><span class="zone-user-brand">Ваши</span> вопросы</div>
+            <div class="chat-zone-head"><span class="zone-user-brand">Your</span> messages</div>
             <div class="chat-zone-body" id="chatZoneUser"></div>
           </section>
         </div>
@@ -1240,14 +1242,14 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
 
       <div class="composer-wrap">
         <div class="composer-topbar">
-          <div class="typing-indicator" id="typingIndicator" hidden aria-label="AI WorkStation Mobile печатает">
+          <div class="typing-indicator" id="typingIndicator" hidden aria-label="AI WorkStation Mobile is typing">
             <i class="c1"></i><i class="c2"></i><i class="c3"></i>
             <i class="c8"></i><i class="c9"></i><i class="c4"></i>
             <i class="c7"></i><i class="c6"></i><i class="c5"></i>
           </div>
           <div class="composer-topbar-center">
             <div class="emoji-anchor">
-              <button class="emoji-btn" id="emojiBtn" type="button" title="Выбрать смайлик" aria-label="Выбрать смайлик">
+              <button class="emoji-btn" id="emojiBtn" type="button" title="Choose emoji" aria-label="Choose emoji">
                 <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
                   <circle cx="18" cy="18" r="16" fill="none" stroke="#ffffff" stroke-width="1.6"/>
                   <circle cx="12.5" cy="14.5" r="1.8" fill="#ffffff"/>
@@ -1257,21 +1259,21 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
               </button>
               <div class="emoji-popover" id="emojiPopover" hidden></div>
             </div>
-            <button class="bottom-btn bottom-btn-white composer-settings-btn" id="sideSettingsBtn" type="button" title="Открыть общие настройки">⚙ Общие настройки</button>
+            <button class="bottom-btn bottom-btn-white composer-settings-btn" id="sideSettingsBtn" type="button" title="Open general settings">⚙ General settings</button>
             <div class="attach-anchor">
-              <button class="attach-btn" id="attachBtn" type="button" title="Прикрепить фото или файл" aria-label="Прикрепить фото или файл" aria-expanded="false">
+              <button class="attach-btn" id="attachBtn" type="button" title="Attach photo or file" aria-label="Attach photo or file" aria-expanded="false">
                 <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
                   <circle cx="18" cy="18" r="16" fill="none" stroke="#ffffff" stroke-width="1.6"/>
                   <path d="M18 9.5v17M9.5 18h17" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
                 </svg>
               </button>
               <div class="attach-menu" id="attachMenu" hidden>
-                <button class="attach-menu-item" id="attachPhotoBtn" type="button">🖼 Фото из галереи</button>
-                <button class="attach-menu-item" id="attachFileBtn" type="button">📎 Прикрепить файл</button>
+                <button class="attach-menu-item" id="attachPhotoBtn" type="button">🖼 Photo from gallery</button>
+                <button class="attach-menu-item" id="attachFileBtn" type="button">📎 Attach file</button>
               </div>
             </div>
           </div>
-          <button class="stop-btn" id="stopBtn" type="button" title="Остановить текущую работу AI WorkStation Mobile" hidden>
+          <button class="stop-btn" id="stopBtn" type="button" title="Stop current AI WorkStation Mobile work" hidden>
             <svg class="stop-ring" viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
               <rect class="sq s1" x="1" y="1" width="4" height="4"/><rect class="sq s2" x="7" y="1" width="4" height="4"/><rect class="sq s3" x="13" y="1" width="4" height="4"/><rect class="sq s4" x="19" y="1" width="4" height="4"/><rect class="sq s5" x="25" y="1" width="4" height="4"/><rect class="sq s6" x="31" y="1" width="4" height="4"/>
               <rect class="sq s7" x="31" y="7" width="4" height="4"/><rect class="sq s8" x="31" y="13" width="4" height="4"/><rect class="sq s9" x="31" y="19" width="4" height="4"/><rect class="sq s10" x="31" y="25" width="4" height="4"/>
@@ -1284,9 +1286,9 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
         <div class="composer-row">
           <div class="composer" id="composer">
             <div class="attach-list" id="attachList" hidden></div>
-            <textarea id="messageInput" class="composer-input" rows="1" inputmode="text" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Напишите сообщение…"></textarea>
+            <textarea id="messageInput" class="composer-input" rows="1" inputmode="text" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a message…"></textarea>
             <div class="composer-bar">
-              <button class="send-btn" id="sendBtn" title="Отправить">
+              <button class="send-btn" id="sendBtn" title="Send">
                 <svg viewBox="0 0 24 24" width="24" height="24"><polygon points="21,12 3,3 3,21" fill="currentColor" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg>
               </button>
             </div>
@@ -1301,84 +1303,84 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
         </div>
       </div>
 
-      <div class="widget-drawers" id="dashboardPanel" aria-label="Время, погода, календарь и график LUNC/USD">
+      <div class="widget-drawers" id="dashboardPanel" aria-label="Time, weather, calendar and LUNC/USD chart">
         <aside class="widget-panel widget-panel-time" data-widget-panel="time">
-          <button class="widget-tab" type="button" data-widget-tab="time" title="Время">
+          <button class="widget-tab" type="button" data-widget-tab="time" title="Time">
             <span class="widget-tab-icon" aria-hidden="true">🕒</span>
           </button>
           <div class="widget-panel-body">
             <section class="dash-card dash-time">
-              <div class="dash-head"><span>Время</span><span class="dash-tz" id="dashTz"></span></div>
+              <div class="dash-head"><span>Time</span><span class="dash-tz" id="dashTz"></span></div>
               <div class="dash-clock" id="dashClock">--:--:--</div>
               <div class="dash-date" id="dashDate">—</div>
             </section>
           </div>
         </aside>
         <aside class="widget-panel widget-panel-weather" data-widget-panel="weather">
-          <button class="widget-tab" type="button" data-widget-tab="weather" title="Погода">
+          <button class="widget-tab" type="button" data-widget-tab="weather" title="Weather">
             <span class="widget-tab-icon" aria-hidden="true">☁️</span>
           </button>
           <div class="widget-panel-body">
             <section class="dash-card dash-weather">
               <div class="dash-head">
-                <span>Погода</span>
+                <span>Weather</span>
                 <span class="dash-weather-tools">
-                  <input class="dash-city" id="dashCity" type="text" placeholder="Город" aria-label="Город для погоды">
-                  <button class="dash-refresh-btn" id="dashWeatherRefresh" type="button" title="Обновить погоду" aria-label="Обновить погоду">↻</button>
+                  <input class="dash-city" id="dashCity" type="text" placeholder="City" aria-label="Weather city">
+                  <button class="dash-refresh-btn" id="dashWeatherRefresh" type="button" title="Refresh weather" aria-label="Refresh weather">↻</button>
                 </span>
               </div>
               <div class="dash-weather-now" id="dashWeatherNow"></div>
-              <div class="dash-weather-grid" id="dashWeather"><div class="dash-muted">Загрузка…</div></div>
+              <div class="dash-weather-grid" id="dashWeather"><div class="dash-muted">Loading…</div></div>
             </section>
           </div>
         </aside>
         <aside class="widget-panel widget-panel-calendar" data-widget-panel="calendar">
-          <button class="widget-tab" type="button" data-widget-tab="calendar" title="Календарь">
+          <button class="widget-tab" type="button" data-widget-tab="calendar" title="Calendar">
             <span class="widget-tab-icon" aria-hidden="true">📅</span>
           </button>
           <div class="widget-panel-body">
             <section class="dash-card dash-calendar">
               <div class="dash-head">
-                <button class="dash-nav" id="calPrev" type="button" title="Предыдущий месяц">‹</button>
-                <button class="dash-month" id="calTitle" type="button" title="Нажмите, чтобы вернуться к текущему месяцу">—</button>
-                <button class="dash-nav" id="calNext" type="button" title="Следующий месяц">›</button>
+                <button class="dash-nav" id="calPrev" type="button" title="Previous month">‹</button>
+                <button class="dash-month" id="calTitle" type="button" title="Click to return to the current month">—</button>
+                <button class="dash-nav" id="calNext" type="button" title="Next month">›</button>
               </div>
-              <div class="cal-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+              <div class="cal-weekdays"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
               <div class="cal-days" id="calDays"></div>
             </section>
           </div>
         </aside>
         <aside class="widget-panel widget-panel-chart" data-widget-panel="chart">
-          <button class="widget-tab" type="button" data-widget-tab="chart" title="График">
+          <button class="widget-tab" type="button" data-widget-tab="chart" title="Chart">
             <span class="widget-tab-icon" aria-hidden="true">📈</span>
           </button>
           <div class="widget-panel-body">
             <section class="dash-card dash-chart">
               <div class="dash-head">
                 <span class="dash-chart-controls">
-                  <span class="dash-pair-wrap" aria-label="Крипто-пара Binance">
-                    <input class="dash-pair" id="dashPairBase" type="text" value="LUNC" aria-label="Базовая монета" title="Монета, например BTC">
+                  <span class="dash-pair-wrap" aria-label="Binance crypto pair">
+                    <input class="dash-pair" id="dashPairBase" type="text" value="LUNC" aria-label="Base coin" title="Coin, e.g. BTC">
                     <span class="dash-pair-sep">/</span>
-                    <input class="dash-pair dash-pair-quote" id="dashPairQuote" type="text" value="USDT" aria-label="Котируемая монета" title="Валюта, например USDT">
+                    <input class="dash-pair dash-pair-quote" id="dashPairQuote" type="text" value="USDT" aria-label="Quote coin" title="Currency, e.g. USDT">
                   </span>
-                  <select class="dash-select" id="dashInterval" aria-label="Интервал свечи">
-                    <option value="1m">1 мин</option>
-                    <option value="1h" selected>1 час</option>
-                    <option value="1d">1 день</option>
-                    <option value="1M">1 месяц</option>
+                  <select class="dash-select" id="dashInterval" aria-label="Candle interval">
+                    <option value="1m">1 min</option>
+                    <option value="1h" selected>1 hour</option>
+                    <option value="1d">1 day</option>
+                    <option value="1M">1 month</option>
                   </select>
-                  <select class="dash-select" id="dashRefresh" aria-label="Обновление графика">
-                    <option value="10000">10 сек</option>
-                    <option value="30000">30 сек</option>
-                    <option value="60000">1 мин</option>
-                    <option value="120000" selected>2 мин</option>
-                    <option value="300000">5 мин</option>
-                    <option value="600000">10 мин</option>
+                  <select class="dash-select" id="dashRefresh" aria-label="Chart refresh">
+                    <option value="10000">10 sec</option>
+                    <option value="30000">30 sec</option>
+                    <option value="60000">1 min</option>
+                    <option value="120000" selected>2 min</option>
+                    <option value="300000">5 min</option>
+                    <option value="600000">10 min</option>
                   </select>
                 </span>
                 <span class="dash-price" id="luncPrice">—</span>
               </div>
-              <canvas id="luncCanvas" aria-label="Свечной график крипто-пары"></canvas>
+              <canvas id="luncCanvas" aria-label="Crypto pair candlestick chart"></canvas>
             </section>
           </div>
         </aside>
@@ -1386,54 +1388,54 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
 
     </main>
 
-    <aside class="inspector" id="inspector" aria-label="Ход работы агента">
+    <aside class="inspector" id="inspector" aria-label="Agent work activity">
       <div class="insp-header">
         <div class="insp-title">
           <span class="insp-dot" id="inspDot"></span>
-          <span>Ход работы</span>
+          <span>Activity</span>
         </div>
         <div class="insp-actions">
-          <button class="insp-btn" id="inspClear" type="button" title="Очистить журнал">Очистить</button>
-          <button class="insp-btn insp-close" id="inspToggle" type="button" title="Скрыть панель">✕</button>
+          <button class="insp-btn" id="inspClear" type="button" title="Clear journal">Clear</button>
+          <button class="insp-btn insp-close" id="inspToggle" type="button" title="Hide panel">✕</button>
         </div>
       </div>
 
       <div class="insp-meta">
         <div class="insp-meta-row">
-          <span class="insp-status" id="inspStatus">Ожидание</span>
+          <span class="insp-status" id="inspStatus">Idle</span>
           <span class="insp-clock" id="inspClock"></span>
         </div>
-        <div class="insp-meta-sub" id="inspDetails">Мысли, инструменты и события появятся здесь</div>
+        <div class="insp-meta-sub" id="inspDetails">Reasoning, tools and events will appear here</div>
       </div>
 
       <div class="insp-filters" id="inspFilters">
-        <button class="insp-chip active" type="button" data-filter="all" title="Показать все события">Всё</button>
-        <button class="insp-chip" type="button" data-filter="reasoning" title="Показать размышления">Мысли</button>
-        <button class="insp-chip" type="button" data-filter="tool" title="Показать вызовы инструментов">Инструменты</button>
-        <button class="insp-chip" type="button" data-filter="service" title="Показать служебные события">Служба</button>
+        <button class="insp-chip active" type="button" data-filter="all" title="Show all events">All</button>
+        <button class="insp-chip" type="button" data-filter="reasoning" title="Show reasoning">Reasoning</button>
+        <button class="insp-chip" type="button" data-filter="tool" title="Show tool calls">Tools</button>
+        <button class="insp-chip" type="button" data-filter="service" title="Show service events">Service</button>
       </div>
 
       <div class="insp-scroll" id="inspScroll">
         <div class="insp-body" id="inspBody">
-          <div class="insp-empty">Здесь появятся размышления, вызовы инструментов и служебные события</div>
+          <div class="insp-empty">Reasoning, tool calls and service events will appear here</div>
         </div>
       </div>
-      <button class="edge-tab edge-tab-right" id="rightEdgeTab" type="button" title="Показать/скрыть панель хода работы" aria-label="Показать/скрыть панель хода работы">
+      <button class="edge-tab edge-tab-right" id="rightEdgeTab" type="button" title="Show/hide activity panel" aria-label="Show/hide activity panel">
         <span class="edge-work-status" id="rightEdgeStatus" aria-hidden="true"></span>
       </button>
     </aside>
   </div>
 
-  <button class="side-reopen" id="sideReopen" type="button" title="Показать темы общения">◧ Темы</button>
-  <button class="insp-reopen" id="inspReopen" type="button" title="Показать панель хода работы">Ход работы ◧</button>
+  <button class="side-reopen" id="sideReopen" type="button" title="Show conversations">◧ Topics</button>
+  <button class="insp-reopen" id="inspReopen" type="button" title="Show activity panel">Activity ◧</button>
 
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-title" id="modalTitle"></div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-actions">
-        <button class="modal-btn" id="modalCancel" type="button" title="Отменить и закрыть">Отмена</button>
-        <button class="modal-btn primary" id="modalOk" type="button" title="Подтвердить действие">Сохранить</button>
+        <button class="modal-btn" id="modalCancel" type="button" title="Cancel and close">Cancel</button>
+        <button class="modal-btn primary" id="modalOk" type="button" title="Confirm action">Save</button>
       </div>
     </div>
   </div>
@@ -3312,6 +3314,98 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
 (() => {
   'use strict';
 
+  /* ---------------- Language and session-token auth ---------------- */
+  const AIWS_QUERY = new URLSearchParams(location.search);
+  const AIWS_LANG = (() => {
+    const q = AIWS_QUERY.get('lang');
+    if (q) return q.toLowerCase().startsWith('ru') ? 'ru' : 'en';
+    const n = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    return n.startsWith('ru') ? 'ru' : 'en';
+  })();
+  const LOCALE = AIWS_LANG === 'ru' ? 'ru-RU' : 'en-US';
+  const DEFAULT_CITY = AIWS_LANG === 'ru' ? 'Екатеринбург' : 'Yekaterinburg';
+  document.documentElement.lang = AIWS_LANG;
+  const AIWS_TOKEN = AIWS_QUERY.get('token') || '';
+  const __nativeFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const opts = Object.assign({}, init || {});
+    const headers = new Headers(opts.headers || {});
+    if (AIWS_TOKEN && !headers.has('X-AIWS-Token')) headers.set('X-AIWS-Token', AIWS_TOKEN);
+    opts.headers = headers;
+    return __nativeFetch(input, opts);
+  };
+  const I18N_PAIRS = [["Темы общения", "Conversations"], ["Скрыть панель тем", "Hide topics panel"], ["Поиск тем", "Search topics"], ["Новая тема", "New topic"], ["Поиск тем…", "Search topics…"], ["Загрузка тем…", "Loading topics…"], ["❤ Поддержать проект", "❤ Support the project"], ["Показать/скрыть панель тем", "Show/hide topics panel"], ["Обновить данные о лимите", "Refresh usage limit data"], ["Ответы", "Assistant"], ["Ваши", "Your"], ["вопросы", "messages"], ["AI WorkStation Mobile печатает", "AI WorkStation Mobile is typing"], ["Выбрать смайлик", "Choose emoji"], ["Открыть общие настройки", "Open general settings"], ["⚙ Общие настройки", "⚙ General settings"], ["Прикрепить фото или файл", "Attach photo or file"], ["🖼 Фото из галереи", "🖼 Photo from gallery"], ["📎 Прикрепить файл", "📎 Attach file"], ["Остановить текущую работу AI WorkStation Mobile", "Stop current AI WorkStation Mobile work"], ["Напишите сообщение…", "Type a message…"], ["Отправить", "Send"], ["Время, погода, календарь и график LUNC/USD", "Time, weather, calendar and LUNC/USD chart"], ["Время", "Time"], ["Погода", "Weather"], ["Город", "City"], ["Город для погоды", "Weather city"], ["Обновить погоду", "Refresh weather"], ["Загрузка…", "Loading…"], ["Календарь", "Calendar"], ["Предыдущий месяц", "Previous month"], ["Нажмите, чтобы вернуться к текущему месяцу", "Click to return to the current month"], ["Следующий месяц", "Next month"], ["Пн", "Mo"], ["Вт", "Tu"], ["Ср", "We"], ["Чт", "Th"], ["Пт", "Fr"], ["Сб", "Sa"], ["Вс", "Su"], ["График", "Chart"], ["Крипто-пара Binance", "Binance crypto pair"], ["Базовая монета", "Base coin"], ["Монета, например BTC", "Coin, e.g. BTC"], ["Котируемая монета", "Quote coin"], ["Валюта, например USDT", "Currency, e.g. USDT"], ["Интервал свечи", "Candle interval"], ["1 мин", "1 min"], ["1 час", "1 hour"], ["1 день", "1 day"], ["1 месяц", "1 month"], ["Обновление графика", "Chart refresh"], ["10 сек", "10 sec"], ["30 сек", "30 sec"], ["2 мин", "2 min"], ["5 мин", "5 min"], ["10 мин", "10 min"], ["Свечной график крипто-пары", "Crypto pair candlestick chart"], ["Ход работы агента", "Agent work activity"], ["Ход работы", "Activity"], ["Очистить журнал", "Clear journal"], ["Очистить", "Clear"], ["Скрыть панель", "Hide panel"], ["Ожидание", "Idle"], ["Мысли, инструменты и события появятся здесь", "Reasoning, tools and events will appear here"], ["Показать все события", "Show all events"], ["Всё", "All"], ["Показать размышления", "Show reasoning"], ["Мысли", "Reasoning"], ["Показать вызовы инструментов", "Show tool calls"], ["Инструменты", "Tools"], ["Показать служебные события", "Show service events"], ["Служба", "Service"], ["Здесь появятся размышления, вызовы инструментов и служебные события", "Reasoning, tool calls and service events will appear here"], ["Показать/скрыть панель хода работы", "Show/hide activity panel"], ["Показать темы общения", "Show conversations"], ["◧ Темы", "◧ Topics"], ["Показать панель хода работы", "Show activity panel"], ["Ход работы ◧", "Activity ◧"], ["Отменить и закрыть", "Cancel and close"], ["Отмена", "Cancel"], ["Подтвердить действие", "Confirm action"], ["Сохранить", "Save"], ["обрезано", "truncated"], ["вх ", "in "], ["вых ", "out "], ["кэш ", "cache "], ["сегодня ", "today "], ["вчера ", "yesterday "], ["Без названия", "Untitled"], ["Закреплённая тема", "Pinned topic"], ["Тема №", "Topic #"], ["Переименовать тему", "Rename topic"], ["Удалить тему", "Delete topic"], ["Темы не найдены", "No topics found"], ["Пока нет тем — создайте новую", "No topics yet — create a new one"], ["Не удалось загрузить темы", "Failed to load topics"], ["Не удалось создать тему «ОБЩАЯ»: ", "Failed to create \"GENERAL\" topic: "], ["title: \"ОБЩАЯ\"", "title: \"GENERAL\""], ["Закреплённую тему «ОБЩАЯ» нельзя переименовать", "The pinned topic cannot be renamed"], ["Закреплённую тему «ОБЩАЯ» нельзя удалить", "The pinned topic cannot be deleted"], ["Тема: ", "Topic: "], ["Тема: новая", "Topic: new"], ["Не удалось создать тему", "Failed to create topic"], ["Название не может быть пустым", "Name cannot be empty"], ["Тема переименована", "Topic renamed"], ["Дождитесь завершения текущего ответа", "Wait for the current answer to finish"], ["Удалить тему?", "Delete topic?"], ["и все сообщения в ней будут удалены без возможности восстановления.", "and all messages in it will be deleted without recovery."], ["Тема удалена", "Topic deleted"], ["Удалить", "Delete"], ["Закрыть", "Close"], ["Работает", "Working"], ["Готово", "Done"], ["Ошибка", "Error"], ["Прервано", "Interrupted"], ["Остановлено", "Stopped"], ["Повтор", "Retry"], ["Требуется разрешение", "Permission required"], ["Ждёт вашего ответа", "Waiting for your answer"], ["Связь потеряна, переподключение…", "Connection lost, reconnecting…"], ["Связь с OpenCode восстановлена", "Connection to OpenCode restored"], ["Агент работает: ", "Agent is working: "], ["Агент: ", "Agent: "], ["выполняется", "running"], ["вызов", "call"], ["готово", "done"], ["ошибка", "error"], ["ожидание", "waiting"], ["ответ", "answer"], ["отмена", "cancelled"], ["стоп", "stop"], ["старт", "start"], ["шаг", "step"], ["учёт", "usage"], ["служба", "service"], ["повтор", "retry"], ["форма", "form"], ["модель", "model"], ["агент", "agent"], ["новая", "new"], ["общая", "general"], ["прервано", "interrupted"], ["вопрос", "question"], ["Событие", "Event"], ["Размышление", "Reasoning"], ["инструмент", "tool"], ["Разрешить один раз", "Allow once"], ["Разрешить всегда", "Allow always"], ["Отклонить запрос", "Reject request"], ["Разрешение: ", "Permission: "], ["запрос", "request"], ["Скопировать код", "Copy code"], ["Копировать", "Copy"], ["Скопировано", "Copied"], ["Привет, я ", "Hello, I am "], ["твой ИИ-агент", "your AI agent"], ["Работаю через OpenCode · агент ", "Powered by OpenCode · agent "], ["Вы", "You"], ["Вход:\n", "Input:\n"], ["Выход:\n", "Output:\n"], ["Ошибка: ", "Error: "], ["Метаданные:\n", "Metadata:\n"], ["Текстовых сообщений пока нет — подробности в панели «Ход работы» справа", "No text messages yet — see the Activity panel on the right"], ["Не удалось загрузить сообщения: ", "Failed to load messages: "], ["Тема «ОБЩАЯ»", "Topic \"GENERAL\""], ["Общение продолжено в закреплённой теме", "Continuing in the pinned topic"], ["Файл: ", "File: "], ["Сессия создана", "Session created"], ["Ошибка отправки", "Send error"], ["Выполнение остановлено", "Execution stopped"], ["Бесплатный лимит модели временно исчерпан", "Free model limit temporarily exhausted"], ["OpenCode сообщает: «Free usage limit reached».", "OpenCode reports: \"Free usage limit reached\"."], ["Что можно сделать:", "What you can do:"], ["1. Переключиться на другую бесплатную модель (кнопки ниже) и повторить запрос.", "1. Switch to another free model below and retry."], ["2. Подождать восстановления лимита.", "2. Wait for the limit to reset."], ["3. Оформить подписку OpenCode Go на https://opencode.ai/go", "3. Get an OpenCode Go subscription at https://opencode.ai/go"], ["Ошибка выполнения", "Execution error"], ["Неизвестная ошибка", "Unknown error"], ["Переключить модель", "Switch model"], ["Модель: ", "Model: "], ["После смены модели отправьте сообщение ещё раз.", "After switching the model, send the message again."], ["Свой вариант (необязательно)", "Custom answer (optional)"], ["Дополнительные варианты через запятую", "Extra options separated by comma"], ["Да", "Yes"], ["Нет", "No"], ["AI WorkStation Mobile задаёт вопрос — выберите ответ", "AI WorkStation Mobile asks a question — choose an answer"], ["Отправить ответ", "Send answer"], ["Отменить вопрос", "Cancel question"], ["Еве нужно разрешение: ", "Permission required: "], ["действие", "action"], ["Всегда", "Always"], ["Отклонить", "Reject"], ["Заполните поле: ", "Fill in the field: "], ["Ответ на вопрос отправлен", "Answer sent"], ["Форма отменена пользователем", "Form cancelled by user"], ["Вопрос отменён", "Question cancelled"], ["Не удалось отправить ответ: ", "Failed to send answer: "], ["Не удалось отменить вопрос: ", "Failed to cancel question: "], ["Сначала откройте тему", "Open a topic first"], ["Модель переключена на ", "Model switched to "], [". Отправьте сообщение ещё раз.", ". Send the message again."], ["Модель изменена", "Model changed"], ["Остановлено пользователем", "Stopped by user"], ["Не удалось остановить: ", "Failed to stop: "], ["Ответ: ", "Answer: "], ["Выполнение начато", "Execution started"], ["Выполнение завершено", "Execution finished"], ["Выполнение прервано ошибкой", "Execution failed"], ["Выполнение прервано", "Execution interrupted"], ["Шаг модели", "Model step"], ["Шаг завершён", "Step finished"], ["Сбой шага", "Step failed"], ["Расход токенов", "Token usage"], ["Сжатие контекста", "Context compaction"], ["Повторная попытка ", "Retry attempt "], ["Команда запущена", "Command started"], ["Команда завершена", "Command finished"], ["Модель выбрана", "Model selected"], ["Агент выбран", "Agent selected"], ["Статус сессии", "Session status"], ["Форма: ", "Form: "], ["Статус: ", "Status: "], ["бюджет", "budget"], ["контекст ", "context "], ["ответ ", "answer "], [" ток.", " tok."], ["Лимит бесплатной модели", "Free model limit"], ["Лимит", "Limit"], ["Баланс", "Balance"], ["курс ", "rate "], [" · недоступен", " · unavailable"], ["Расход за период: ", "Usage for period: "], [" · токенов: ", " · tokens: "], [" · день: ", " · day: "], [" · неделя: ", " · week: "], [" · сессий: ", " · sessions: "], [" · шагов: ", " · steps: "], ["Расход:", "Usage:"], ["День ", "Day "], ["Неделя ", "Week "], ["Активная модель", "Active model"], ["Сменить модель", "Change model"], ["Актуальные данные OpenCode · нажмите для обновления", "Live OpenCode data · click to refresh"], ["Обновить данные OpenCode", "Refresh OpenCode data"], ["Модель переключена: ", "Model switched: "], ["Не удалось переключить модель: ", "Failed to switch model: "], ["Не удалось открыть галерею: ", "Failed to open gallery: "], ["На сегодня дел нет", "No tasks for today"], ["* Для добавления дел используйте календарь", "* Use the calendar to add tasks"], ["Есть дела на сегодня:", "Tasks for today:"], ["По умолчанию", "Default"], ["Шёлк", "Silk"], ["Нет", "None"], ["Лён", "Linen"], ["Точки", "Dots"], ["Линии", "Lines"], ["Сетка", "Grid"], ["Из файла", "From file"], ["Системный", "System"], ["Оформление: ", "Appearance: "], ["Текстура", "Texture"], ["Файл", "File"], ["Цвет фона", "Background color"], ["Шрифт", "Font"], ["Размер шрифта (px)", "Font size (px)"], ["по умолч.", "default"], ["Цвет шрифта", "Text color"], ["Сброшено", "Cleared"], ["Сброс", "Reset"], ["Выбрать файл текстуры", "Choose texture file"], ["Настройки", "Settings"], ["Темы", "Topics"], ["Чат", "Chat"], ["Верхнее", "Top"], ["Нижнее", "Bottom"], ["Подключение", "Connection"], ["Настройки окна тем", "Topics window settings"], ["Настройки чата", "Chat settings"], ["Настройки окна хода работы", "Activity window settings"], ["Настройки верхней панели", "Top bar settings"], ["Настройки нижней панели", "Bottom panel settings"], ["Настройки подключения к ИИ", "AI connection settings"], ["Показывать окно тем", "Show topics window"], ["окно тем", "topics window"], ["Размер шрифта чата (px)", "Chat font size (px)"], ["Маркер AI WorkStation Mobile", "AI WorkStation Mobile marker"], ["Маркер ваших вопросов", "Your message marker"], ["Круг", "Circle"], ["Квадрат", "Square"], ["Треугольник", "Triangle"], ["Звёздочка", "Star"], ["Слеш", "Slash"], ["Решётка", "Hash"], ["Показывать окно хода работы", "Show activity window"], ["окно хода работы", "activity window"], ["Показывать верхнее окно", "Show top bar"], ["верхнее окно", "top bar"], ["Показывать нижнее окно", "Show bottom panel"], ["нижнее окно", "bottom panel"], ["Город погоды", "Weather city"], ["Екатеринбург", "Yekaterinburg"], ["Крипто-пара", "Crypto pair"], ["Свеча графика", "Chart interval"], ["Тип подключения", "Connection type"], ["OpenCode (локальный сервис)", "OpenCode (local service)"], ["OpenAI-совместимый API", "OpenAI-compatible API"], ["Другой HTTP API", "Other HTTP API"], ["Агент OpenCode", "OpenCode agent"], ["Рабочая папка", "Working directory"], ["Текущая модель OpenCode", "Current OpenCode model"], ["не определена", "not determined"], ["URL сервиса / API", "Service / API URL"], ["для OpenCode: авто (opencode service status)", "for OpenCode: auto (opencode service status)"], ["API ключ / токен (для API)", "API key / token (for API)"], ["для OpenCode не требуется", "not required for OpenCode"], ["Модель API (ID)", "API model (ID)"], ["например gpt-4o-mini (для OpenAI/HTTP API)", "e.g. gpt-4o-mini (for OpenAI/HTTP API)"], ["Текущий адрес", "Current address"], ["не найден", "not found"], ["Файл авторизации OpenCode", "OpenCode authorization file"], ["Исполняемый файл OpenCode", "OpenCode executable"], ["Проверка", "Test"], ["Проверить подключение к сервису", "Test service connection"], ["Проверить подключение", "Test connection"], ["Русский ввод", "Russian input"], ["Открыть приложение в браузере Android с системной клавиатурой", "Open app in Android browser with system keyboard"], ["Открыть в браузере телефона", "Open in phone browser"], ["OpenCode работает полностью (сессии, инструменты, SSE). Режимы OpenAI-совместимый/Другой HTTP API сохраняются и проверяются; для полного чата нужен OpenCode или OpenCode-совместимый API с тем же протоколом.", "OpenCode works fully (sessions, tools, SSE). The OpenAI-compatible and other HTTP API modes are removed; only OpenCode is supported."], ["Версия:", "Version:"], ["(мобильная версия)", "(mobile version)"], ["Автор:", "Author:"], ["Назначение:", "Purpose:"], ["мобильный клиент для работы с ИИ-агентом OpenCode (агент Build и другие агенты OpenCode, рабочая папка /root).", "mobile client for the OpenCode AI agent (Build and other OpenCode agents, working directory /root)."], ["Подключение:", "Connection:"], ["OpenCode — полная работа чата, тем, инструментов и потока событий. OpenAI-совместимый и другой HTTP API — сохранение настроек и проверка подключения.", "OpenCode provides full chat, topics, tools and the event stream."], ["Данные:", "Data:"], ["настройки интерфейса хранятся локально в браузере (localStorage), темы и сообщения — в OpenCode на устройстве.", "interface settings are stored locally in the browser (localStorage); topics and messages stay in OpenCode on the device."], ["Интерфейс:", "Interface:"], ["нумерованные темы с переименованием и удалением, чат, ход работы, дашборд (часы, погода, календарь дел, график), боковые и нижние панели, оформление окон.", "numbered topics with rename/delete, chat, activity, dashboard (clock, weather, task calendar, chart), side and bottom panels, window styling."], ["Поддержать проект:", "Support the project:"], ["Открыть DonationAlerts", "Open DonationAlerts"], ["QR-код DonationAlerts", "DonationAlerts QR code"], ["О программе", "About"], ["Информация о программе", "About the app"], ["Сбросить настройки интерфейса", "Reset interface settings"], ["Сбросить настройки UI", "Reset UI settings"], ["Настройки сохранены", "Settings saved"], ["Текстура загружена: ", "Texture loaded: "], ["Проверка подключения...", "Testing connection..."], ["Подключение OK: ", "Connection OK: "], [" / ответ: ", " / response: "], ["Ошибка подключения: ", "Connection error: "], ["неизвестно", "unknown"], ["Ошибка проверки: ", "Test error: "], ["Открываю в браузере телефона", "Opening in phone browser"], ["Не удалось открыть браузер: ", "Failed to open browser: "], ["Сбросить настройки интерфейса (город, пара, график, шрифт, панели)?", "Reset interface settings (city, pair, chart, font, panels)?"], ["Настройки интерфейса сброшены", "Interface settings reset"], ["Дел на этот день нет", "No tasks for this day"], ["Новое дело...", "New task..."], ["Добавить дело", "Add task"], ["Ввод", "Add"], ["Дела на ", "Tasks for "], ["Текущий месяц", "Current month"], ["Открыть дела на ", "Open tasks for "], ["Ясно", "Clear"], ["Малооблачно", "Partly cloudy"], ["Пасмурно", "Overcast"], ["Туман", "Fog"], ["Морось", "Drizzle"], ["Дождь", "Rain"], ["Снег", "Snow"], ["Ливни", "Showers"], ["Снегопад", "Snowfall"], ["Гроза", "Thunderstorm"], ["Нет данных", "No data"], ["ощущается ", "feels like "], ["влажн. ", "humidity "], ["ветер ", "wind "], [" км/ч", " km/h"], ["Погода недоступна", "Weather unavailable"], ["нет данных", "no data"], ["недоступно", "unavailable"], ["Убрать файл", "Remove file"], ["Файл слишком большой (максимум 20 МБ): ", "File is too large (max 20 MB): "], ["Не удалось прочитать файл: ", "Failed to read file: "], ["Улыбки", "Smileys"], ["Жесты", "Gestures"], ["Сердца", "Hearts"], ["Природа", "Nature"], ["Еда", "Food"], ["Символы", "Symbols"], ["Пример: какой вариант выбрать?", "Example: which option to choose?"], ["Вариант 1 — зелёный", "Option 1 — green"], ["Вариант 2 — синий", "Option 2 — blue"], ["Вариант 3 — оставить как есть", "Option 3 — keep as is"], ["Выбрать вариант", "Choose option"], ["Выбор фото отменён", "Photo selection cancelled"], ["Фото не выбрано", "No photo selected"], ["URL сервиса OpenCode не найден", "OpenCode service URL not found"], ["OpenCode API отвечает", "OpenCode API responds"], ["некорректный ответ OpenCode: ", "invalid OpenCode response: "], ["URL API не задан", "API URL is not set"], ["unauthorized", "Unauthorized"]];
+  const I18N_RU2EN = I18N_PAIRS.slice().sort((a, b) => b[0].length - a[0].length);
+  const I18N_EN2RU = I18N_PAIRS.slice().sort((a, b) => b[1].length - a[1].length);
+  function t(text) {
+    if (!text) return text;
+    let out = String(text);
+    const list = AIWS_LANG === 'ru' ? I18N_EN2RU : I18N_RU2EN;
+    for (const pair of list) {
+      const from = AIWS_LANG === 'ru' ? pair[1] : pair[0];
+      const to = AIWS_LANG === 'ru' ? pair[0] : pair[1];
+      if (from && out.includes(from)) out = out.split(from).join(to);
+    }
+    return out;
+  }
+  const NO_TRANSLATE_SELECTOR = '.msg, .bubble, .md, .chat-zone-body, .insp-content, textarea, input, script, style, [data-no-i18n]';
+  function translateElementAttrs(el) {
+    if (!el || !el.getAttribute) return;
+    for (const attr of ['title', 'placeholder', 'aria-label', 'alt']) {
+      const val = el.getAttribute(attr);
+      if (!val) continue;
+      const tr = t(val);
+      if (tr !== val) el.setAttribute(attr, tr);
+    }
+  }
+  function translateDom(root) {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) {
+      const parent = root.parentElement;
+      if (parent && parent.closest && parent.closest(NO_TRANSLATE_SELECTOR)) return;
+      const val = root.nodeValue;
+      if (val) {
+        const tr = t(val);
+        if (tr !== val) root.nodeValue = tr;
+      }
+      return;
+    }
+    if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE) return;
+    if (root.nodeType === Node.ELEMENT_NODE) translateElementAttrs(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (parent && parent.closest && parent.closest(NO_TRANSLATE_SELECTOR)) continue;
+      const val = node.nodeValue;
+      if (!val) continue;
+      const tr = t(val);
+      if (tr !== val) node.nodeValue = tr;
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll('[title], [placeholder], [aria-label], [alt]').forEach(translateElementAttrs);
+    }
+  }
+  function startI18nObserver() {
+    if (!document.body) return;
+    translateDom(document.body);
+    const observer = new MutationObserver((mutations) => {
+      for (const mut of mutations) {
+        if (mut.type === 'childList') {
+          for (const node of mut.addedNodes) translateDom(node);
+        } else if (mut.type === 'characterData') {
+          translateDom(mut.target);
+        } else if (mut.type === 'attributes') {
+          translateElementAttrs(mut.target);
+        }
+      }
+    });
+    observer.observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label', 'alt']
+    });
+  }
+
   const $ = (id) => document.getElementById(id);
   const els = {
     app: $('app'),
@@ -3364,7 +3458,7 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
     attachments: [],
     dash: {
       calMonth: new Date(),
-      weatherCity: 'Екатеринбург',
+      weatherCity: DEFAULT_CITY,
       pair: 'LUNCUSDT',
       interval: '1h',
       refreshMs: 120000,
@@ -3503,7 +3597,7 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
   }
 
   function clockTime() {
-    return new Date().toLocaleTimeString('ru-RU', { hour12: false });
+    return new Date().toLocaleTimeString(LOCALE, { hour12: false });
   }
 
   /* ---------------- Left sidebar: conversation topics ---------------- */
@@ -4876,6 +4970,12 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
       return;
     }
     // Tools — calls, input, progress, result
+AIWS_EOF_APP_JS_1
+: > "$D/.install.3"
+""")
+        run("""D=/root/.local/share/ai-workstation-mobile
+while [ ! -f "$D/.install.3" ]; do sleep 0.1; done
+cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     else if (type.startsWith('session.tool.')) {
       insToolEvent(type, d);
       return;
@@ -4979,7 +5079,7 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
 
   function connectEvents() {
     if (state.eventSource) state.eventSource.close();
-    const es = new EventSource('/api/event');
+    const es = new EventSource('/api/event' + (AIWS_TOKEN ? '?token=' + encodeURIComponent(AIWS_TOKEN) : ''));
     state.eventSource = es;
     es.onmessage = (ev) => {
       let evt;
@@ -5144,17 +5244,11 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
     } else {
       primaryHtml = balances.map((b) => {
         const sym = b.currency === 'CNY' ? '¥' : (b.currency === 'USD' ? '$' : (b.currency === 'RUB' ? '₽' : ''));
-AIWS_EOF_APP_JS_1
-: > "$D/.install.3"
-""")
-        run("""D=/root/.local/share/ai-workstation-mobile
-while [ ! -f "$D/.install.3" ]; do sleep 0.1; done
-cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
         const total = Number(b.total);
-        const value = Number.isFinite(total) ? total.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) : (b.total ?? '—');
+        const value = Number.isFinite(total) ? total.toLocaleString(LOCALE, { maximumFractionDigits: 2 }) : (b.total ?? '—');
         const cls = b.available === false ? ' danger' : '';
         const orig = (b.currency === 'RUB' && b.total_original != null)
-          ? ` (¥${Number(b.total_original).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}${b.rate ? ' · курс ' + Number(b.rate).toFixed(4) : ''})`
+          ? ` (¥${Number(b.total_original).toLocaleString(LOCALE, { maximumFractionDigits: 2 })}${b.rate ? ' · курс ' + Number(b.rate).toFixed(4) : ''})`
           : '';
         const money = sym ? `${value} ${sym}` : `${value}`;
         const title = `Баланс ${b.label || b.provider || ''}: ${money}${orig}${b.available === false ? ' · недоступен' : ''}`;
@@ -5171,7 +5265,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
       const cost = Number(stats.cost);
       const isRub = stats.currency === 'RUB';
       const curSym = isRub ? '₽' : '$';
-      const fmtMoney = (v) => `${Number(v).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curSym}`;
+      const fmtMoney = (v) => `${Number(v).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curSym}`;
       const costStr = fmtMoney(cost);
       const fmtK = (v) => (Number(v) / 1000).toFixed(1) + 'к';
       const dayK = fmtK(stats.cost_day ?? 0);
@@ -5338,7 +5432,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     renderCalendar();
   });
   els.dashCity.addEventListener('change', () => {
-    const city = els.dashCity.value.trim() || 'Екатеринбург';
+    const city = els.dashCity.value.trim() || DEFAULT_CITY;
     state.dash.weatherCity = city;
     try { localStorage.setItem('oc-chat-weather-city', city); } catch (_) {}
     loadWeather();
@@ -5616,8 +5710,8 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     els.dashClock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    const weekday = d.toLocaleDateString('ru-RU', { weekday: 'long' });
-    const fullDate = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const weekday = d.toLocaleDateString(LOCALE, { weekday: 'long' });
+    const fullDate = d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
     els.dashDate.innerHTML =
       `<div>${escapeHtml(weekday)}</div><div>${escapeHtml(fullDate)}</div>`;
   }
@@ -5641,7 +5735,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     if (!els.sideTodayDate || !els.sideTodayTasks) return;
     const now = new Date();
     const key = calDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-    els.sideTodayDate.textContent = '📅 ' + now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    els.sideTodayDate.textContent = '📅 ' + now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const list = (state.dash.tasks && state.dash.tasks[key]) || [];
     if (!list.length) {
       els.sideTodayTasks.innerHTML = '<div class="side-today-empty ok">На сегодня дел нет</div><div class="side-today-note">* Для добавления дел используйте календарь</div>';
@@ -5852,7 +5946,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
         </div>
         <div class="settings-pane" data-set-pane="bottom">
           <label class="settings-row settings-check"><span>Показывать нижнее окно</span><input id="setShowDash" type="checkbox" ${panels.dash?'checked':''}></label>
-          <label class="settings-row"><span>Город погоды</span><input class="modal-input settings-input" id="setCity" type="text" value="${escapeHtml(state.dash.weatherCity || 'Екатеринбург')}"></label>
+          <label class="settings-row"><span>Город погоды</span><input class="modal-input settings-input" id="setCity" type="text" value="${escapeHtml(state.dash.weatherCity || DEFAULT_CITY)}"></label>
           <label class="settings-row"><span>Крипто-пара</span>
             <div class="settings-pair">
               <input class="modal-input settings-input settings-pair-input" id="setPairBase" type="text" value="${escapeHtml(parts.base)}">
@@ -5865,27 +5959,17 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
           ${windowSettingsFields('bottom', 'нижнее окно')}
         </div>
         <div class="settings-pane" data-set-pane="conn">
-          <label class="settings-row"><span>Тип подключения</span>
-            <select class="modal-input settings-input" id="setProvider">
-              <option value="opencode" ${(conn.provider||'opencode')==='opencode'?'selected':''}>OpenCode (локальный сервис)</option>
-              <option value="openai" ${(conn.provider||'')==='openai'?'selected':''}>OpenAI-совместимый API</option>
-              <option value="custom" ${(conn.provider||'')==='custom'?'selected':''}>Другой HTTP API</option>
-            </select>
-          </label>
           <label class="settings-row"><span>Агент OpenCode</span>
             <select class="modal-input settings-input" id="setAgent">${agentOptions}</select>
           </label>
           <div class="settings-row"><span>Рабочая папка</span><div class="settings-static">${escapeHtml(conn.workspace || '/root')}</div></div>
           <div class="settings-row"><span>Текущая модель OpenCode</span><div class="settings-static">${escapeHtml(currentModelLabel)}</div></div>
-          <label class="settings-row"><span>URL сервиса / API</span><input class="modal-input settings-input" id="setServiceUrl" type="text" placeholder="для OpenCode: авто (opencode service status)" value="${escapeHtml(conn.serviceUrl || '')}"></label>
-          <label class="settings-row"><span>API ключ / токен (для API)</span><input class="modal-input settings-input" id="setApiKey" type="password" placeholder="для OpenCode не требуется" value="${escapeHtml(conn.apiKey || '')}"></label>
-          <label class="settings-row"><span>Модель API (ID)</span><input class="modal-input settings-input" id="setConnModel" type="text" placeholder="например gpt-4o-mini (для OpenAI/HTTP API)" value="${escapeHtml(conn.model || '')}"></label>
           <div class="settings-row"><span>Текущий адрес</span><div class="settings-static" id="setConnEffective">${escapeHtml(conn.effectiveUrl || 'не найден')}</div></div>
           <div class="settings-row"><span>Файл авторизации OpenCode</span><div class="settings-static">${escapeHtml(conn.serviceConfig || '')}</div></div>
           <div class="settings-row"><span>Исполняемый файл OpenCode</span><div class="settings-static">${escapeHtml(conn.opencodeBin || '')}</div></div>
           <div class="settings-row settings-row-actions"><span>Проверка</span><button type="button" class="secondary settings-reset-btn" id="setTestConn" title="Проверить подключение к сервису">Проверить подключение</button></div>
           <div class="settings-row settings-row-actions"><span>Русский ввод</span><button type="button" class="secondary settings-reset-btn" id="setOpenBrowser" title="Открыть приложение в браузере Android с системной клавиатурой">Открыть в браузере телефона</button></div>
-          <div class="settings-hint" id="setConnStatus">OpenCode работает полностью (сессии, инструменты, SSE). Режимы OpenAI-совместимый/Другой HTTP API сохраняются и проверяются; для полного чата нужен OpenCode или OpenCode-совместимый API с тем же протоколом.</div>
+          <div class="settings-hint" id="setConnStatus">OpenCode is the only connection mode. Sessions, tools and events work through the local OpenCode service.</div>
         </div>
         <div class="settings-pane" data-set-pane="about">
           <div class="about-block">
@@ -5893,7 +5977,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
             <div class="about-line"><span>Версия:</span> Ver 0.0.1c (мобильная версия)</div>
             <div class="about-line"><span>Автор:</span> Adam Noue</div>
             <div class="about-line"><span>Назначение:</span> мобильный клиент для работы с ИИ-агентом OpenCode (агент Build и другие агенты OpenCode, рабочая папка /root).</div>
-            <div class="about-line"><span>Подключение:</span> OpenCode — полная работа чата, тем, инструментов и потока событий. OpenAI-совместимый и другой HTTP API — сохранение настроек и проверка подключения.</div>
+            <div class="about-line"><span>Подключение:</span> OpenCode — полная работа чата, тем, инструментов и потока событий.</div>
             <div class="about-line"><span>Данные:</span> настройки интерфейса хранятся локально в браузере (localStorage), темы и сообщения — в OpenCode на устройстве.</div>
             <div class="about-line"><span>Интерфейс:</span> нумерованные темы с переименованием и удалением, чат, ход работы, дашборд (часы, погода, календарь дел, график), боковые и нижние панели, оформление окон.</div>
           </div>
@@ -5930,7 +6014,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
         for (const k of ['topics','chat','insp','top','bottom']) readWindowSettings(k);
         saveSettings();
 
-        const city = (document.getElementById('setCity')?.value || '').trim() || 'Екатеринбург';
+        const city = (document.getElementById('setCity')?.value || '').trim() || DEFAULT_CITY;
         const base = (document.getElementById('setPairBase')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'') || 'LUNC';
         const quote = (document.getElementById('setPairQuote')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'') || 'USDT';
         const interval = document.getElementById('setInterval')?.value || '1h';
@@ -5954,14 +6038,9 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
         if (els.dashRefresh) els.dashRefresh.value = String(refreshMs);
         try { localStorage.setItem('oc-chat-refresh-ms', String(refreshMs)); } catch (_) {}
 
-        const provider = (document.getElementById('setProvider')?.value || 'opencode').trim();
-        const serviceUrl = (document.getElementById('setServiceUrl')?.value || '').trim();
-        const apiKey = (document.getElementById('setApiKey')?.value || '').trim();
-        const connModel = (document.getElementById('setConnModel')?.value || '').trim();
         const chosenAgent = (document.getElementById('setAgent')?.value || 'build').trim() || 'build';
         state.agent = chosenAgent;
         try { localStorage.setItem('oc-chat-agent', chosenAgent); } catch (_) {}
-        try { await fetch('/config/connection', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ provider, serviceUrl, apiKey, model: connModel }) }); } catch (_) {}
 
         loadWeather();
         loadLunc();
@@ -6032,11 +6111,6 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
       const eff = document.getElementById('setConnEffective');
       if (status) status.textContent = 'Проверка подключения...';
       try {
-        const provider = (document.getElementById('setProvider')?.value || 'opencode').trim();
-        const serviceUrl = (document.getElementById('setServiceUrl')?.value || '').trim();
-        const apiKey = (document.getElementById('setApiKey')?.value || '').trim();
-        const connModel = (document.getElementById('setConnModel')?.value || '').trim();
-        await fetch('/config/connection', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ provider, serviceUrl, apiKey, model: connModel }) });
         const r = await fetch('/config/connection/test');
         const d = await r.json();
         if (eff) eff.textContent = d.url || 'не найден';
@@ -6053,9 +6127,8 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
 
     const resetBtn = document.getElementById('setResetUi');
     resetBtn?.addEventListener('click', () => {
-      if (!confirm('Сбросить настройки интерфейса (город, пара, график, шрифт, панели)?')) return;
+      if (!confirm(t('Сбросить настройки интерфейса (город, пара, график, шрифт, панели)?'))) return;
       ['oc-chat-settings','oc-chat-weather-city','oc-chat-pair','oc-chat-interval','oc-chat-refresh-ms','oc-chat-ui-panels','oc-chat-sidebar-hidden','oc-chat-insp-hidden','oc-chat-dash-hidden','oc-chat-widgets-hidden','oc-chat-top-hidden'].forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
-      try { fetch('/config/connection', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ provider:'opencode', serviceUrl:'', apiKey:'', model:'' }) }); } catch (_) {}
       state.settings.chatFontSize = 15;
       state.settings.evaMarker = '●';
       state.settings.evaMarkerColor = '#3dff8a';
@@ -6064,7 +6137,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
       for (const k of Object.keys(state.settings.windows)) {
         state.settings.windows[k] = { texture:'default', textureData:'', bgColor:'', textColor:'', fontFamily:'', fontSize:'' };
       }
-      state.dash.weatherCity = 'Екатеринбург';
+      state.dash.weatherCity = DEFAULT_CITY;
       state.dash.pair = 'LUNCUSDT';
       state.dash.interval = '1h';
       state.dash.refreshMs = 120000;
@@ -6101,7 +6174,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
 
   function openDayTasks(key, opts = {}) {
     const d = new Date(key + 'T12:00:00');
-    const title = 'Дела на ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const title = 'Дела на ' + d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
     openDialog({
       title,
       body: renderDayTasksHtml(key),
@@ -6117,7 +6190,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     const m = state.dash.calMonth;
     const year = m.getFullYear(), month = m.getMonth();
     const todayMonth = year === todayDate().getFullYear() && month === todayDate().getMonth();
-    els.calTitle.textContent = m.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+    els.calTitle.textContent = m.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
     els.calTitle.classList.toggle('can-today', !todayMonth);
     els.calTitle.title = todayMonth ? 'Текущий месяц' : 'Нажмите, чтобы вернуться к текущему месяцу';
     const first = new Date(year, month, 1);
@@ -6202,8 +6275,8 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
       }
       els.dashWeather.innerHTML = times.map((t, i) => {
         const dt = new Date(t + 'T12:00:00');
-        const label = dt.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-        const wd = dt.toLocaleDateString('ru-RU', { weekday: 'short' });
+        const label = dt.toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' });
+        const wd = dt.toLocaleDateString(LOCALE, { weekday: 'short' });
         const hi = Math.round(d.temperature_2m_max?.[i] ?? 0);
         const lo = Math.round(d.temperature_2m_min?.[i] ?? 0);
         const code = d.weather_code?.[i];
@@ -6361,7 +6434,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
   }
 
   function initDashboard() {
-    try { state.dash.weatherCity = localStorage.getItem('oc-chat-weather-city') || 'Екатеринбург'; } catch (_) {}
+    try { state.dash.weatherCity = localStorage.getItem('oc-chat-weather-city') || DEFAULT_CITY; } catch (_) {}
     try { state.dash.pair = (localStorage.getItem('oc-chat-pair') || 'LUNCUSDT').toUpperCase(); } catch (_) {}
     try { state.dash.interval = localStorage.getItem('oc-chat-interval') || '1h'; } catch (_) {}
     try { state.dash.refreshMs = Number(localStorage.getItem('oc-chat-refresh-ms')) || 120000; } catch (_) {}
@@ -6653,6 +6726,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     els.input.focus();
   }
   init();
+  startI18nObserver();
 })();
 AIWS_EOF_APP_JS_2
 chmod 700 "$D/run.sh" "$D/server.py"

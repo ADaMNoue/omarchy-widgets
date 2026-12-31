@@ -19,7 +19,10 @@ restarting the local server if it is already running are the only permission/pro
 - Top limit bar: active model selector, DeepSeek balance in rubles, daily and weekly spend.
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
 - Dashboard: clock, weather, calendar tasks and Binance crypto chart.
-- Themes, fonts, panel appearance and connection settings (OpenCode or OpenAI-compatible API).
+- Themes, fonts, panel appearance and OpenCode connection diagnostics (OpenCode is the only supported backend).
+- English UI by default, Russian UI when the phone language is Russian (or with `?lang=ru`).
+- Per-start random access token: every request without it is rejected, including `/config/` and `/pick-photo`.
+- Model switching leaves `opencode.json` unchanged and reports an error when the file cannot be parsed as JSON.
 - Built-in donation link and SVG QR code in settings and sidebar.
 - Automatic local OpenCode service startup, connection recovery and crash-restarting Chromium wrapper.
 
@@ -27,6 +30,7 @@ restarting the local server if it is already running are the only permission/pro
 
 - Omalauncher Linux (Arch Linux ARM under proot).
 - `python`, `curl`, `chromium` (declared in `requires`).
+- Only the local OpenCode service is supported; OpenAI-compatible/custom API modes were removed.
 - OpenCode installed and its background service running for full chat functionality.
 
 ## Important: Russian keyboard input and Chromium for Testing 161
@@ -50,8 +54,7 @@ With Chromium for Testing 161 Russian input from the system keyboard works norma
 ## Interface languages
 
 All visible OWL app text is localized in `strings`: English is the default set, Russian is included.
-The preview screenshot shows the client UI in English with sample chats and a hidden balance; no API
-keys or personal data are shown.
+The preview screenshot is taken from the English UI with sample chats and a hidden balance; no API keys or personal data are shown.
 
 ## Files embedded in app.owl
 
