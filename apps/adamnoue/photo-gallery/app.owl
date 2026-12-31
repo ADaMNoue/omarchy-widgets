@@ -178,8 +178,8 @@ app "Photo Gallery" {
     }
   }
 
-  title: chooseFor != "" ? str.titleAdd : (viewIndex >= 0 ? str.titleView : (openAlbum == "" ? str.titleRoot : albumName))
-  back: chooseFor != "" || viewIndex >= 0 || openAlbum != ""
+  title: chooseFor != "" ? str.titleAdd : (viewPath != "" ? str.titleView : (openAlbum == "" ? str.titleRoot : albumName))
+  back: chooseFor != "" || viewPath != "" || openAlbum != ""
   onBack: {
     if chooseFor != "" {
       chooseFor = ""
@@ -195,8 +195,8 @@ app "Photo Gallery" {
       gestureMode = ""
     } else if showAlbumMenu {
       showAlbumMenu = false
-    } else if viewIndex >= 0 {
-      viewIndex = -1
+    } else if viewPath != "" {
+      viewPath = ""
     } else if selectMode {
       selectMode = false
       selected = []
@@ -239,7 +239,7 @@ app "Photo Gallery" {
   source gallerySync = cmd("""
     d="$HOME/.cache/photo-gallery"
     mkdir -p "$d"
-    if [ "$(cat "$d/.version" 2>/dev/null)" != "4" ]; then
+    if [ "$(cat "$d/.version" 2>/dev/null)" != "5" ]; then
       cat > "$d/photos-sync.py" <<'PHOTOS_SYNC_PY'
 #!/usr/bin/env python3
 '''Sync photos from Samsung Gallery (phone DCIM folder) into the "Фото" owl app.
@@ -454,11 +454,35 @@ def update_library(active_files, partial):
 
 
 def main():
-    def fail(reason):
-        print(json.dumps({"ok": False, "reason": reason, "count": 0, "added_count": 0, "removed_count": 0}))
-
     started = time.time()
     deadline = started + 150
+
+    def remaining_budgets():
+        left = max(2.0, started + 176 - time.time())
+        t = max(1.0, min(12.0, left * 0.6))
+        a = max(1.0, min(8.0, left - t))
+        return t, a
+
+    def run_helpers(thumbs_budget, atlas_budget):
+        helper_dir = Path(__file__).resolve().parent
+        for script, budget in (("photos-thumbs.py", thumbs_budget), ("photos-atlas.py", atlas_budget)):
+            helper = helper_dir / script
+            if not helper.is_file():
+                continue
+            try:
+                subprocess.run(
+                    [sys.executable, str(helper), str(DEST), "--budget", str(budget)],
+                    capture_output=True,
+                    timeout=budget + 5,
+                )
+            except Exception:
+                pass
+
+    def fail(reason):
+        if DEST.is_dir():
+            t_budget, a_budget = remaining_budgets()
+            run_helpers(t_budget, a_budget)
+        print(json.dumps({"ok": False, "reason": reason, "count": 0, "added_count": 0, "removed_count": 0}))
     batch_size = 8
     DEST.mkdir(parents=True, exist_ok=True)
     bases = find_bases()
@@ -631,6 +655,8 @@ def main():
 
     if partial or errors:
         save_progress({k: v for k, v in sources.items() if k in prev_sources or k in seen_paths}, True)
+        t_budget, a_budget = remaining_budgets()
+        run_helpers(t_budget, a_budget)
         print(json.dumps({
             "ok": True,
             "partial": True,
@@ -657,19 +683,8 @@ def main():
         removed.append("~/" + str(p.relative_to(Path.home())))
 
     save_progress(sources, False)
-
-    if added or removed:
-        helper_dir = Path(__file__).resolve().parent
-        for script in ("photos-thumbs.py", "photos-atlas.py"):
-            helper = helper_dir / script
-            try:
-                subprocess.run(
-                    [sys.executable, str(helper), str(DEST)],
-                    capture_output=True,
-                    timeout=120,
-                )
-            except Exception:
-                pass
+    t_budget, a_budget = remaining_budgets()
+    run_helpers(t_budget, a_budget)
 
     print(json.dumps({"ok": True, "partial": False, "folders": bases, "count": len(active_files), "added_count": len(added), "removed_count": len(removed)}, ensure_ascii=False))
 
@@ -679,9 +694,14 @@ if __name__ == "__main__":
 PHOTOS_SYNC_PY
       cat > "$d/photos-thumbs.py" <<'PHOTOS_THUMBS_PY'
 #!/usr/bin/env python3
-'''Generate WebP thumbnails, album-cover crops and EXIF-corrected display copies.'''
+'''Generate WebP thumbnails, album-cover crops and EXIF-corrected display copies.
+
+Runs in batches: each call handles what fits in its time/photo budget, and the
+next call continues with the photos that are still missing their previews.
+'''
 import os
 import sys
+import time
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -706,6 +726,22 @@ def save_webp(img: Image.Image, dst: Path, quality: int = 78) -> None:
     tmp = dst.with_name(dst.name + ".tmp")
     img.save(tmp, "WEBP", quality=quality, method=4)
     os.replace(tmp, dst)
+
+
+def needs_work(src: Path, thumbs: Path) -> bool:
+    thumb = thumbs / (src.name + ".webp")
+    display = thumbs / "display" / (src.name + ".webp")
+    covers = thumbs / "covers"
+    src_stamp = src.stat().st_mtime if src.exists() else 0
+    if not (thumb.exists() and thumb.stat().st_mtime >= src_stamp):
+        return True
+    if not (display.exists() and display.stat().st_mtime >= src_stamp):
+        return True
+    for name, _ in ALIGNS:
+        cover = covers / f"{src.name}-{name}.webp"
+        if not (cover.exists() and cover.stat().st_mtime >= src_stamp):
+            return True
+    return False
 
 
 def process(src: Path, thumbs: Path) -> None:
@@ -751,25 +787,57 @@ def process(src: Path, thumbs: Path) -> None:
                 pass
 
 
+def parse_args(argv):
+    dest = None
+    budget = 10.0
+    limit = 0
+    explicit = []
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--budget" and i + 1 < len(argv):
+            try:
+                budget = max(0.5, float(argv[i + 1]))
+            except Exception:
+                pass
+            i += 2
+        elif arg == "--limit" and i + 1 < len(argv):
+            try:
+                limit = max(0, int(argv[i + 1]))
+            except Exception:
+                pass
+            i += 2
+        elif dest is None:
+            dest = Path(arg).expanduser()
+            i += 1
+        else:
+            explicit.append(Path(arg).expanduser())
+            i += 1
+    return dest, budget, limit, explicit
+
+
 def main() -> None:
-    if len(sys.argv) < 2:
+    dest, budget, limit, explicit = parse_args(sys.argv[1:])
+    if dest is None or not dest.is_dir():
         return
-    dest = Path(sys.argv[1]).expanduser()
-    if not dest.is_dir():
-        return
+    deadline = time.monotonic() + budget
     thumbs = dest / "thumbs"
-    targets = []
-    if len(sys.argv) > 2:
-        for arg in sys.argv[2:]:
-            p = Path(arg).expanduser()
-            if p.is_file() and p.suffix.lower() in EXTS:
-                targets.append(p)
+    if explicit:
+        targets = [p for p in explicit if p.is_file() and p.suffix.lower() in EXTS]
     else:
-        for entry in dest.iterdir():
-            if entry.is_file() and entry.suffix.lower() in EXTS:
-                targets.append(entry)
+        targets = sorted(
+            p for p in dest.iterdir() if p.is_file() and p.suffix.lower() in EXTS
+        )
+    done = 0
     for src in targets:
+        if done >= limit and limit > 0:
+            break
+        if time.monotonic() >= deadline and done > 0:
+            break
+        if not needs_work(src, thumbs):
+            continue
         process(src, thumbs)
+        done += 1
 
 
 if __name__ == "__main__":
@@ -782,10 +850,15 @@ PHOTOS_THUMBS_PY
 The gallery draws every tile from a handful of atlas images instead of one
 image per photo, so the launcher's 64-image cache never drops scrolled-out
 thumbnails and scrolling back does not reload them.
+
+Sheets are built bucket by bucket within a time budget; unfinished buckets are
+continued on the next run (or rebuilt from the start if the library changed).
 '''
+import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -797,12 +870,62 @@ ROWS = 4
 PER = COLS * ROWS
 
 
+def library_signature(files):
+    h = hashlib.sha256()
+    for p in files:
+        h.update(p.name.encode("utf-8", "ignore"))
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def load_previous(out: Path, sig: str):
+    try:
+        data = json.loads(out.read_text())
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    if data.get("sig") != sig:
+        return None
+    items = data.get("items") if isinstance(data.get("items"), dict) else {}
+    built = data.get("built") if isinstance(data.get("built"), list) else []
+    return {"items": items, "built": set(int(x) for x in built if isinstance(x, int))}
+
+
+def save_atlas(out: Path, sig: str, items: dict, built: set, building: bool) -> None:
+    atlas = {
+        "cell": CELL,
+        "cols": COLS,
+        "rows": ROWS,
+        "items": items,
+        "sig": sig,
+        "built": sorted(built),
+        "building": building,
+    }
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_text(json.dumps(atlas, ensure_ascii=False, separators=(",", ":")))
+    os.replace(tmp, out)
+
+
 def main() -> None:
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    if not args:
         return
-    dest = Path(sys.argv[1]).expanduser()
+    dest = Path(args[0]).expanduser()
     if not dest.is_dir():
         return
+    budget = 8.0
+    i = 1
+    while i < len(args):
+        if args[i] == "--budget" and i + 1 < len(args):
+            try:
+                budget = max(0.5, float(args[i + 1]))
+            except Exception:
+                pass
+            i += 2
+        else:
+            i += 1
+    deadline = time.monotonic() + budget
     thumbs = dest / "thumbs"
     thumbs.mkdir(parents=True, exist_ok=True)
     home = Path.home()
@@ -814,10 +937,29 @@ def main() -> None:
     files = sorted(
         p for p in dest.iterdir() if p.is_file() and p.suffix.lower() in EXTS
     )
-    items = {}
-    used_sheets = set()
-    for bucket, start in enumerate(range(0, len(files), PER)):
+    sig = library_signature(files)
+    total_buckets = max(1, (len(files) + PER - 1) // PER) if files else 0
+    out = dest / ".atlas.json"
+    prev = load_previous(out, sig)
+    if prev is None:
+        items = {}
+        built = set()
+        # A new library layout: start fresh, old sheets are replaced as buckets finish.
+        save_atlas(out, sig, items, built, True)
+    else:
+        items = prev["items"]
+        built = prev["built"]
+
+    used_sheets = {f"atlas-{b}.webp" for b in built if b < total_buckets}
+    changed = False
+    for bucket in range(total_buckets):
+        if bucket in built:
+            continue
+        if time.monotonic() >= deadline and changed:
+            break
+        start = bucket * PER
         sheet = None
+        bucket_items = {}
         for j in range(start, min(start + PER, len(files))):
             src = files[j]
             n = j - start
@@ -841,32 +983,33 @@ def main() -> None:
             if sheet is None:
                 sheet = Image.new("RGB", (COLS * CELL, ROWS * CELL), (20, 20, 24))
             sheet.paste(cell, (col * CELL, row * CELL))
-            name = f"atlas-{bucket}.webp"
-            used_sheets.add(name)
-            items[f"{dest_rel}/{src.name}"] = {
-                "sheet": f"{dest_rel}/thumbs/{name}",
+            bucket_items[f"{dest_rel}/{src.name}"] = {
+                "sheet": f"{dest_rel}/thumbs/atlas-{bucket}.webp",
                 "col": col,
                 "row": row,
             }
         if sheet is not None:
-            out = thumbs / f"atlas-{bucket}.webp"
-            tmp = out.with_name(out.name + ".tmp")
+            sheet_out = thumbs / f"atlas-{bucket}.webp"
+            tmp = sheet_out.with_name(sheet_out.name + ".tmp")
             sheet.save(tmp, "WEBP", quality=82, method=4)
-            os.replace(tmp, out)
+            os.replace(tmp, sheet_out)
+            items.update(bucket_items)
+            used_sheets.add(f"atlas-{bucket}.webp")
+        built.add(bucket)
+        changed = True
+        save_atlas(out, sig, items, built, len(built) < total_buckets)
 
-    # Drop old atlas sheets that are no longer used.
-    for old in thumbs.glob("atlas-*.webp"):
-        if old.name not in used_sheets:
-            try:
-                old.unlink()
-            except OSError:
-                pass
-
-    atlas = {"cell": CELL, "cols": COLS, "rows": ROWS, "items": items}
-    out = dest / ".atlas.json"
-    tmp = out.with_name(out.name + ".tmp")
-    tmp.write_text(json.dumps(atlas, ensure_ascii=False, separators=(",", ":")))
-    os.replace(tmp, out)
+    complete = len(built) >= total_buckets
+    if complete:
+        # Drop old sheets that are no longer used.
+        for old in thumbs.glob("atlas-*.webp"):
+            if old.name not in used_sheets:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+    if changed or not complete:
+        save_atlas(out, sig, items, built, not complete)
 
 
 if __name__ == "__main__":
@@ -1143,6 +1286,7 @@ def cmd_page(args):
         size = max(1, int(args[3]))
     except Exception:
         size = 180
+    view_path = args[4] if len(args) > 4 else ""
     with locked():
         lib = load_locked()
     entries = lib["entries"]
@@ -1183,12 +1327,24 @@ def cmd_page(args):
         st["align"] = lib["aligns"].get(aid, "center")
 
     favs = [e for e in ordered if e.get("fav")]
+    view = None
+    if view_path:
+        for e in entries:
+            if e.get("path") == view_path:
+                view = {
+                    "path": e["path"],
+                    "album": e.get("album", ""),
+                    "fav": e.get("fav", False),
+                    "rot": e.get("rot", 0),
+                }
+                break
     pretty_json({
         "ok": True,
         "library_total": len(entries),
         "total": total,
         "page": page_no,
         "pages": pages,
+        "view": view,
         "items": [
             {
                 "path": e["path"],
@@ -1444,7 +1600,7 @@ def main():
 if __name__ == "__main__":
     main()
 PHOTOS_LIBRARY_PY
-      printf '%s' '4' > "$d/.version"
+      printf '%s' '5' > "$d/.version"
     fi
     python3 "$d/photos-sync.py"
   """) every 1m json timeout 180s
@@ -1462,7 +1618,7 @@ PHOTOS_LIBRARY_PY
   state sortNewest = true persist
 
   state openAlbum = "" persist
-  state viewIndex = -1
+  state viewPath = ""
   state viewList = []
   state draftAlbum = ""
   state targetAlbum = "" persist
@@ -1498,9 +1654,9 @@ PHOTOS_LIBRARY_PY
   source libPage = cmd("""
     d="$HOME/.cache/photo-gallery"
     if [ -f "$d/photos-library.py" ]; then
-      python3 "$d/photos-library.py" page ${int(photoPage)} ${sh(sortNewest ? "newest" : "oldest")} ${sh(chooseFor != "" ? "all" : (openAlbum == "" ? "all" : openAlbum))} 180
+      python3 "$d/photos-library.py" page ${int(photoPage)} ${sh(sortNewest ? "newest" : "oldest")} ${sh(chooseFor != "" ? "all" : (openAlbum == "" ? "all" : openAlbum))} 180 ${sh(viewPath)}
     else
-      echo '{"ok":false,"library_total":0,"total":0,"page":0,"pages":1,"items":[],"fav_count":0,"fav_cover":null,"albums":{}}'
+      echo '{"ok":false,"library_total":0,"total":0,"page":0,"pages":1,"items":[],"fav_count":0,"fav_cover":null,"albums":{},"view":null}'
     fi
   """) every 10s json timeout 20s
 
@@ -1509,7 +1665,7 @@ PHOTOS_LIBRARY_PY
     if old == null || value - old > 1.5 {
       tab = "albums"
       openAlbum = ""
-      viewIndex = -1
+      viewPath = ""
       viewList = []
       selectMode = false
       selected = []
@@ -1574,18 +1730,19 @@ PHOTOS_LIBRARY_PY
   let favCount = libPage != null && libPage.fav_count != null ? libPage.fav_count : 0
   let favCover = libPage != null ? libPage.fav_cover : null
   let openAlbumStat = get(libAlbums, openAlbum, null)
-  let currentPhoto = viewIndex >= 0 && viewIndex < len(pagePhotos) ? pagePhotos[viewIndex] : null
-  let currentAlbum = viewIndex >= 0 && viewIndex < len(pageAlbum) ? pageAlbum[viewIndex] : ""
+  let viewInfo = libPage != null && libPage.view != null ? libPage.view : null
+  let currentPhoto = viewPath != "" ? viewPath : null
+  let currentAlbum = viewInfo != null && viewInfo.album != null ? viewInfo.album : ""
   let currentAlbumObj = find(albums, a => a.id == currentAlbum)
   let currentAlbumName = currentAlbum == "" ? str.noAlbum : (currentAlbumObj == null ? str.albumFallback : currentAlbumObj.name)
-  let isFav = currentPhoto != null && viewIndex >= 0 && viewIndex < len(pageFav) && pageFav[viewIndex]
-  let viewPos = indexOf(viewList, viewIndex)
+  let isFav = viewInfo != null && viewInfo.fav == true
+  let viewPos = indexOf(viewList, viewPath)
   let viewTotal = len(viewList)
   let gridCellHeight = gridCols == 2 ? 158 : (gridCols == 4 ? 82 : 112)
   let chooseAlbumObj = find(albums, a => a.id == chooseFor)
   let chooseName = chooseAlbumObj == null ? str.albumFallback : chooseAlbumObj.name
-  let chooseList = range(len(pagePhotos)).filter(i => pageAlbum[i] != chooseFor)
-  let currentRotation = currentPhoto == null ? 0 : (viewIndex >= 0 && viewIndex < len(pageRots) ? pageRots[viewIndex] : 0)
+  let chooseList = range(len(pagePhotos)).filter(i => pageAlbum[i] != chooseFor).map(i => pagePhotos[i])
+  let currentRotation = currentPhoto == null ? 0 : (viewInfo != null ? num(viewInfo.rot ?? 0, 0) : 0)
   let currentDisplay = currentPhoto == null ? null : (startsWith(currentPhoto, "~/") ? replace(currentPhoto, "omalauncher-photos/", "omalauncher-photos/thumbs/display/") + ".webp" : currentPhoto)
   let panW = screenWidth ?? 400
   let panH = screenHeight ?? 800
@@ -1687,10 +1844,11 @@ PHOTOS_LIBRARY_PY
             border: 1
             borderColor: alpha(border, 0.6)
             onTap: {
-              if len(items) > 0 && len(selected) == len(items) { selected = [] }
-              else { selected = items }
+              let allPageSel = len(pagePhotos) > 0 && count(pagePhotos, p => contains(selected, p)) == len(pagePhotos)
+              if allPageSel { selected = selected.filter(p => !contains(pagePhotos, p)) }
+              else { selected = selected + pagePhotos.filter(p => !contains(selected, p)) }
             }
-            Text { text: len(items) > 0 && len(selected) == len(items) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            Text { text: len(pagePhotos) > 0 && count(pagePhotos, p => contains(selected, p)) == len(pagePhotos) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
           }
           Box {
             width: 88
@@ -1849,8 +2007,7 @@ PHOTOS_LIBRARY_PY
               border: 1
               borderColor: alpha(border, 0.6)
               onTap: {
-                let selPaths = selected.map(i => pagePhotos[i])
-                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson(selPaths))}")
+                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson(selected))}")
                 selectMode = false
                 selected = []
               }
@@ -1864,8 +2021,7 @@ PHOTOS_LIBRARY_PY
                 border: 1
                 borderColor: alpha(border, 0.6)
                 onTap: {
-                  let selPaths = selected.map(i => pagePhotos[i])
-                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson(selPaths))}")
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson(selected))}")
                   selectMode = false
                   selected = []
                 }
@@ -1884,8 +2040,7 @@ PHOTOS_LIBRARY_PY
                 border: 1
                 borderColor: alpha(border, 0.6)
                 onTap: {
-                  let selPaths = selected.map(i => pagePhotos[i])
-                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-fav false ${sh(toJson(selPaths))}")
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-fav false ${sh(toJson(selected))}")
                   selectMode = false
                   selected = []
                 }
@@ -1927,9 +2082,9 @@ PHOTOS_LIBRARY_PY
           lazy: true
           weight: 1
           for idx in items key idx {
-            let isSel = selectMode && any(selected, x => x == idx)
-            let favHere = pageFav[idx]
             let rawSrc = pagePhotos[idx]
+            let isSel = selectMode && contains(selected, rawSrc)
+            let favHere = pageFav[idx]
             let chosenCoverHere = openAlbumStat == null ? null : openAlbumStat.chosen
             let isChosenCover = coverMode && chosenCoverHere == rawSrc
             Box {
@@ -1941,10 +2096,10 @@ PHOTOS_LIBRARY_PY
                 if coverMode {
                   run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-cover ${sh(openAlbum)} ${sh(rawSrc)}")
                 } else if selectMode {
-                  selected = any(selected, x => x == idx) ? selected.filter(x => x != idx) : selected + [idx]
+                  selected = contains(selected, rawSrc) ? selected.filter(x => x != rawSrc) : selected + [rawSrc]
                 } else {
-                  viewList = items
-                  viewIndex = idx
+                  viewList = pagePhotos
+                  viewPath = rawSrc
                   showAlbumMenu = false
                   viewerFullscreen = false
                   dragX = 0
@@ -2069,15 +2224,15 @@ PHOTOS_LIBRARY_PY
             gap: 4
             lazy: true
             weight: 1
-            for idx in chooseList key idx {
-              let raw = pagePhotos[idx]
-              let isCh = any(chosen, x => x == idx)
+            for p in chooseList key p {
+              let raw = p
+              let isCh = contains(chosen, p)
               Box {
                 height: gridCellHeight
                 clip: true
                 radius: 10 * corners
                 background: alpha(border, 0.2)
-                onTap: { chosen = isCh ? chosen.filter(x => x != idx) : chosen + [idx] }
+                onTap: { chosen = isCh ? chosen.filter(x => x != p) : chosen + [p] }
                 Thumb { p: raw }
                 if isCh {
                   Box {
@@ -2118,8 +2273,7 @@ PHOTOS_LIBRARY_PY
             background: len(chosen) > 0 ? accent : alpha(accent, 0.35)
             onTap: {
               if len(chosen) > 0 {
-                let addPaths = chosen.map(i => pagePhotos[i])
-                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(chooseFor)} ${sh(toJson(addPaths))}")
+                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(chooseFor)} ${sh(toJson(chosen))}")
                 chooseFor = ""
                 chosen = []
                 selectMode = false
@@ -2130,7 +2284,7 @@ PHOTOS_LIBRARY_PY
           }
         }
       }
-    } else if viewIndex >= 0 {
+    } else if viewPath != "" {
       if viewerFullscreen {
         Box {
           fill: true
@@ -2185,7 +2339,7 @@ PHOTOS_LIBRARY_PY
                 let dx = lastFingerX - swipeStartX
                 if dx < -60 {
                   if viewPos >= 0 && viewPos < viewTotal - 1 {
-                    viewIndex = viewList[viewPos + 1]
+                    viewPath = viewList[viewPos + 1]
                     showAlbumMenu = false
                     zoom = 1
                     panX = 0
@@ -2193,7 +2347,7 @@ PHOTOS_LIBRARY_PY
                   }
                 } else if dx > 60 {
                   if viewPos > 0 {
-                    viewIndex = viewList[viewPos - 1]
+                    viewPath = viewList[viewPos - 1]
                     showAlbumMenu = false
                     zoom = 1
                     panX = 0
@@ -2284,10 +2438,10 @@ PHOTOS_LIBRARY_PY
             onDrag: dragX = dragX + dx
             onDragEnd: {
               if (dragX < -60 || vx < -600) && viewPos >= 0 && viewPos < viewTotal - 1 {
-                viewIndex = viewList[viewPos + 1]
+                viewPath = viewList[viewPos + 1]
                 showAlbumMenu = false
               } else if (dragX > 60 || vx > 600) && viewPos > 0 {
-                viewIndex = viewList[viewPos - 1]
+                viewPath = viewList[viewPos - 1]
                 showAlbumMenu = false
               }
               dragX = 0
@@ -2309,7 +2463,7 @@ PHOTOS_LIBRARY_PY
               border: 1
               borderColor: alpha(border, 0.45)
               onTap: {
-                if viewPos > 0 { viewIndex = viewList[viewPos - 1] }
+                if viewPos > 0 { viewPath = viewList[viewPos - 1] }
               }
               Text { text: "‹"; fontSize: 22; fontWeight: 700; color: viewPos > 0 ? foreground : alpha(muted, 0.4); align: center }
             }
@@ -2328,7 +2482,7 @@ PHOTOS_LIBRARY_PY
               border: 1
               borderColor: alpha(border, 0.45)
               onTap: {
-                if viewPos >= 0 && viewPos < viewTotal - 1 { viewIndex = viewList[viewPos + 1] }
+                if viewPos >= 0 && viewPos < viewTotal - 1 { viewPath = viewList[viewPos + 1] }
               }
               Text { text: "›"; fontSize: 22; fontWeight: 700; color: viewPos >= 0 && viewPos < viewTotal - 1 ? foreground : alpha(muted, 0.4); align: center }
             }
@@ -2374,7 +2528,7 @@ PHOTOS_LIBRARY_PY
                       run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson([currentPhoto]))}")
                     }
                     showAlbumMenu = false
-                    viewIndex = -1
+                    viewPath = ""
                     viewList = []
                   }
                   Text { text: str.noAlbum; fontSize: 11; fontWeight: currentAlbum == "" ? 700 : 500; color: currentAlbum == "" ? accent : foreground; align: center; maxLines: 1 }
@@ -2391,7 +2545,7 @@ PHOTOS_LIBRARY_PY
                         run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson([currentPhoto]))}")
                       }
                       showAlbumMenu = false
-                      viewIndex = -1
+                      viewPath = ""
                       viewList = []
                     }
                     Text { text: a.name; fontSize: 11; fontWeight: currentAlbum == a.id ? 700 : 500; color: currentAlbum == a.id ? accent : foreground; align: center; maxLines: 1 }
@@ -2427,7 +2581,7 @@ PHOTOS_LIBRARY_PY
               background: alpha(red, 0.12)
               onTap: {
                 if currentPhoto != null {
-                  confirmDelete = [viewIndex]
+                  confirmDelete = [currentPhoto]
                   deleteFromViewer = true
                 }
               }
@@ -2441,7 +2595,7 @@ PHOTOS_LIBRARY_PY
               border: 1
               borderColor: alpha(border, 0.55)
               onTap: {
-                viewIndex = -1
+                viewPath = ""
                 viewList = []
               }
               Text { text: str.close; fontSize: 12; fontWeight: 600; color: foreground; align: center }
@@ -2807,12 +2961,12 @@ PHOTOS_LIBRARY_PY
                 borderColor: red
                 background: alpha(red, 0.12)
                 onTap: {
-                  let dropPaths = confirmDelete.filter(i => i >= 0 && i < len(pagePhotos)).map(i => pagePhotos[i])
+                  let dropPaths = confirmDelete.filter(p => p != "" && p != null)
                   if len(dropPaths) > 0 {
                     run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" delete ${sh(toJson(dropPaths))}")
                   }
                   if deleteFromViewer {
-                    viewIndex = -1
+                    viewPath = ""
                     viewList = []
                     showAlbumMenu = false
                     deleteFromViewer = false
