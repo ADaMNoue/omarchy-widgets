@@ -2,7 +2,7 @@ app "Photo Gallery" {
   meta {
     owl: 31
     description: "Photo gallery: syncs phone DCIM and Pictures folders, favorites, albums, covers, rotation and a zoomable fullscreen viewer"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
   }
@@ -236,10 +236,15 @@ app "Photo Gallery" {
   // а скрипт отдаёт по одной странице (списки в OWL обрезаются на 1000).
   source atlas = file("~/.local/share/omalauncher-photos/.atlas.json") json
   source resumeClock = clock every 1s
+  // Every minute while there are photos or thumbnails left to do, then every 15 minutes.
+  state syncMore = true
+  on gallerySync { syncMore = gallerySync == null || gallerySync.ok != true || gallerySync.more == true }
+  source syncClock = clock every 1m
+  on syncClock { if syncMore { refresh(gallerySync) } }
   source gallerySync = cmd("""
     d="$HOME/.cache/photo-gallery"
     mkdir -p "$d"
-    if [ "$(cat "$d/.version" 2>/dev/null)" != "5" ]; then
+    if [ "$(cat "$d/.version" 2>/dev/null)" != "6" ]; then
       cat > "$d/photos-sync.py" <<'PHOTOS_SYNC_PY'
 #!/usr/bin/env python3
 '''Sync photos from Samsung Gallery (phone DCIM folder) into the "Фото" owl app.
@@ -285,7 +290,7 @@ def run_json(args, timeout=90):
         return None
 
 
-def find_bases():
+def find_bases(unreadable):
     folders = run_json(["folders"])
     if not isinstance(folders, list):
         return []
@@ -303,6 +308,7 @@ def find_bases():
             continue
         entries = run_json(["ls", name])
         if not isinstance(entries, list):
+            unreadable.append(name)
             continue
         for e in entries:
             if not isinstance(e, dict) or not e.get("dir"):
@@ -349,6 +355,12 @@ def walk_images(base):
                     }
                 )
     return files, unreadable
+
+
+def previews_of(name):
+    thumbs = DEST / "thumbs"
+    return [thumbs / (name + ".webp"), thumbs / "display" / (name + ".webp")] + [
+        thumbs / "covers" / f"{name}-{a}.webp" for a in ("top", "center", "bottom")]
 
 
 def sha256_file(path):
@@ -408,11 +420,24 @@ def _norm_lib_entry(item):
         rot = int(item.get("rot", 0)) % 360
     except Exception:
         rot = 0
-    return {"path": path, "album": album, "fav": item.get("fav") is True, "rot": rot}
+    return {"path": path, "album": album, "fav": item.get("fav") is True, "rot": rot, "at": _stamp(item.get("at"))}
 
 
-def update_library(active_files, partial):
-    active_paths = {"~/" + str((DEST / n).relative_to(Path.home())) for n in active_files}
+def _stamp(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def update_library(active_files, partial, sources):
+    # A photo deleted in the app while this runs is gone from the disk, so it doesn't come back as a blank tile.
+    prefix = "~/" + str(DEST.relative_to(Path.home())) + "/"
+    active_paths = {prefix + n for n in active_files if (DEST / n).is_file()}
+    taken = {}
+    for v in sources.values():
+        if isinstance(v, dict) and isinstance(v.get("file"), str):
+            taken[prefix + v["file"]] = _stamp(v.get("modified"))
     DEST.mkdir(parents=True, exist_ok=True)
     try:
         with open(LOCKFILE, "w") as lf:
@@ -436,7 +461,7 @@ def update_library(active_files, partial):
             covers = raw.get("covers") if isinstance(raw.get("covers"), dict) else {}
             aligns = raw.get("aligns") if isinstance(raw.get("aligns"), dict) else {}
             if partial:
-                kept = list(entries)
+                kept = [e for e in entries if not e["path"].startswith(prefix) or (DEST / e["path"][len(prefix):]).is_file()]
                 existing = {e["path"] for e in kept}
                 for path in sorted(active_paths - existing):
                     kept.append({"path": path, "album": "general", "fav": False, "rot": 0})
@@ -445,6 +470,8 @@ def update_library(active_files, partial):
                 existing = {e["path"] for e in kept}
                 for path in sorted(active_paths - existing):
                     kept.append({"path": path, "album": "general", "fav": False, "rot": 0})
+            for e in kept:
+                e["at"] = taken.get(e["path"]) or e.get("at", 0)
             lib = {"entries": kept, "covers": covers, "aligns": aligns}
             tmp = LIBRARY.with_name(LIBRARY.name + ".tmp")
             tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
@@ -465,18 +492,22 @@ def main():
 
     def run_helpers(thumbs_budget, atlas_budget):
         helper_dir = Path(__file__).resolve().parent
+        more = False
         for script, budget in (("photos-thumbs.py", thumbs_budget), ("photos-atlas.py", atlas_budget)):
             helper = helper_dir / script
             if not helper.is_file():
                 continue
             try:
-                subprocess.run(
+                done = subprocess.run(
                     [sys.executable, str(helper), str(DEST), "--budget", str(budget)],
                     capture_output=True,
+                    text=True,
                     timeout=budget + 5,
                 )
+                more = more or "more" in done.stdout
             except Exception:
-                pass
+                more = True
+        return more
 
     def fail(reason):
         if DEST.is_dir():
@@ -485,14 +516,14 @@ def main():
         print(json.dumps({"ok": False, "reason": reason, "count": 0, "added_count": 0, "removed_count": 0}))
     batch_size = 8
     DEST.mkdir(parents=True, exist_ok=True)
-    bases = find_bases()
+    unreadable = []
+    bases = find_bases(unreadable)
     if not bases:
         fail("no_dcim")
         return
 
     images = []
     seen_paths = set()
-    unreadable = []
     for base in bases:
         files, bad = walk_images(base)
         unreadable.extend(bad)
@@ -552,7 +583,7 @@ def main():
                 os.replace(tmp, MANIFEST)
         except Exception:
             pass
-        update_library(active_files, partial)
+        update_library(active_files, partial, sources_map)
         save_hashes(hmap)
 
     hmap = load_hashes()
@@ -656,10 +687,11 @@ def main():
     if partial or errors:
         save_progress({k: v for k, v in sources.items() if k in prev_sources or k in seen_paths}, True)
         t_budget, a_budget = remaining_budgets()
-        run_helpers(t_budget, a_budget)
+        more = run_helpers(t_budget, a_budget)
         print(json.dumps({
             "ok": True,
             "partial": True,
+            "more": more or partial,
             "folders": bases,
             "count": len(active_files),
             "added_count": len(added),
@@ -677,6 +709,8 @@ def main():
             p.unlink()
         except OSError:
             continue
+        for old in previews_of(p.name):
+            old.unlink(missing_ok=True)
         for h, n in list(hmap.items()):
             if n == p.name:
                 hmap.pop(h, None)
@@ -684,9 +718,9 @@ def main():
 
     save_progress(sources, False)
     t_budget, a_budget = remaining_budgets()
-    run_helpers(t_budget, a_budget)
+    more = run_helpers(t_budget, a_budget)
 
-    print(json.dumps({"ok": True, "partial": False, "folders": bases, "count": len(active_files), "added_count": len(added), "removed_count": len(removed)}, ensure_ascii=False))
+    print(json.dumps({"ok": True, "partial": False, "more": more, "folders": bases, "count": len(active_files), "added_count": len(added), "removed_count": len(removed)}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
@@ -832,10 +866,11 @@ def main() -> None:
     for src in targets:
         if done >= limit and limit > 0:
             break
-        if time.monotonic() >= deadline and done > 0:
-            break
         if not needs_work(src, thumbs):
             continue
+        if time.monotonic() >= deadline and done > 0:
+            print("more")
+            break
         process(src, thumbs)
         done += 1
 
@@ -1008,6 +1043,8 @@ def main() -> None:
                     old.unlink()
                 except OSError:
                     pass
+    if not complete:
+        print("more")
     if changed or not complete:
         save_atlas(out, sig, items, built, not complete)
 
@@ -1183,6 +1220,7 @@ def normalize_entry(e):
         "album": e.get("album") if isinstance(e.get("album"), str) else "general",
         "fav": e.get("fav") is True,
         "rot": rot,
+        "at": e.get("at") if isinstance(e.get("at"), int) else 0,
     }
 
 
@@ -1289,7 +1327,8 @@ def cmd_page(args):
     view_path = args[4] if len(args) > 4 else ""
     with locked():
         lib = load_locked()
-    entries = lib["entries"]
+    # By the date the photo was taken; ones without a date keep their order before them.
+    entries = sorted(lib["entries"], key=lambda e: e.get("at", 0))
     if album in ("all", ""):
         filtered = list(entries)
     elif album == "fav":
@@ -1455,6 +1494,11 @@ def cmd_delete(args):
                     target.unlink()
                 except OSError:
                     pass
+                # Its thumbnail, its large copy and its cover crops go with it.
+                thumbs = DEST / "thumbs"
+                for old in [thumbs / (target.name + ".webp"), thumbs / "display" / (target.name + ".webp")] + [
+                        thumbs / "covers" / f"{target.name}-{a}.webp" for a in ("top", "center", "bottom")]:
+                    old.unlink(missing_ok=True)
             drop.add(item)
         if drop:
             lib["entries"] = [e for e in lib["entries"] if e["path"] not in drop]
@@ -1600,10 +1644,10 @@ def main():
 if __name__ == "__main__":
     main()
 PHOTOS_LIBRARY_PY
-      printf '%s' '5' > "$d/.version"
+      printf '%s' '6' > "$d/.version"
     fi
     python3 "$d/photos-sync.py"
-  """) every 1m json timeout 180s
+  """) every 15m json timeout 180s
 
   state albums = [] persist
   state photoList = [] persist
@@ -1655,7 +1699,7 @@ PHOTOS_LIBRARY_PY
 
   // При каждом открытии/возврате в приложение всегда показываем «Альбомы».
   on resumeClock first {
-    if old == null || value - old > 1.5 {
+    if old == null || value - old > 5 {
       tab = "albums"
       openAlbum = ""
       viewPath = ""
@@ -1723,7 +1767,7 @@ PHOTOS_LIBRARY_PY
   let favCount = libPage != null && libPage.fav_count != null ? libPage.fav_count : 0
   let favCover = libPage != null ? libPage.fav_cover : null
   let openAlbumStat = get(libAlbums, openAlbum, null)
-  let viewInfo = libPage != null && libPage.view != null ? libPage.view : null
+  let viewInfo = libPage != null && libPage.view != null && libPage.view.path == viewPath ? libPage.view : null
   let currentPhoto = viewPath != "" ? viewPath : null
   let currentAlbum = viewInfo != null && viewInfo.album != null ? viewInfo.album : ""
   let currentAlbumObj = find(albums, a => a.id == currentAlbum)
