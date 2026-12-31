@@ -2208,6 +2208,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotvvlad-star/cascade": {
+      "name": "连锁方块",
+      "description": "移动并旋转下落的方块来消除整行。一次落下触发连锁消除，得分成倍增加。",
+      "source": {
+        "name": "Cascade",
+        "description": "Move and rotate falling blocks to clear rows. Chain clears in a single drop to multiply your score."
+      }
+    },
     "kotyarastih-droid/token-clock": {
       "name": "token 时钟",
       "description": "适用于 DeepSeek：余额、今天和本周的花费、这一分钟的 token 价格、距离便宜时段的计时，以及按 OpenCode 历史拆分的每日用量",

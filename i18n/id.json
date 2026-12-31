@@ -2208,6 +2208,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotvvlad-star/cascade": {
+      "name": "kaskade",
+      "description": "Geser dan putar balok yang jatuh untuk menghapus baris. Hapus beruntun dalam satu jatuhan untuk melipatgandakan skormu.",
+      "source": {
+        "name": "Cascade",
+        "description": "Move and rotate falling blocks to clear rows. Chain clears in a single drop to multiply your score."
+      }
+    },
     "kotyarastih-droid/token-clock": {
       "name": "jam token",
       "description": "Untuk DeepSeek: saldo dan biaya hari ini serta seminggu, harga token menit ini, timer ke jam yang lebih murah, dan minggu ini per hari, dibagi menurut riwayat OpenCode",

@@ -2208,6 +2208,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotvvlad-star/cascade": {
+      "name": "kaskade",
+      "description": "Bewege und drehe fallende Blöcke, um Reihen zu räumen. Löse mit einem einzigen Zug Kettenreaktionen aus, um deine Punkte zu vervielfachen.",
+      "source": {
+        "name": "Cascade",
+        "description": "Move and rotate falling blocks to clear rows. Chain clears in a single drop to multiply your score."
+      }
+    },
     "kotyarastih-droid/token-clock": {
       "name": "token-uhr",
       "description": "Für DeepSeek: Guthaben und was heute und die Woche gekostet haben, der Tokenpreis dieser Minute, ein Timer bis zu den günstigeren Stunden und die Woche Tag für Tag, aufgeteilt nach OpenCodes Verlauf",

@@ -2208,6 +2208,14 @@
         "description": "A checklist in the ODDFRAME style: sections as filter chips, tap a line to tick it off, × removes it, and new lines come from the input. Kept in the widget, no files."
       }
     },
+    "kotvvlad-star/cascade": {
+      "name": "kaskad",
+      "description": "Satırları temizlemek için düşen blokları taşı ve döndür. Tek bir düşüşte zincirleme temizleyerek puanını katla.",
+      "source": {
+        "name": "Cascade",
+        "description": "Move and rotate falling blocks to clear rows. Chain clears in a single drop to multiply your score."
+      }
+    },
     "kotyarastih-droid/token-clock": {
       "name": "token saati",
       "description": "DeepSeek için: bakiye ve bugünün ve haftanın maliyeti, bu dakikanın token fiyatı, ucuz saatlere kalan süre ve OpenCode geçmişine göre ayrılmış gün gün hafta",
