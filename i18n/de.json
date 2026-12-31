@@ -2880,6 +2880,14 @@
         "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
       }
     },
+    "mustansirabdullah/four-eyes": {
+      "name": "vier augenpaare",
+      "description": "Vier gemalte Augenpaare auf einer Seite. Jedes öffnet etwas in der Mitte: ein Terminal, einen Rechner mit Geld, Gewicht und Länge, Notizen oder deine Musik",
+      "source": {
+        "name": "four-eyes",
+        "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
     "mustansirabdullah/streak-wall": {
       "name": "streak-wand",
       "description": "Deine Duolingo-Serie als in eine Zellenwand geritzte Tage. Der heutige Strich ist gepunktet, bis die Lektion erledigt ist, und nach 20 Uhr wird die Wand weiß",

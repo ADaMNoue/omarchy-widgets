@@ -2880,6 +2880,14 @@
         "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
       }
     },
+    "mustansirabdullah/four-eyes": {
+      "name": "dört çift göz",
+      "description": "Tek sayfada dört çift boyalı göz. Her biri ortada bir şey açar: terminal, para, ağırlık ve uzunluk da çeviren hesap makinesi, notlar ya da müziğin",
+      "source": {
+        "name": "four-eyes",
+        "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
     "mustansirabdullah/streak-wall": {
       "name": "seri duvarı",
       "description": "Duolingo serin, hücre duvarına kazınmış günler olarak. Bugünün çiziği ders bitene kadar noktalı, duvar da saat 20.00’den sonra beyaza döner",

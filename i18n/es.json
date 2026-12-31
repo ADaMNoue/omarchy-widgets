@@ -2880,6 +2880,14 @@
         "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
       }
     },
+    "mustansirabdullah/four-eyes": {
+      "name": "cuatro miradas",
+      "description": "Cuatro pares de ojos pintados en una página. Cada uno abre algo en el centro: una terminal, una calculadora con dinero, peso y longitud, notas o tu música",
+      "source": {
+        "name": "four-eyes",
+        "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
     "mustansirabdullah/streak-wall": {
       "name": "muro de racha",
       "description": "Tu racha de Duolingo como días rayados en el muro de una celda. La raya de hoy va punteada hasta hacer la lección, y el muro se vuelve blanco después de las 20:00",

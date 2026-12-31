@@ -2880,6 +2880,14 @@
         "description": "A line from a film every hour, short, cold or funny, under its title on an inked band. 45 picked by hand, a tap brings the next"
       }
     },
+    "mustansirabdullah/four-eyes": {
+      "name": "四双眼睛",
+      "description": "一页上有四双画中的眼睛，每双都会在中间打开一样东西：终端、可换算货币、重量和长度的计算器、笔记，或你的音乐",
+      "source": {
+        "name": "four-eyes",
+        "description": "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
+      }
+    },
     "mustansirabdullah/streak-wall": {
       "name": "连胜墙",
       "description": "把你的 Duolingo 连胜刻成牢房墙上的一道道划痕。今天的划痕在完成课程前是虚线，晚上 8 点后墙面变白",
