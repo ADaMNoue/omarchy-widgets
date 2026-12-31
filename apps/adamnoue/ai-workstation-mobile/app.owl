@@ -2788,26 +2788,28 @@ button:disabled { opacity: .4; cursor: default; }
 .widget-panel .w-temp b { font-size: 15px; }
 .widget-panel .w-temp em { font-size: 12px; }
 .widget-tab {
-  position: absolute; top: -58px; width: 68px; height: 56px; padding: 0;
+  position: absolute; top: -58px;
+  left: calc(50% - 50vw + (100vw / var(--widget-tab-count, 7)) * var(--tab-index, 0));
+  width: calc(100vw / var(--widget-tab-count, 7));
+  height: 56px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--denim-limit, #3b5a86);
   background-image: url('/silk.svg'); background-size: 24px 24px; background-blend-mode: overlay;
-  color: #ffffff; border: 2px solid var(--panel-border, #d8e2f2); border-bottom: none;
-  border-radius: 12px 12px 0 0;
+  color: #ffffff; border: 2px solid var(--panel-border, #d8e2f2); border-bottom: none; border-right: none;
+  border-radius: 0;
   line-height: 1; white-space: nowrap;
   box-shadow: 0 -2px 6px rgba(0, 0, 0, .20);
   opacity: .94; cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: opacity .15s, filter .15s, background .15s, transform .12s;
 }
+.widget-tab.tab-first { border-radius: 12px 0 0 0; }
+.widget-tab.tab-last { border-right: 2px solid var(--panel-border, #d8e2f2); border-radius: 0 12px 0 0; }
+.widget-tab.tab-first.tab-last { border-radius: 12px 12px 0 0; }
 .widget-tab:hover { opacity: 1; filter: brightness(1.18); }
+body.widget-tab-reordering { cursor: grabbing; }
+.widget-tab.dragging { opacity: 1; filter: brightness(1.3); transform: translateY(-4px); z-index: 70; }
 .widget-tab-icon { display: block; font-size: 30px; line-height: 1; }
-.widget-panel-language .widget-tab { left: calc(50% - 221px); }
-.widget-panel-calculator .widget-tab { left: calc(50% - 157px); }
-.widget-panel-pr .widget-tab { left: calc(50% - 93px); }
-.widget-panel-time .widget-tab { left: calc(50% - 29px); }
-.widget-panel-weather .widget-tab { left: calc(50% + 35px); }
-.widget-panel-calendar .widget-tab { left: calc(50% + 99px); }
-.widget-panel-chart .widget-tab { left: calc(50% + 163px); }
-.widget-tab { width: 58px; }
 .pr-tab-badge {
   position: absolute; top: 4px; right: 5px;
   min-width: 16px; height: 16px; padding: 0 4px;
@@ -2872,17 +2874,10 @@ button:disabled { opacity: .4; cursor: default; }
 .dash-pr .dash-muted { padding: 10px 2px; }
 
 @media (max-width: 560px) {
-  .widget-tab { width: 44px; height: 54px; }
+  .widget-tab { height: 54px; }
   .widget-tab-icon { font-size: 23px; }
   .lang-tab-flag { width: 27px; height: 18px; }
-  .widget-panel-language .widget-tab { left: calc(50% - 160px); }
-  .widget-panel-calculator .widget-tab { left: calc(50% - 114px); }
-  .widget-panel-pr .widget-tab { left: calc(50% - 68px); }
-  .widget-panel-time .widget-tab { left: calc(50% - 22px); }
-  .widget-panel-weather .widget-tab { left: calc(50% + 24px); }
-  .widget-panel-calendar .widget-tab { left: calc(50% + 70px); }
-  .widget-panel-chart .widget-tab { left: calc(50% + 116px); }
-  .pr-tab-badge { top: 2px; right: 1px; min-width: 14px; height: 14px; line-height: 14px; font-size: 9px; padding: 0 3px; }
+  .pr-tab-badge { top: 2px; right: 2px; min-width: 14px; height: 14px; line-height: 14px; font-size: 9px; padding: 0 3px; }
   .calc-key { min-height: 40px; font-size: 17px; }
   .calc-display { min-height: 48px; }
 }
@@ -3975,12 +3970,6 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
   }
 
   function clockTime() {
-AIWS_EOF_APP_JS_1
-: > "$D/.install.3"
-""")
-        run("""D=/root/.local/share/ai-workstation-mobile
-while [ ! -f "$D/.install.3" ]; do sleep 0.1; done
-cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     return new Date().toLocaleTimeString(LOCALE, { hour12: false });
   }
 
@@ -4015,6 +4004,12 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
     const num = topicNumberMap().get(state.activeId);
     els.leftEdgeNum.textContent = num ? String(num) : '–';
     els.leftEdgeTab?.setAttribute('title', num ? `Показать/скрыть панель тем · тема №${num}` : 'Показать/скрыть панель тем');
+AIWS_EOF_APP_JS_1
+: > "$D/.install.3"
+""")
+        run("""D=/root/.local/share/ai-workstation-mobile
+while [ ! -f "$D/.install.3" ]; do sleep 0.1; done
+cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
   }
 
   function topicRowHtml(t, pinned = false, num = 0) {
@@ -5787,12 +5782,6 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
           state.activeModel = {
             providerID: data.activeModel.providerID,
             modelID: data.activeModel.modelID,
-AIWS_EOF_APP_JS_2
-: > "$D/.install.4"
-""")
-        run("""D=/root/.local/share/ai-workstation-mobile
-while [ ! -f "$D/.install.4" ]; do sleep 0.1; done
-cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
           };
         }
         if (Array.isArray(data.models)) {
@@ -5864,10 +5853,18 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
   els.leftEdgeTab.addEventListener('click', () => sideSetHidden(!els.app.classList.contains('sidebar-hidden')));
   els.bottomTopics?.addEventListener('click', () => sideSetHidden(!els.app.classList.contains('sidebar-hidden')));
   els.bottomInspector?.addEventListener('click', () => insSetHidden(!els.app.classList.contains('inspector-hidden')));
+AIWS_EOF_APP_JS_2
+: > "$D/.install.4"
+""")
+        run("""D=/root/.local/share/ai-workstation-mobile
+while [ ! -f "$D/.install.4" ]; do sleep 0.1; done
+cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
   els.bottomTop?.addEventListener('click', () => topSetHidden(!els.limitBar.classList.contains('hidden')));
   els.bottomDash?.addEventListener('click', () => dashSetHidden(!els.dashboardPanel.classList.contains('widgets-off')));
+  let suppressTabClick = false;
   document.querySelectorAll('.widget-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (suppressTabClick) return;
       if (!els.dashboardPanel || els.dashboardPanel.classList.contains('widgets-off')) return;
       const name = btn.dataset.widgetTab;
       const panel = btn.closest('.widget-panel');
@@ -6900,6 +6897,95 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
     el.style.width = (len + 1) + 'ch';
   }
 
+  /* ---------------- Widget tab ordering & drag ---------------- */
+  const WIDGET_TAB_ORDER_KEY = 'aiws-tab-order';
+  function getWidgetTabNames() {
+    return Array.from(document.querySelectorAll('.widget-panel'))
+      .map((p) => p.dataset.widgetPanel)
+      .filter(Boolean);
+  }
+  function getWidgetTabOrder() {
+    const names = getWidgetTabNames();
+    let saved = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(WIDGET_TAB_ORDER_KEY) || '[]');
+      if (Array.isArray(raw)) saved = raw;
+    } catch (_) {}
+    const order = saved.filter((n) => names.includes(n));
+    for (const n of names) if (!order.includes(n)) order.push(n);
+    return order;
+  }
+  function saveWidgetTabOrder(order) {
+    try { localStorage.setItem(WIDGET_TAB_ORDER_KEY, JSON.stringify(order)); } catch (_) {}
+  }
+  function applyWidgetTabOrder(order) {
+    const names = getWidgetTabNames();
+    const count = names.length || 1;
+    document.documentElement.style.setProperty('--widget-tab-count', String(count));
+    order.forEach((name, idx) => {
+      const panel = document.querySelector(`.widget-panel[data-widget-panel="${name}"]`);
+      const tab = panel?.querySelector('.widget-tab');
+      if (!tab) return;
+      tab.style.setProperty('--tab-index', String(idx));
+      tab.classList.toggle('tab-first', idx === 0);
+      tab.classList.toggle('tab-last', idx === count - 1);
+    });
+  }
+  function initWidgetTabDrag() {
+    applyWidgetTabOrder(getWidgetTabOrder());
+    const tabs = Array.from(document.querySelectorAll('.widget-tab'));
+    let drag = null;
+    tabs.forEach((tab) => {
+      const panel = tab.closest('.widget-panel');
+      const name = panel?.dataset.widgetPanel;
+      if (!name) return;
+      tab.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        drag = { tab, name, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, dragging: false };
+      });
+      tab.addEventListener('pointermove', (e) => {
+        if (!drag || drag.tab !== tab || e.pointerId !== drag.pointerId) return;
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        if (!drag.dragging && Math.hypot(dx, dy) > 7) {
+          drag.dragging = true;
+          tab.classList.add('dragging');
+          document.body.classList.add('widget-tab-reordering');
+          try { tab.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!drag.dragging) return;
+        e.preventDefault();
+        const current = getWidgetTabOrder();
+        const from = current.indexOf(drag.name);
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1;
+        const slot = Math.floor(Math.max(0, Math.min(0.999999, e.clientX / vw)) * current.length);
+        const target = Math.max(0, Math.min(current.length - 1, slot));
+        if (from >= 0 && target !== from) {
+          current.splice(from, 1);
+          current.splice(target, 0, drag.name);
+          applyWidgetTabOrder(current);
+          saveWidgetTabOrder(current);
+        }
+      });
+      const endDrag = (e) => {
+        if (!drag || drag.tab !== tab || (e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+        const wasDrag = drag.dragging;
+        drag = null;
+        tab.classList.remove('dragging');
+        document.body.classList.remove('widget-tab-reordering');
+        try {
+          if (e.pointerId !== undefined && tab.hasPointerCapture?.(e.pointerId)) tab.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        if (wasDrag) {
+          suppressTabClick = true;
+          setTimeout(() => { suppressTabClick = false; }, 350);
+        }
+      };
+      tab.addEventListener('pointerup', endDrag);
+      tab.addEventListener('pointercancel', endDrag);
+    });
+  }
+
   /* ---------------- Calculator ---------------- */
   function initCalculator() {
     const display = document.getElementById('calcDisplay');
@@ -7399,6 +7485,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
     loadSettings();
     loadAgents().then(() => { if (els.chatZoneAssistant?.querySelector('.welcome')) renderWelcome(); });
     $('sideSettingsBtn')?.addEventListener('click', openSettings);
+    initWidgetTabDrag();
     renderLanguageUi();
     initCalculator();
     initPrNotifications();
