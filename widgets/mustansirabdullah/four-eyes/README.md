@@ -4,8 +4,8 @@ A whole page. Tap a pair of eyes and what's in the middle changes:
 
 - **Lucifer**: a terminal, in tmux, so it goes on while it's hidden.
 - **The Desperate Man**: a calculator, with money, weight and length. Rates come from open.er-api.com, only with the money tab open.
-- **Girl with a Pearl Earring**: notes. Talk, copy, send to WhatsApp or delete. They stay on the phone.
-- **Medusa**: what's playing, its cover inked live. With nothing on, its buttons open Metrolist.
+- **Girl with a Pearl Earring**: notes. Talk, copy, share or delete. They stay on the phone.
+- **Medusa**: what's playing, its cover inked live.
 
 ## The eyes
 
