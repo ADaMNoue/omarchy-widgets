@@ -2,7 +2,7 @@ widget "four-eyes" {
   meta {
     owl: 31
     description: "Four pairs of painted eyes on one page. Each opens something in the middle: a terminal, a calculator with money, weight and length, notes, or your music"
-    version: "1.0.2"
+    version: "1.0.3"
     license: "MIT"
     category: "productivity"
   }
@@ -286,7 +286,7 @@ widget "four-eyes" {
     }
   }
 
-  component Unit(u, lit, first) {
+  component Unit(unit, lit, first) {
     Box {
       weight: 1
       height: 23.47 * u
@@ -298,9 +298,9 @@ widget "four-eyes" {
           let next = (from[tab] + 1) % len(list)
           if next == to[tab] { to = set(to, tab, from[tab]) }
           from = set(from, tab, next)
-        } else { to = set(to, tab, indexOf(units[tab], u)) }
+        } else { to = set(to, tab, indexOf(units[tab], unit)) }
       }
-      Text { text: lower(u); font: plain; fontSize: 18 * u; color: lit || first ? ink : soft; align: center; maxLines: 1 }
+      Text { text: lower(unit); font: plain; fontSize: 18 * u; color: lit || first ? ink : soft; align: center; maxLines: 1 }
     }
   }
 
@@ -322,9 +322,9 @@ widget "four-eyes" {
               height: 24.89 * u
               align: center
               gap: 5 * u
-              Unit { u: unitA; lit: false; first: true }
+              Unit { unit: unitA; lit: false; first: true }
               Text { text: "→"; font: mono; fontSize: 13 * u; color: soft; width: 14 * u; align: center }
-              for u in filter(units[tab], u => u != unitA) { Unit { u: u; lit: u == unitB; first: false } }
+              for other in filter(units[tab], o => o != unitA) { Unit { unit: other; lit: other == unitB; first: false } }
             }
           }
           Text { text: sum != "" ? sum : single && tab == 0 ? "" : shown; font: plain; fontSize: (tab > 0 ? 17 : 20) * u; color: soft; align: end; fill: width; maxLines: 1 }
