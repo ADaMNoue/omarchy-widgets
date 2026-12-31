@@ -2880,6 +2880,14 @@
         "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
       }
     },
+    "mustansirabdullah/fallen-angel": {
+      "name": "malaikat jatuh",
+      "description": "Lucifer karya Gustave Doré dalam gelap, hanya tepi sayapnya yang menangkap cahaya. Ketuk untuk satu sambaran petir yang memperlihatkan seluruh sosoknya",
+      "source": {
+        "name": "fallen-angel",
+        "description": "Gustave Doré's Lucifer in the dark, with only the edges of his wings catching light. Tap for one strike of lightning that shows all of him"
+      }
+    },
     "mustansirabdullah/film-a-day": {
       "name": "satu film sehari",
       "description": "Satu film sehari dalam tinta hitam putih, ketuk untuk berikutnya. Diawali lima film bisu klasik; tambahkan nama Letterboxd-mu untuk melihat poster film yang kamu catat",

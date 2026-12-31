@@ -2880,6 +2880,14 @@
         "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
       }
     },
+    "mustansirabdullah/fallen-angel": {
+      "name": "gefallener engel",
+      "description": "Gustave Dorés Luzifer im Dunkeln, nur die Ränder seiner Flügel fangen Licht. Tippe für einen einzelnen Blitz, der ihn ganz zeigt",
+      "source": {
+        "name": "fallen-angel",
+        "description": "Gustave Doré's Lucifer in the dark, with only the edges of his wings catching light. Tap for one strike of lightning that shows all of him"
+      }
+    },
     "mustansirabdullah/film-a-day": {
       "name": "ein film am tag",
       "description": "Jeden Tag ein Film in schwarzweißer Tusche, ein Tipp zeigt den nächsten. Beginnt mit fünf Stummfilmklassikern; mit deinem Letterboxd-Namen zeigt es die Poster deiner geloggten Filme",

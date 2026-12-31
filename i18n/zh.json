@@ -2880,6 +2880,14 @@
         "description": "Downtown Dubai at night round the Burj Khalifa, drawn only from its lights, with the clock on top. Double tap to lock it, then turn it with a finger and pinch to zoom"
       }
     },
+    "mustansirabdullah/fallen-angel": {
+      "name": "堕落天使",
+      "description": "古斯塔夫·多雷笔下的路西法隐于黑暗，只有双翼边缘映着微光。轻点一下，一道闪电照亮他的全身",
+      "source": {
+        "name": "fallen-angel",
+        "description": "Gustave Doré's Lucifer in the dark, with only the edges of his wings catching light. Tap for one strike of lightning that shows all of him"
+      }
+    },
     "mustansirabdullah/film-a-day": {
       "name": "每日一片",
       "description": "每天一部黑白水墨风格的电影，点按看下一部。先从五部默片经典开始；填上你的 Letterboxd 用户名，就会画出你记录过的电影海报",
