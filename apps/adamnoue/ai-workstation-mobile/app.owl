@@ -2789,23 +2789,19 @@ button:disabled { opacity: .4; cursor: default; }
 .widget-panel .w-temp em { font-size: 12px; }
 .widget-tab {
   position: absolute; top: -58px;
-  left: calc(50% - 50vw + (100vw / var(--widget-tab-count, 7)) * var(--tab-index, 0));
-  width: calc(100vw / var(--widget-tab-count, 7));
+  left: 50%; width: 58px;
   height: 56px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--denim-limit, #3b5a86);
   background-image: url('/silk.svg'); background-size: 24px 24px; background-blend-mode: overlay;
-  color: #ffffff; border: 2px solid var(--panel-border, #d8e2f2); border-bottom: none; border-right: none;
-  border-radius: 0;
+  color: #ffffff; border: 2px solid var(--panel-border, #d8e2f2); border-bottom: none;
+  border-radius: 12px 12px 0 0;
   line-height: 1; white-space: nowrap;
   box-shadow: 0 -2px 6px rgba(0, 0, 0, .20);
   opacity: .94; cursor: pointer;
   touch-action: none; user-select: none; -webkit-user-select: none;
   transition: opacity .15s, filter .15s, background .15s, transform .12s;
 }
-.widget-tab.tab-first { border-radius: 12px 0 0 0; }
-.widget-tab.tab-last { border-right: 2px solid var(--panel-border, #d8e2f2); border-radius: 0 12px 0 0; }
-.widget-tab.tab-first.tab-last { border-radius: 12px 12px 0 0; }
 .widget-tab:hover { opacity: 1; filter: brightness(1.18); }
 body.widget-tab-reordering { cursor: grabbing; }
 .widget-tab.dragging { opacity: 1; filter: brightness(1.3); transform: translateY(-4px); z-index: 70; }
@@ -4004,16 +4000,16 @@ cat > "$D/app.js" <<'AIWS_EOF_APP_JS_1'
     const num = topicNumberMap().get(state.activeId);
     els.leftEdgeNum.textContent = num ? String(num) : '–';
     els.leftEdgeTab?.setAttribute('title', num ? `Показать/скрыть панель тем · тема №${num}` : 'Показать/скрыть панель тем');
+  }
+
+  function topicRowHtml(t, pinned = false, num = 0) {
+    const title = short(t.title || 'Без названия', 80);
 AIWS_EOF_APP_JS_1
 : > "$D/.install.3"
 """)
         run("""D=/root/.local/share/ai-workstation-mobile
 while [ ! -f "$D/.install.3" ]; do sleep 0.1; done
 cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
-  }
-
-  function topicRowHtml(t, pinned = false, num = 0) {
-    const title = short(t.title || 'Без названия', 80);
     let time = topicTime(t.time?.updated || t.time?.created);
     if (pinned) {
       const now = new Date();
@@ -5853,15 +5849,15 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_2'
   els.leftEdgeTab.addEventListener('click', () => sideSetHidden(!els.app.classList.contains('sidebar-hidden')));
   els.bottomTopics?.addEventListener('click', () => sideSetHidden(!els.app.classList.contains('sidebar-hidden')));
   els.bottomInspector?.addEventListener('click', () => insSetHidden(!els.app.classList.contains('inspector-hidden')));
+  els.bottomTop?.addEventListener('click', () => topSetHidden(!els.limitBar.classList.contains('hidden')));
+  els.bottomDash?.addEventListener('click', () => dashSetHidden(!els.dashboardPanel.classList.contains('widgets-off')));
+  let suppressTabClick = false;
 AIWS_EOF_APP_JS_2
 : > "$D/.install.4"
 """)
         run("""D=/root/.local/share/ai-workstation-mobile
 while [ ! -f "$D/.install.4" ]; do sleep 0.1; done
 cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
-  els.bottomTop?.addEventListener('click', () => topSetHidden(!els.limitBar.classList.contains('hidden')));
-  els.bottomDash?.addEventListener('click', () => dashSetHidden(!els.dashboardPanel.classList.contains('widgets-off')));
-  let suppressTabClick = false;
   document.querySelectorAll('.widget-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (suppressTabClick) return;
@@ -6919,20 +6915,27 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
     try { localStorage.setItem(WIDGET_TAB_ORDER_KEY, JSON.stringify(order)); } catch (_) {}
   }
   function applyWidgetTabOrder(order) {
-    const names = getWidgetTabNames();
-    const count = names.length || 1;
-    document.documentElement.style.setProperty('--widget-tab-count', String(count));
+    const count = order.length || 1;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const margin = 3 * 96 / 25.4; // 3 mm from each screen edge
+    const gap = vw <= 560 ? 2 : 6;
+    const rowWidth = Math.max(0, Math.min(vw - margin * 2, 442));
+    const tabWidth = Math.max(32, (rowWidth - gap * (count - 1)) / count);
+    const step = tabWidth + gap;
     order.forEach((name, idx) => {
       const panel = document.querySelector(`.widget-panel[data-widget-panel="${name}"]`);
       const tab = panel?.querySelector('.widget-tab');
       if (!tab) return;
       tab.style.setProperty('--tab-index', String(idx));
+      tab.style.left = `calc(50% - ${rowWidth / 2}px + ${idx * step}px)`;
+      tab.style.width = `${tabWidth}px`;
       tab.classList.toggle('tab-first', idx === 0);
       tab.classList.toggle('tab-last', idx === count - 1);
     });
   }
   function initWidgetTabDrag() {
     applyWidgetTabOrder(getWidgetTabOrder());
+    window.addEventListener('resize', () => applyWidgetTabOrder(getWidgetTabOrder()));
     const tabs = Array.from(document.querySelectorAll('.widget-tab'));
     let drag = null;
     tabs.forEach((tab) => {
@@ -6957,9 +6960,16 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_3'
         e.preventDefault();
         const current = getWidgetTabOrder();
         const from = current.indexOf(drag.name);
-        const vw = window.innerWidth || document.documentElement.clientWidth || 1;
-        const slot = Math.floor(Math.max(0, Math.min(0.999999, e.clientX / vw)) * current.length);
-        const target = Math.max(0, Math.min(current.length - 1, slot));
+        let target = from;
+        let best = Infinity;
+        current.forEach((name, idx) => {
+          const other = document.querySelector(`.widget-panel[data-widget-panel="${name}"] .widget-tab`);
+          if (!other) return;
+          const rect = other.getBoundingClientRect();
+          const center = (rect.left + rect.right) / 2;
+          const dist = Math.abs(e.clientX - center);
+          if (dist < best) { best = dist; target = idx; }
+        });
         if (from >= 0 && target !== from) {
           current.splice(from, 1);
           current.splice(target, 0, drag.name);
