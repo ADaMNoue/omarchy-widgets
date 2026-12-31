@@ -3,10 +3,14 @@
 Mobile client for the [OpenCode](https://github.com/SimonSchubert/omalauncher) AI agent for Omalauncher.
 
 AI WorkStation Mobile runs a small local server on `127.0.0.1:8741` and opens a Chromium window with
-chats, topics, tool activity, usage limits and home-screen widgets. The OWL app is a launcher and
-installer for that Linux application: it checks whether the app is installed, can install or update
-it from https://github.com/ADaMNoue/ai-workstation-mobile, opens it, and links to the repository and
-DonationAlerts.
+chats, topics, tool activity, usage limits and home-screen widgets. The OWL app is a self-contained
+launcher/installer: its Install/Update action writes the readable server and web page files embedded
+in `app.owl` to `/root/.local/share/ai-workstation-mobile`, and the Open action starts the app. It
+also links to https://github.com/ADaMNoue/ai-workstation-mobile and DonationAlerts.
+
+The embedded install command only writes the readable files included in `app.owl` locally; it does not
+download or run anything from the network. Marking the local `run.sh`/`server.py` executable and
+restarting the local server if it is already running are the only permission/process steps.
 
 ## Features
 
@@ -16,12 +20,13 @@ DonationAlerts.
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
 - Dashboard: clock, weather, calendar tasks and Binance crypto chart.
 - Themes, fonts, panel appearance and connection settings (OpenCode or OpenAI-compatible API).
-- Built-in donation link and QR code in settings and sidebar.
+- Built-in donation link and SVG QR code in settings and sidebar.
+- Automatic local OpenCode service startup, connection recovery and crash-restarting Chromium wrapper.
 
 ## Requirements
 
 - Omalauncher Linux (Arch Linux ARM under proot).
-- `python`, `curl`, `git`, `chromium` (declared in `requires`).
+- `python`, `curl`, `chromium` (declared in `requires`).
 - OpenCode installed and its background service running for full chat functionality.
 
 ## Important: Russian keyboard input and Chromium for Testing 161
@@ -44,4 +49,13 @@ With Chromium for Testing 161 Russian input from the system keyboard works norma
 
 ## Interface languages
 
-All visible text is localized in `strings`: English is the default set, Russian is included.
+All visible OWL app text is localized in `strings`: English is the default set, Russian is included.
+The preview screenshot shows the client UI in English with sample chats and a hidden balance; no API
+keys or personal data are shown.
+
+## Files embedded in app.owl
+
+- `server.py` — local HTTP server and OpenCode API proxy.
+- `run.sh` — starts the server and Chromium window.
+- `index.html`, `style.css`, `app.js` — the client web page and UI.
+- `icon.svg`, `icon-user.svg`, `silk.svg`, `donationalerts-qr.svg`, `chrome-for-testing-config.json` — assets and config.
