@@ -16,7 +16,7 @@ restarting the local server if it is already running are the only permission/pro
 
 - Chats and topics with streaming answers, forms, permissions and stop button.
 - Activity panel ("Ход работы") with reasoning, tool calls and events.
-- Top limit bar: active model selector, DeepSeek balance in rubles, daily and weekly spend.
+- Top limit bar: active model selector, DeepSeek balance and daily/weekly spend converted to the currency of the selected language (Russian ₽ RUB, English $ USD, German/French € EUR, Japanese ¥ JPY, Chinese ¥ CNY).
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
 - Dashboard: clock, weather, calendar tasks and Binance crypto chart.
 - Themes, fonts, panel appearance and OpenCode connection diagnostics (OpenCode is the only supported backend).
