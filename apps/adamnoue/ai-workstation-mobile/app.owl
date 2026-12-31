@@ -1092,7 +1092,7 @@ service_ready() {
 
 if ! service_ready "$(service_url)"; then
   # Do not make the window wait for OpenCode: server.py also starts it on demand.
-  ( timeout 8 "$OPENCODE_BIN" service start >/dev/null 2>&1 || true ) &
+  ( timeout 8 "$OPENCODE_BIN" service start >/dev/null 2>&1 || true ) 9>&- &
 fi
 
 # Start local chat server if needed (or restart it if it is not answering).
@@ -1116,7 +1116,7 @@ if ! ping_ok; then
     # keep the old log for debugging instead of growing a single file forever
     tail -n 200 "$DIR/server.log" > "$DIR/server.log.old" 2>/dev/null || true
   fi
-  nohup python3 "$DIR/server.py" >"$DIR/server.log" 2>&1 &
+  nohup python3 "$DIR/server.py" >"$DIR/server.log" 2>&1 9>&- &
   for i in $(seq 1 30); do
     if ping_ok; then break; fi
     sleep 0.2
