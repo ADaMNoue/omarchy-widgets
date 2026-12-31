@@ -1368,3 +1368,13 @@
 {"a": "aikudev/pyide", "b": "simonschubert/hn", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "B", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 0.5, "useful": 0.0}
 {"a": "aikudev/pyide", "b": "simonschubert/pixel-cafe", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
 {"a": "aikudev/pyide", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 63, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "adamnoue/photo-gallery", "b": "brunozer0/cinearchive", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "dgtwt/media-center-remote", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "tie", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.25, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "jcenters/tv-remote", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "nikitaseroun-ux/now-playing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "avilbopalia/lucid", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "jaquesbody/scribio", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "simonschubert/couch", "ab": {"looks": "B", "useful": "B"}, "ba": {"looks": "A", "useful": "A"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 0.0}
+{"a": "adamnoue/photo-gallery", "b": "simonschubert/climbing", "ab": {"looks": "A", "useful": "A"}, "ba": {"looks": "B", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 1.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "phoenixbyrd/irc", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
+{"a": "adamnoue/photo-gallery", "b": "simonschubert/skyline-bay", "ab": {"looks": "B", "useful": "A"}, "ba": {"looks": "A", "useful": "B"}, "round": 64, "model": "claude-sonnet", "looks": 0.0, "useful": 1.0}
