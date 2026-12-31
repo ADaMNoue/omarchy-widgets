@@ -1,0 +1,2980 @@
+app "Photo Gallery" {
+  meta {
+    owl: 31
+    description: "Photo gallery: syncs phone DCIM and Pictures folders, favorites, albums, covers, rotation and a zoomable fullscreen viewer"
+    version: "1.0"
+    license: "MIT"
+    category: "media"
+  }
+
+  requires { pacman: ["python", "python-pillow", "jq", "coreutils"] }
+
+  strings {
+    en {
+      titleRoot: "Photo Gallery"
+      titleAdd: "Add to album"
+      titleView: "View"
+      albumFallback: "Album"
+      allPhotos: "All photos"
+      favorites: "Favorites"
+      noAlbum: "No album"
+      generalAlbum: "General"
+      empty: "empty"
+      selectedCount: n => n == 1 ? "1 selected" : "${n} selected"
+      deselect: "Deselect"
+      all: "All"
+      done: "Done"
+      select: "Select"
+      refresh: "⟳ Refresh"
+      add: "＋ Add"
+      syncNeedPictures: "Gallery sync: allow the launcher the Pictures folder too (tap)"
+      syncNeedDcimPictures: "Gallery sync: allow the launcher the DCIM and Pictures folders (tap)"
+      syncFailed: "Gallery sync failed (tap for settings)"
+      syncNeedPicturesShort: "Gallery sync: allow the Pictures folder too (tap)"
+      syncNeedDcimPicturesShort: "Gallery sync: allow the DCIM and Pictures folders (tap)"
+      cover: "Cover"
+      crop: "Crop:"
+      alignTop: "Top"
+      alignCenter: "Center"
+      alignBottom: "Bottom"
+      coverHint: "Choose cover and crop"
+      coverTap: "Tap a photo to make it the album cover"
+      moveToAlbum: "Move selected to album:"
+      removeFromFavorites: "Remove from favorites"
+      delete: "Delete"
+      emptyFavTitle: "No favorites yet"
+      emptyFavText: "Open a photo and tap “Add to favorites”"
+      emptyPhotosTitle: "No photos yet"
+      emptyPhotosText: "Tap “＋ Add” to choose photos on the phone"
+      emptyAlbumTitle: "No photos in this album yet"
+      emptyAlbumText: "Tap “＋ Add” to choose photos on the phone"
+      coverBadge: "Cover"
+      albumTitle: name => "Album “${name}”"
+      alreadyAddedHidden: "Photos already in this album are hidden"
+      allAlreadyInAlbum: "All photos are already in this album"
+      newPhotosInGeneral: "New photos from Gallery will appear in “General” automatically."
+      cancel: "Cancel"
+      addCount: n => "Add (${n})"
+      inFavorites: "♥ In favorites"
+      addToFavorites: "♡ Add to favorites"
+      photo: "Photo"
+      inAlbum: name => "Album: ${name}"
+      share: "Share"
+      close: "Close"
+      tabPhotos: "Photos"
+      tabAlbums: "Albums"
+      tabSettings: "Settings"
+      albumNamePlaceholder: "Album name"
+      create: "Create"
+      albumsTitle: "Albums"
+      order: "Order"
+      reorderHint: "Reorder albums with ← →"
+      createAlbumHint: "Create an album in the field above, open it and tap “＋ Add” — you can select many photos at once."
+      syncTitle: "Sync with Gallery"
+      checkingAccess: "Checking access…"
+      syncOk: n => "Photos from DCIM and Pictures are synced · ${n} photos"
+      syncNeedPicturesDetail: "Pictures folder access is needed (Launcher settings › permissions › phone folders)"
+      syncNeedDcimPicturesDetail: "Access to DCIM and Pictures folders is needed (Launcher settings › permissions › phone folders)"
+      openLauncherSettings: "Open launcher settings"
+      gridColumns: "Grid columns"
+      gridColumnsHint: n => "Album previews and photo grid will use ${n} columns."
+      sorting: "Sorting"
+      newestFirst: "Newest first"
+      oldestFirst: "Oldest first"
+      library: "Library"
+      photos: "Photos"
+      albumsCount: "Albums"
+      inFavoritesCount: "Favorites"
+      removeDuplicates: "Remove duplicates"
+      storageNote: "Photos are stored in ~/.local/share/omalauncher-photos. Appearance follows the Omalauncher theme and fonts."
+      deleteConfirmTitle: "Delete photos?"
+      deleteConfirmText: n => n == 1 ? "Delete the selected photo? It will also be remembered so sync does not bring it back." : "Delete ${n} selected photos? They will also be remembered so sync does not bring them back."
+      pageInfo: (p, total, n) => "Page ${p}/${total} · ${n} photos"
+      prevPage: "‹ Back"
+      nextPage: "Next ›"
+    }
+    ru {
+      titleRoot: "Фото Галерея"
+      titleAdd: "Добавить в альбом"
+      titleView: "Просмотр"
+      albumFallback: "Альбом"
+      allPhotos: "Все фото"
+      favorites: "Избранное"
+      noAlbum: "Без альбома"
+      generalAlbum: "Общий"
+      empty: "пусто"
+      selectedCount: n => "${n} выбрано"
+      deselect: "Снять"
+      all: "Все"
+      done: "Готово"
+      select: "Выбрать"
+      refresh: "⟳ Обновить"
+      add: "＋ Добавить"
+      syncNeedPictures: "Синхронизация с Gallery: разрешите лаунчеру ещё папку Pictures (нажмите)"
+      syncNeedDcimPictures: "Синхронизация с Gallery: разрешите лаунчеру папки DCIM и Pictures (нажмите)"
+      syncFailed: "Синхронизация с Gallery не удалась (нажмите для настроек)"
+      syncNeedPicturesShort: "Синхронизация с Gallery: разрешите ещё папку Pictures (нажмите)"
+      syncNeedDcimPicturesShort: "Синхронизация с Gallery: разрешите папки DCIM и Pictures (нажмите)"
+      cover: "Обложка"
+      crop: "Обрезка:"
+      alignTop: "Верх"
+      alignCenter: "Центр"
+      alignBottom: "Низ"
+      coverHint: "Выбор обложки и обрезки"
+      coverTap: "Нажмите на фото — оно станет обложкой альбома"
+      moveToAlbum: "Переместить выбранные в альбом:"
+      removeFromFavorites: "Из избранного"
+      delete: "Удалить"
+      emptyFavTitle: "В избранном пока пусто"
+      emptyFavText: "Откройте фото и нажмите «В избранное»"
+      emptyPhotosTitle: "Фото пока нет"
+      emptyPhotosText: "Нажмите «＋ Добавить», чтобы выбрать фото на телефоне"
+      emptyAlbumTitle: "В этом альбоме пока нет фото"
+      emptyAlbumText: "Нажмите «＋ Добавить», чтобы выбрать фото на телефоне"
+      coverBadge: "Обложка"
+      albumTitle: name => "Альбом «${name}»"
+      alreadyAddedHidden: "Уже добавленные в этот альбом скрыты"
+      allAlreadyInAlbum: "Все фото уже в этом альбоме"
+      newPhotosInGeneral: "Новые фото из Gallery автоматически появятся в «Общем»."
+      cancel: "Отмена"
+      addCount: n => "Добавить (${n})"
+      inFavorites: "♥ В избранном"
+      addToFavorites: "♡ В избранное"
+      photo: "Фото"
+      inAlbum: name => "В альбом: ${name}"
+      share: "Поделиться"
+      close: "Закрыть"
+      tabPhotos: "Фото"
+      tabAlbums: "Альбомы"
+      tabSettings: "Настройки"
+      albumNamePlaceholder: "Название альбома"
+      create: "Создать"
+      albumsTitle: "Альбомы"
+      order: "Порядок"
+      reorderHint: "Меняйте альбомы местами стрелками ← →"
+      createAlbumHint: "Создайте альбом в поле выше, откройте его и нажмите «＋ Добавить» — можно выбрать сразу много фото."
+      syncTitle: "Синхронизация с Gallery"
+      checkingAccess: "Проверка доступа…"
+      syncOk: n => "Фото из DCIM и Pictures синхронизируются · ${n} фото"
+      syncNeedPicturesDetail: "Нужен доступ к папке Pictures (Настройки лаунчера › разрешения › телефонные папки)"
+      syncNeedDcimPicturesDetail: "Нужен доступ к папкам DCIM и Pictures (Настройки лаунчера › разрешения › телефонные папки)"
+      openLauncherSettings: "Открыть настройки лаунчера"
+      gridColumns: "Колонок в сетке"
+      gridColumnsHint: n => "Превью альбомов и сетка фото будут в ${n} колонки."
+      sorting: "Сортировка"
+      newestFirst: "Сначала новые"
+      oldestFirst: "Сначала старые"
+      library: "Библиотека"
+      photos: "Фото"
+      albumsCount: "Альбомов"
+      inFavoritesCount: "В избранном"
+      removeDuplicates: "Убрать дубликаты"
+      storageNote: "Фото хранятся в ~/.local/share/omalauncher-photos. Оформление следует теме и шрифтам Omalauncher."
+      deleteConfirmTitle: "Удалить фото?"
+      deleteConfirmText: n => n == 1 ? "Удалить выбранное фото? Оно также запомнится, чтобы синхронизация не вернула его обратно." : "Удалить выбранные фото (${n})? Они также запомнятся, чтобы синхронизация не вернула их обратно."
+      pageInfo: (p, total, n) => "Стр. ${p}/${total} · ${n} фото"
+      prevPage: "‹ Назад"
+      nextPage: "Вперёд ›"
+    }
+  }
+
+  title: chooseFor != "" ? str.titleAdd : (viewPath != "" ? str.titleView : (openAlbum == "" ? str.titleRoot : albumName))
+  back: chooseFor != "" || viewPath != "" || openAlbum != ""
+  onBack: {
+    if chooseFor != "" {
+      chooseFor = ""
+      chosen = []
+    } else if viewerFullscreen {
+      viewerFullscreen = false
+      zoom = 1
+      panX = 0
+      panY = 0
+      fingers = []
+      pinching = false
+      pinchBase = 0
+      gestureMode = ""
+    } else if showAlbumMenu {
+      showAlbumMenu = false
+    } else if viewPath != "" {
+      viewPath = ""
+    } else if selectMode {
+      selectMode = false
+      selected = []
+    } else if openAlbum != "" {
+      openAlbum = ""
+      selectMode = false
+      selected = []
+    }
+  }
+
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFB74D"/>
+        <stop offset="0.52" stop-color="#FF6F61"/>
+        <stop offset="1" stop-color="#E53976"/>
+      </linearGradient>
+    </defs>
+    <rect width="256" height="256" rx="56" fill="url(#g)"/>
+    <circle cx="128" cy="128" r="80" fill="#FFFFFF" opacity="0.12"/>
+    <g transform="translate(128 128)" fill="#FFFFFF">
+      <path transform="rotate(0)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z"/>
+      <path transform="rotate(45)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z" opacity="0.9"/>
+      <path transform="rotate(90)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z"/>
+      <path transform="rotate(135)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z" opacity="0.9"/>
+      <path transform="rotate(180)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z"/>
+      <path transform="rotate(225)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z" opacity="0.9"/>
+      <path transform="rotate(270)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z"/>
+      <path transform="rotate(315)" d="M0 -18 C20 -28 26 -50 0 -70 C-26 -50 -20 -28 0 -18Z" opacity="0.9"/>
+    </g>
+    <circle cx="128" cy="128" r="24" fill="#FFD54F"/>
+    <circle cx="128" cy="128" r="11" fill="#FF8A65"/>
+    <circle cx="122" cy="122" r="4" fill="#FFFFFF" opacity="0.8"/>
+  </svg>"""
+
+  // Библиотека фото, альбомы и избранное хранятся в файле .library.json,
+  // а скрипт отдаёт по одной странице (списки в OWL обрезаются на 1000).
+  source atlas = file("~/.local/share/omalauncher-photos/.atlas.json") json
+  source resumeClock = clock every 1s
+  source gallerySync = cmd("""
+    d="$HOME/.cache/photo-gallery"
+    mkdir -p "$d"
+    if [ "$(cat "$d/.version" 2>/dev/null)" != "5" ]; then
+      cat > "$d/photos-sync.py" <<'PHOTOS_SYNC_PY'
+#!/usr/bin/env python3
+'''Sync photos from Samsung Gallery (phone DCIM folder) into the "Фото" owl app.
+
+Requires the user to grant the phone's DCIM folder to the launcher
+(settings › permissions › phone folders), exposed to Linux via `omalauncher`.
+Prints JSON:
+  {"ok": true, "partial": false, "folders": [...], "count": N, "added_count": N, "removed_count": N}
+or {"ok": false, "reason": "...", ...}
+'''
+import fcntl
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif", ".avif"}
+DEST = Path.home() / ".local/share/omalauncher-photos"
+MANIFEST = DEST / ".gallery-sync.json"
+HASHFILE = DEST / ".hashes"
+LIBRARY = DEST / ".library.json"
+LOCKFILE = DEST / ".library.lock"
+
+
+def run_json(args, timeout=90):
+    try:
+        p = subprocess.run(["omalauncher", *args], capture_output=True, text=True, timeout=timeout)
+    except Exception:
+        return None
+    if p.returncode != 0:
+        return None
+    out = p.stdout.strip()
+    if not out:
+        return None
+    try:
+        return json.loads(out)
+    except Exception:
+        return None
+
+
+def find_bases():
+    folders = run_json(["folders"])
+    if not isinstance(folders, list):
+        return []
+    bases = []
+    for f in folders:
+        if not isinstance(f, dict):
+            continue
+        name = str(f.get("name", ""))
+        if not name:
+            continue
+        low = name.lower()
+        if "dcim" in low or "pictures" in low:
+            if name not in bases:
+                bases.append(name)
+            continue
+        entries = run_json(["ls", name])
+        if not isinstance(entries, list):
+            continue
+        for e in entries:
+            if not isinstance(e, dict) or not e.get("dir"):
+                continue
+            child = str(e.get("name", ""))
+            clow = child.lower()
+            if clow in ("dcim", "pictures"):
+                path = f"{name}/{child}"
+                if path not in bases:
+                    bases.append(path)
+    return bases
+
+
+def walk_images(base):
+    files = []
+    unreadable = []
+    stack = [base]
+    seen = set()
+    while stack:
+        cur = stack.pop()
+        if cur in seen:
+            continue
+        seen.add(cur)
+        entries = run_json(["ls", cur])
+        if not isinstance(entries, list):
+            unreadable.append(cur)
+            continue
+        for e in entries:
+            if not isinstance(e, dict):
+                continue
+            name = str(e.get("name", ""))
+            if not name or name.startswith("."):
+                continue
+            path = f"{cur}/{name}"
+            if e.get("dir"):
+                stack.append(path)
+            elif Path(name).suffix.lower() in EXTS:
+                files.append(
+                    {
+                        "path": path,
+                        "name": name,
+                        "size": e.get("size") or 0,
+                        "modified": e.get("modified") or 0,
+                    }
+                )
+    return files, unreadable
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except Exception:
+        return None
+
+
+def load_hashes():
+    hmap = {}
+    if HASHFILE.is_file():
+        try:
+            for line in HASHFILE.read_text(errors="ignore").splitlines():
+                parts = line.split(None, 1)
+                if len(parts) == 2 and len(parts[0]) == 64:
+                    p = Path(parts[1].strip())
+                    if p.is_file():
+                        hmap.setdefault(parts[0], p.name)
+        except Exception:
+            pass
+    # Ensure every current library file is indexed (first run after old imports).
+    files = [p for p in DEST.iterdir() if p.is_file() and p.suffix.lower() in EXTS]
+    if len(hmap) < len(files):
+        for p in files:
+            h = sha256_file(p)
+            if h:
+                hmap.setdefault(h, p.name)
+    return hmap
+
+
+def save_hashes(hmap):
+    try:
+        lines = []
+        for h, name in hmap.items():
+            if (DEST / name).is_file():
+                lines.append(f"{h} {DEST / name}")
+        tmp = HASHFILE.with_name(HASHFILE.name + ".tmp")
+        tmp.write_text("\n".join(lines) + "\n")
+        os.replace(tmp, HASHFILE)
+    except Exception:
+        pass
+
+
+def _norm_lib_entry(item):
+    if not isinstance(item, dict):
+        return None
+    path = item.get("path")
+    if not isinstance(path, str) or not path:
+        return None
+    album = item.get("album") if isinstance(item.get("album"), str) else "general"
+    try:
+        rot = int(item.get("rot", 0)) % 360
+    except Exception:
+        rot = 0
+    return {"path": path, "album": album, "fav": item.get("fav") is True, "rot": rot}
+
+
+def update_library(active_files, partial):
+    active_paths = {"~/" + str((DEST / n).relative_to(Path.home())) for n in active_files}
+    DEST.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(LOCKFILE, "w") as lf:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+            raw = {}
+            if LIBRARY.is_file():
+                try:
+                    loaded = json.loads(LIBRARY.read_text())
+                    if isinstance(loaded, dict):
+                        raw = loaded
+                except Exception:
+                    raw = {}
+            entries = []
+            seen = set()
+            if isinstance(raw.get("entries"), list):
+                for item in raw["entries"]:
+                    e = _norm_lib_entry(item)
+                    if e is not None and e["path"] not in seen:
+                        seen.add(e["path"])
+                        entries.append(e)
+            covers = raw.get("covers") if isinstance(raw.get("covers"), dict) else {}
+            aligns = raw.get("aligns") if isinstance(raw.get("aligns"), dict) else {}
+            if partial:
+                kept = list(entries)
+                existing = {e["path"] for e in kept}
+                for path in sorted(active_paths - existing):
+                    kept.append({"path": path, "album": "general", "fav": False, "rot": 0})
+            else:
+                kept = [e for e in entries if e["path"] in active_paths]
+                existing = {e["path"] for e in kept}
+                for path in sorted(active_paths - existing):
+                    kept.append({"path": path, "album": "general", "fav": False, "rot": 0})
+            lib = {"entries": kept, "covers": covers, "aligns": aligns}
+            tmp = LIBRARY.with_name(LIBRARY.name + ".tmp")
+            tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
+            os.replace(tmp, LIBRARY)
+    except Exception:
+        pass
+
+
+def main():
+    started = time.time()
+    deadline = started + 150
+
+    def remaining_budgets():
+        left = max(2.0, started + 176 - time.time())
+        t = max(1.0, min(12.0, left * 0.6))
+        a = max(1.0, min(8.0, left - t))
+        return t, a
+
+    def run_helpers(thumbs_budget, atlas_budget):
+        helper_dir = Path(__file__).resolve().parent
+        for script, budget in (("photos-thumbs.py", thumbs_budget), ("photos-atlas.py", atlas_budget)):
+            helper = helper_dir / script
+            if not helper.is_file():
+                continue
+            try:
+                subprocess.run(
+                    [sys.executable, str(helper), str(DEST), "--budget", str(budget)],
+                    capture_output=True,
+                    timeout=budget + 5,
+                )
+            except Exception:
+                pass
+
+    def fail(reason):
+        if DEST.is_dir():
+            t_budget, a_budget = remaining_budgets()
+            run_helpers(t_budget, a_budget)
+        print(json.dumps({"ok": False, "reason": reason, "count": 0, "added_count": 0, "removed_count": 0}))
+    batch_size = 8
+    DEST.mkdir(parents=True, exist_ok=True)
+    bases = find_bases()
+    if not bases:
+        fail("no_dcim")
+        return
+
+    images = []
+    seen_paths = set()
+    unreadable = []
+    for base in bases:
+        files, bad = walk_images(base)
+        unreadable.extend(bad)
+        for e in files:
+            if e["path"] not in seen_paths:
+                seen_paths.add(e["path"])
+                images.append(e)
+    if not images:
+        # A wrong/empty/unreadable folder should not wipe the app library.
+        fail("empty_dcim")
+        return
+
+    prev_sources = {}
+    deleted = []
+    try:
+        stored = json.loads(MANIFEST.read_text())
+        if isinstance(stored, dict):
+            prev_sources = stored.get("sources") if isinstance(stored.get("sources"), dict) else {}
+            raw_deleted = stored.get("deleted") if isinstance(stored.get("deleted"), list) else []
+            deleted = [str(x) for x in raw_deleted if isinstance(x, str) and x]
+    except Exception:
+        pass
+    deleted_set = set(deleted)
+    manifest_mtime = [None]
+
+    def reload_deleted():
+        try:
+            mt = MANIFEST.stat().st_mtime_ns
+        except OSError:
+            return
+        if manifest_mtime[0] == mt:
+            return
+        manifest_mtime[0] = mt
+        try:
+            stored = json.loads(MANIFEST.read_text())
+            if isinstance(stored, dict):
+                raw_deleted = stored.get("deleted") if isinstance(stored.get("deleted"), list) else []
+                for x in raw_deleted:
+                    if isinstance(x, str) and x:
+                        deleted_set.add(x)
+        except Exception:
+            pass
+
+    reload_deleted()
+
+    def save_progress(sources_map, partial=True):
+        try:
+            with open(LOCKFILE, "w") as lf:
+                fcntl.flock(lf, fcntl.LOCK_EX)
+                reload_deleted()
+                clean = {k: v for k, v in sources_map.items() if k not in deleted_set}
+                tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
+                tmp.write_text(json.dumps(
+                    {"sources": clean, "deleted": sorted(deleted_set)},
+                    ensure_ascii=False, separators=(",", ":"),
+                ))
+                os.replace(tmp, MANIFEST)
+        except Exception:
+            pass
+        update_library(active_files, partial)
+        save_hashes(hmap)
+
+    hmap = load_hashes()
+    tmp_parent = Path(tempfile.gettempdir())
+    tmpdir = Path(tempfile.mkdtemp(prefix="gallery-sync-", dir=str(tmp_parent)))
+    sources = dict(prev_sources)
+    active_files = set()
+    added = []
+    removed = []
+    errors = 0
+    partial = False
+    batch = 0
+
+    try:
+        for e in sorted(images, key=lambda x: x["path"]):
+            if time.time() >= deadline:
+                partial = True
+                break
+            src = e["path"]
+            reload_deleted()
+            if src in deleted_set:
+                sources.pop(src, None)
+                continue
+            old = prev_sources.get(src)
+            old_file = old.get("file") if isinstance(old, dict) else None
+            if (
+                old_file
+                and (DEST / old_file).is_file()
+                and old.get("size") == e["size"]
+                and old.get("modified") == e["modified"]
+            ):
+                sources[src] = old
+                active_files.add(old_file)
+                continue
+
+            sub = tmpdir / str(len(active_files) + errors)
+            sub.mkdir(parents=True, exist_ok=True)
+            got = run_json(["get", src, str(sub)])
+            if not isinstance(got, list) or not got:
+                errors += 1
+                continue
+            fetched = Path(got[0])
+            if not fetched.is_file():
+                errors += 1
+                continue
+            h = sha256_file(fetched)
+            if not h:
+                errors += 1
+                continue
+            ext = Path(e["name"]).suffix or ".jpg"
+            existing = hmap.get(h)
+            if existing and (DEST / existing).is_file():
+                local_name = existing
+                try:
+                    fetched.unlink()
+                except OSError:
+                    pass
+            else:
+                local_name = f"gallery_{h[:16]}{ext.lower()}"
+                dest = DEST / local_name
+                try:
+                    if dest.exists():
+                        dest.unlink()
+                    shutil.move(str(fetched), dest)
+                except Exception:
+                    errors += 1
+                    continue
+                hmap[h] = local_name
+                added.append("~/" + str(dest.relative_to(Path.home())))
+            sources[src] = {
+                "file": local_name,
+                "hash": h,
+                "size": e["size"],
+                "modified": e["modified"],
+            }
+            active_files.add(local_name)
+            batch += 1
+            if batch >= batch_size:
+                save_progress(sources, True)
+                batch = 0
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    # Preserve previous photos that lived in folders we could not read this time.
+    for src, old in prev_sources.items():
+        if not isinstance(old, dict):
+            continue
+        if any(src == prefix or src.startswith(prefix.rstrip("/") + "/") for prefix in unreadable):
+            sources[src] = old
+            of = old.get("file")
+            if of and (DEST / of).is_file():
+                active_files.add(of)
+
+    reload_deleted()
+    for src in list(sources):
+        if src in deleted_set:
+            sources.pop(src, None)
+    referenced = {v.get("file") for v in sources.values() if isinstance(v, dict) and isinstance(v.get("file"), str)}
+    active_files.intersection_update(referenced)
+
+    if partial or errors:
+        save_progress({k: v for k, v in sources.items() if k in prev_sources or k in seen_paths}, True)
+        t_budget, a_budget = remaining_budgets()
+        run_helpers(t_budget, a_budget)
+        print(json.dumps({
+            "ok": True,
+            "partial": True,
+            "folders": bases,
+            "count": len(active_files),
+            "added_count": len(added),
+            "removed_count": 0,
+        }, ensure_ascii=False))
+        return
+
+    # Remove library files that no longer exist in Gallery (and weren't deleted by the user).
+    for p in DEST.iterdir():
+        if not p.is_file() or p.suffix.lower() not in EXTS:
+            continue
+        if p.name in active_files:
+            continue
+        try:
+            p.unlink()
+        except OSError:
+            continue
+        for h, n in list(hmap.items()):
+            if n == p.name:
+                hmap.pop(h, None)
+        removed.append("~/" + str(p.relative_to(Path.home())))
+
+    save_progress(sources, False)
+    t_budget, a_budget = remaining_budgets()
+    run_helpers(t_budget, a_budget)
+
+    print(json.dumps({"ok": True, "partial": False, "folders": bases, "count": len(active_files), "added_count": len(added), "removed_count": len(removed)}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
+PHOTOS_SYNC_PY
+      cat > "$d/photos-thumbs.py" <<'PHOTOS_THUMBS_PY'
+#!/usr/bin/env python3
+'''Generate WebP thumbnails, album-cover crops and EXIF-corrected display copies.
+
+Runs in batches: each call handles what fits in its time/photo budget, and the
+next call continues with the photos that are still missing their previews.
+'''
+import os
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif", ".avif"}
+ALIGNS = (("top", 0.0), ("center", 0.5), ("bottom", 1.0))
+
+
+def load_rgb(path: Path) -> Image.Image:
+    with Image.open(path) as raw:
+        img = ImageOps.exif_transpose(raw)
+        if img.mode in ("RGBA", "LA") or "transparency" in img.info:
+            rgba = img.convert("RGBA") if img.mode != "RGBA" else img
+            bg = Image.new("RGB", rgba.size, (20, 20, 24))
+            bg.paste(rgba, mask=rgba.getchannel("A"))
+            return bg
+        return img.convert("RGB")
+
+
+def save_webp(img: Image.Image, dst: Path, quality: int = 78) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".tmp")
+    img.save(tmp, "WEBP", quality=quality, method=4)
+    os.replace(tmp, dst)
+
+
+def needs_work(src: Path, thumbs: Path) -> bool:
+    thumb = thumbs / (src.name + ".webp")
+    display = thumbs / "display" / (src.name + ".webp")
+    covers = thumbs / "covers"
+    src_stamp = src.stat().st_mtime if src.exists() else 0
+    if not (thumb.exists() and thumb.stat().st_mtime >= src_stamp):
+        return True
+    if not (display.exists() and display.stat().st_mtime >= src_stamp):
+        return True
+    for name, _ in ALIGNS:
+        cover = covers / f"{src.name}-{name}.webp"
+        if not (cover.exists() and cover.stat().st_mtime >= src_stamp):
+            return True
+    return False
+
+
+def process(src: Path, thumbs: Path) -> None:
+    thumb = thumbs / (src.name + ".webp")
+    display = thumbs / "display" / (src.name + ".webp")
+    covers = thumbs / "covers"
+    src_stamp = src.stat().st_mtime if src.exists() else 0
+    need_thumb = not (thumb.exists() and thumb.stat().st_mtime >= src_stamp)
+    need_display = not (display.exists() and display.stat().st_mtime >= src_stamp)
+    need_covers = any(
+        not ((covers / f"{src.name}-{name}.webp").exists() and (covers / f"{src.name}-{name}.webp").stat().st_mtime >= src_stamp)
+        for name, _ in ALIGNS
+    )
+    if not (need_thumb or need_display or need_covers):
+        return
+    try:
+        img = load_rgb(src)
+    except Exception:
+        return
+    if need_thumb:
+        try:
+            t = img.copy()
+            t.thumbnail((480, 480), Image.Resampling.LANCZOS)
+            save_webp(t, thumb, 78)
+        except Exception:
+            pass
+    if need_display:
+        try:
+            d = img.copy()
+            d.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+            save_webp(d, display, 86)
+        except Exception:
+            pass
+    if need_covers:
+        for name, y in ALIGNS:
+            dst = covers / f"{src.name}-{name}.webp"
+            if dst.exists() and dst.stat().st_mtime >= src_stamp:
+                continue
+            try:
+                cell = ImageOps.fit(img, (480, 480), method=Image.Resampling.LANCZOS, centering=(0.5, y))
+                save_webp(cell, dst, 80)
+            except Exception:
+                pass
+
+
+def parse_args(argv):
+    dest = None
+    budget = 10.0
+    limit = 0
+    explicit = []
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--budget" and i + 1 < len(argv):
+            try:
+                budget = max(0.5, float(argv[i + 1]))
+            except Exception:
+                pass
+            i += 2
+        elif arg == "--limit" and i + 1 < len(argv):
+            try:
+                limit = max(0, int(argv[i + 1]))
+            except Exception:
+                pass
+            i += 2
+        elif dest is None:
+            dest = Path(arg).expanduser()
+            i += 1
+        else:
+            explicit.append(Path(arg).expanduser())
+            i += 1
+    return dest, budget, limit, explicit
+
+
+def main() -> None:
+    dest, budget, limit, explicit = parse_args(sys.argv[1:])
+    if dest is None or not dest.is_dir():
+        return
+    deadline = time.monotonic() + budget
+    thumbs = dest / "thumbs"
+    if explicit:
+        targets = [p for p in explicit if p.is_file() and p.suffix.lower() in EXTS]
+    else:
+        targets = sorted(
+            p for p in dest.iterdir() if p.is_file() and p.suffix.lower() in EXTS
+        )
+    done = 0
+    for src in targets:
+        if done >= limit and limit > 0:
+            break
+        if time.monotonic() >= deadline and done > 0:
+            break
+        if not needs_work(src, thumbs):
+            continue
+        process(src, thumbs)
+        done += 1
+
+
+if __name__ == "__main__":
+    main()
+PHOTOS_THUMBS_PY
+      cat > "$d/photos-atlas.py" <<'PHOTOS_ATLAS_PY'
+#!/usr/bin/env python3
+'''Build contact sheets (atlases) of photo previews for the "Фото" owl app.
+
+The gallery draws every tile from a handful of atlas images instead of one
+image per photo, so the launcher's 64-image cache never drops scrolled-out
+thumbnails and scrolling back does not reload them.
+
+Sheets are built bucket by bucket within a time budget; unfinished buckets are
+continued on the next run (or rebuilt from the start if the library changed).
+'''
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".heif", ".avif"}
+CELL = 256
+COLS = 4
+ROWS = 4
+PER = COLS * ROWS
+
+
+def library_signature(files):
+    h = hashlib.sha256()
+    for p in files:
+        h.update(p.name.encode("utf-8", "ignore"))
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def load_previous(out: Path, sig: str):
+    try:
+        data = json.loads(out.read_text())
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    if data.get("sig") != sig:
+        return None
+    items = data.get("items") if isinstance(data.get("items"), dict) else {}
+    built = data.get("built") if isinstance(data.get("built"), list) else []
+    return {"items": items, "built": set(int(x) for x in built if isinstance(x, int))}
+
+
+def save_atlas(out: Path, sig: str, items: dict, built: set, building: bool) -> None:
+    atlas = {
+        "cell": CELL,
+        "cols": COLS,
+        "rows": ROWS,
+        "items": items,
+        "sig": sig,
+        "built": sorted(built),
+        "building": building,
+    }
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_text(json.dumps(atlas, ensure_ascii=False, separators=(",", ":")))
+    os.replace(tmp, out)
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    if not args:
+        return
+    dest = Path(args[0]).expanduser()
+    if not dest.is_dir():
+        return
+    budget = 8.0
+    i = 1
+    while i < len(args):
+        if args[i] == "--budget" and i + 1 < len(args):
+            try:
+                budget = max(0.5, float(args[i + 1]))
+            except Exception:
+                pass
+            i += 2
+        else:
+            i += 1
+    deadline = time.monotonic() + budget
+    thumbs = dest / "thumbs"
+    thumbs.mkdir(parents=True, exist_ok=True)
+    home = Path.home()
+    try:
+        dest_rel = "~/" + str(dest.relative_to(home))
+    except ValueError:
+        dest_rel = str(dest)
+
+    files = sorted(
+        p for p in dest.iterdir() if p.is_file() and p.suffix.lower() in EXTS
+    )
+    sig = library_signature(files)
+    total_buckets = max(1, (len(files) + PER - 1) // PER) if files else 0
+    out = dest / ".atlas.json"
+    prev = load_previous(out, sig)
+    if prev is None:
+        items = {}
+        built = set()
+        # A new library layout: start fresh, old sheets are replaced as buckets finish.
+        save_atlas(out, sig, items, built, True)
+    else:
+        items = prev["items"]
+        built = prev["built"]
+
+    used_sheets = {f"atlas-{b}.webp" for b in built if b < total_buckets}
+    changed = False
+    for bucket in range(total_buckets):
+        if bucket in built:
+            continue
+        if time.monotonic() >= deadline and changed:
+            break
+        start = bucket * PER
+        sheet = None
+        bucket_items = {}
+        for j in range(start, min(start + PER, len(files))):
+            src = files[j]
+            n = j - start
+            col = n % COLS
+            row = n // COLS
+            thumb = thumbs / (src.name + ".webp")
+            use = thumb if thumb.is_file() else src
+            try:
+                with Image.open(use) as img:
+                    img = ImageOps.exif_transpose(img)
+                    if img.mode in ("RGBA", "LA") or "transparency" in img.info:
+                        rgba = img.convert("RGBA") if img.mode != "RGBA" else img
+                        bg = Image.new("RGB", rgba.size, (20, 20, 24))
+                        bg.paste(rgba, mask=rgba.getchannel("A"))
+                        img = bg
+                    else:
+                        img = img.convert("RGB")
+                    cell = ImageOps.fit(img, (CELL, CELL), method=Image.Resampling.LANCZOS)
+            except Exception:
+                continue
+            if sheet is None:
+                sheet = Image.new("RGB", (COLS * CELL, ROWS * CELL), (20, 20, 24))
+            sheet.paste(cell, (col * CELL, row * CELL))
+            bucket_items[f"{dest_rel}/{src.name}"] = {
+                "sheet": f"{dest_rel}/thumbs/atlas-{bucket}.webp",
+                "col": col,
+                "row": row,
+            }
+        if sheet is not None:
+            sheet_out = thumbs / f"atlas-{bucket}.webp"
+            tmp = sheet_out.with_name(sheet_out.name + ".tmp")
+            sheet.save(tmp, "WEBP", quality=82, method=4)
+            os.replace(tmp, sheet_out)
+            items.update(bucket_items)
+            used_sheets.add(f"atlas-{bucket}.webp")
+        built.add(bucket)
+        changed = True
+        save_atlas(out, sig, items, built, len(built) < total_buckets)
+
+    complete = len(built) >= total_buckets
+    if complete:
+        # Drop old sheets that are no longer used.
+        for old in thumbs.glob("atlas-*.webp"):
+            if old.name not in used_sheets:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+    if changed or not complete:
+        save_atlas(out, sig, items, built, not complete)
+
+
+if __name__ == "__main__":
+    main()
+PHOTOS_ATLAS_PY
+      cat > "$d/photos-dedupe.sh" <<'PHOTOS_DEDUPE_SH'
+#!/bin/sh
+# Reads a JSON array of photo values (launcher picked photos or guest paths)
+# and prints a JSON array of indices to remove as duplicates (by content hash
+# for guest file paths; launcher picked: values can't be hashed from Linux).
+
+set -u
+
+json=$(cat)
+n=$(printf '%s' "$json" | jq 'length' 2>/dev/null || echo 0)
+[ "${n:-0}" -gt 0 ] 2>/dev/null || { echo '[]'; exit 0; }
+
+seen_file=$(mktemp "${TMPDIR:-/tmp}/photos-dedupe.XXXXXX" 2>/dev/null || mktemp)
+: > "$seen_file"
+out="[]"
+i=0
+while [ "$i" -lt "$n" ]; do
+  p=$(printf '%s' "$json" | jq -r --argjson i "$i" '.[$i] // empty' 2>/dev/null)
+  case "$p" in
+    '~/'*) abs="$HOME/${p#\~/}" ;;
+    /*) abs="$p" ;;
+    *) abs="" ;;
+  esac
+  if [ -n "$abs" ] && [ -f "$abs" ]; then
+    h=$(sha256sum -- "$abs" 2>/dev/null | awk '{print $1}')
+    if [ -n "$h" ]; then
+      if grep -qxF -- "$h" "$seen_file" 2>/dev/null; then
+        out=$(printf '%s' "$out" | jq -c --argjson i "$i" '. + [$i]' 2>/dev/null)
+      else
+        printf '%s\n' "$h" >> "$seen_file"
+      fi
+    fi
+  fi
+  i=$((i + 1))
+done
+rm -f "$seen_file"
+printf '%s\n' "$out"
+PHOTOS_DEDUPE_SH
+      cat > "$d/photos-dedupe-run.sh" <<'PHOTOS_DEDUPE_RUN_SH'
+#!/bin/sh
+script="$HOME/.cache/photo-gallery/photos-dedupe.sh"
+if [ ! -s "$script" ]; then
+  echo '[]'
+  exit 0
+fi
+printf '%s' "$1" | sh "$script"
+PHOTOS_DEDUPE_RUN_SH
+      cat > "$d/photos-delete.py" <<'PHOTOS_DELETE_PY'
+#!/usr/bin/env python3
+'''Delete photo files from the app library, given a JSON array of ~/relative paths.
+Also remembers the source paths as deleted so the next Gallery sync does not bring them back.'''
+import json
+import os
+import sys
+from pathlib import Path
+
+if len(sys.argv) < 2:
+    raise SystemExit(0)
+try:
+    paths = json.loads(sys.argv[1])
+except Exception:
+    raise SystemExit(1)
+if not isinstance(paths, list):
+    raise SystemExit(0)
+home = Path.home().resolve()
+deleted_names = set()
+for item in paths:
+    if not isinstance(item, str) or not item or item.startswith("/"):
+        continue
+    if ".." in Path(item).parts:
+        continue
+    target = (home / item).resolve()
+    try:
+        target.relative_to(home)
+    except ValueError:
+        continue
+    if target.is_file():
+        deleted_names.add(target.name)
+        try:
+            target.unlink()
+        except OSError:
+            pass
+
+# Tombstones in the sync manifest: skip these phone sources on every next sync.
+manifest = home / ".local/share/omalauncher-photos/.gallery-sync.json"
+if deleted_names and manifest.is_file():
+    try:
+        data = json.loads(manifest.read_text())
+        if not isinstance(data, dict):
+            data = {}
+        sources = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+        deleted = set(str(x) for x in (data.get("deleted") or []) if isinstance(x, str) and x)
+        for src, entry in list(sources.items()):
+            if isinstance(entry, dict) and entry.get("file") in deleted_names:
+                deleted.add(src)
+                sources.pop(src, None)
+        data["sources"] = sources
+        data["deleted"] = sorted(deleted)
+        tmp = manifest.with_name(manifest.name + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        os.replace(tmp, manifest)
+    except Exception:
+        pass
+PHOTOS_DELETE_PY
+      cat > "$d/photos-library.py" <<'PHOTOS_LIBRARY_PY'
+#!/usr/bin/env python3
+'''Photo library on disk for the Photo Gallery app.
+
+Keeps every photo, its album, favorite flag and rotation in one JSON file so the
+widget can ask for one page at a time (OWL lists stop at 1000 items).
+'''
+import fcntl
+import hashlib
+import json
+import os
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+
+HOME = Path.home().resolve()
+DEST = HOME / ".local/share/omalauncher-photos"
+LIB = DEST / ".library.json"
+MANIFEST = DEST / ".gallery-sync.json"
+LOCK = DEST / ".library.lock"
+
+
+@contextmanager
+def locked():
+    DEST.mkdir(parents=True, exist_ok=True)
+    with open(LOCK, "w") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        yield
+
+
+def lib_path_for_abs(path: Path) -> str:
+    return "~/" + str(path.relative_to(HOME))
+
+
+def abs_for_lib(path: str):
+    if not isinstance(path, str) or not path or path.startswith("/"):
+        return None
+    if ".." in Path(path).parts:
+        return None
+    rel = path[2:] if path.startswith("~/") else path
+    target = (HOME / rel).resolve()
+    try:
+        target.relative_to(HOME)
+    except ValueError:
+        return None
+    return target
+
+
+def normalize_entry(e):
+    if not isinstance(e, dict):
+        return None
+    p = e.get("path")
+    if not isinstance(p, str) or not p:
+        return None
+    rot = e.get("rot", 0)
+    try:
+        rot = int(rot) % 360
+    except Exception:
+        rot = 0
+    return {
+        "path": p,
+        "album": e.get("album") if isinstance(e.get("album"), str) else "general",
+        "fav": e.get("fav") is True,
+        "rot": rot,
+    }
+
+
+def init_library():
+    entries = []
+    seen = set()
+    try:
+        stored = json.loads(MANIFEST.read_text())
+    except Exception:
+        stored = {}
+    if isinstance(stored, dict) and isinstance(stored.get("sources"), dict):
+        files = []
+        for item in stored["sources"].values():
+            if not isinstance(item, dict):
+                continue
+            name = item.get("file")
+            if not isinstance(name, str) or not name or "/" in name or "\\" in name:
+                continue
+            if (DEST / name).is_file() and name not in seen:
+                seen.add(name)
+                files.append(name)
+        for name in sorted(files):
+            entries.append({
+                "path": lib_path_for_abs(DEST / name),
+                "album": "general",
+                "fav": False,
+                "rot": 0,
+            })
+    return {"entries": entries, "covers": {}, "aligns": {}}
+
+
+def load_locked():
+    if not LIB.is_file():
+        lib = init_library()
+        save_locked(lib)
+        return lib
+    try:
+        raw = json.loads(LIB.read_text())
+    except Exception:
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+    entries = []
+    seen = set()
+    if isinstance(raw.get("entries"), list):
+        for item in raw["entries"]:
+            e = normalize_entry(item)
+            if e is not None and e["path"] not in seen:
+                seen.add(e["path"])
+                entries.append(e)
+    covers = raw.get("covers") if isinstance(raw.get("covers"), dict) else {}
+    aligns = raw.get("aligns") if isinstance(raw.get("aligns"), dict) else {}
+    return {
+        "entries": entries,
+        "covers": {str(k): str(v) for k, v in covers.items() if isinstance(k, str) and isinstance(v, str) and v},
+        "aligns": {str(k): v for k, v in aligns.items() if isinstance(k, str) and v in ("top", "center", "bottom")},
+    }
+
+
+def save_locked(lib):
+    DEST.mkdir(parents=True, exist_ok=True)
+    tmp = LIB.with_name(LIB.name + ".tmp")
+    tmp.write_text(json.dumps(lib, ensure_ascii=False, separators=(",", ":")))
+    os.replace(tmp, LIB)
+
+
+def record_deleted(deleted_names):
+    if not deleted_names or not MANIFEST.is_file():
+        return
+    try:
+        data = json.loads(MANIFEST.read_text())
+        if not isinstance(data, dict):
+            data = {}
+        sources = data.get("sources") if isinstance(data.get("sources"), dict) else {}
+        deleted = set(str(x) for x in (data.get("deleted") or []) if isinstance(x, str) and x)
+        for src, entry in list(sources.items()):
+            if isinstance(entry, dict) and entry.get("file") in deleted_names:
+                deleted.add(src)
+                sources.pop(src, None)
+        data["sources"] = sources
+        data["deleted"] = sorted(deleted)
+        tmp = MANIFEST.with_name(MANIFEST.name + ".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        os.replace(tmp, MANIFEST)
+    except Exception:
+        pass
+
+
+def pretty_json(obj):
+    print(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
+
+
+def cmd_page(args):
+    try:
+        page_no = int(args[0])
+    except Exception:
+        page_no = 0
+    sort = args[1] if len(args) > 1 else "newest"
+    album = args[2] if len(args) > 2 else "all"
+    try:
+        size = max(1, int(args[3]))
+    except Exception:
+        size = 180
+    view_path = args[4] if len(args) > 4 else ""
+    with locked():
+        lib = load_locked()
+    entries = lib["entries"]
+    if album in ("all", ""):
+        filtered = list(entries)
+    elif album == "fav":
+        filtered = [e for e in entries if e.get("fav")]
+    else:
+        filtered = [e for e in entries if e.get("album") == album]
+    if sort != "oldest":
+        filtered = list(reversed(filtered))
+    total = len(filtered)
+    pages = max(1, (total + size - 1) // size)
+    page_no = max(0, min(page_no, pages - 1))
+    start = page_no * size
+    items = filtered[start:start + size]
+
+    ordered = list(reversed(entries)) if sort != "oldest" else entries
+    stats = {}
+    for e in ordered:
+        aid = e.get("album") or ""
+        if aid == "":
+            continue
+        st = stats.get(aid)
+        if st is None:
+            st = {"count": 0, "cover": None, "align": lib["aligns"].get(aid, "center"), "chosen": None}
+            stats[aid] = st
+        st["count"] += 1
+        if st["cover"] is None:
+            st["cover"] = e["path"]
+    for aid, st in stats.items():
+        chosen = lib["covers"].get(aid)
+        if chosen and any(e.get("path") == chosen and e.get("album") == aid for e in entries):
+            st["cover"] = chosen
+            st["chosen"] = chosen
+        else:
+            st["chosen"] = None
+        st["align"] = lib["aligns"].get(aid, "center")
+
+    favs = [e for e in ordered if e.get("fav")]
+    view = None
+    if view_path:
+        for e in entries:
+            if e.get("path") == view_path:
+                view = {
+                    "path": e["path"],
+                    "album": e.get("album", ""),
+                    "fav": e.get("fav", False),
+                    "rot": e.get("rot", 0),
+                }
+                break
+    pretty_json({
+        "ok": True,
+        "library_total": len(entries),
+        "total": total,
+        "page": page_no,
+        "pages": pages,
+        "view": view,
+        "items": [
+            {
+                "path": e["path"],
+                "album": e.get("album", ""),
+                "fav": e.get("fav", False),
+                "rot": e.get("rot", 0),
+            }
+            for e in items
+        ],
+        "fav_count": len(favs),
+        "fav_cover": favs[0]["path"] if favs else None,
+        "albums": stats,
+    })
+
+
+def parse_paths(raw):
+    try:
+        data = json.loads(raw)
+    except Exception:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [p for p in data if isinstance(p, str) and p]
+
+
+def cmd_set_album(args):
+    album = args[0] if args else ""
+    paths = set(parse_paths(args[1])) if len(args) > 1 else set()
+    with locked():
+        lib = load_locked()
+        changed = False
+        for e in lib["entries"]:
+            if e["path"] in paths and e.get("album", "") != album:
+                e["album"] = album
+                changed = True
+        if changed:
+            save_locked(lib)
+    pretty_json({"ok": True, "changed": len(paths)})
+
+
+def cmd_set_fav(args):
+    fav = (args[0] if args else "false") == "true"
+    paths = set(parse_paths(args[1])) if len(args) > 1 else set()
+    with locked():
+        lib = load_locked()
+        changed = False
+        for e in lib["entries"]:
+            if e["path"] in paths and bool(e.get("fav")) != fav:
+                e["fav"] = fav
+                changed = True
+        if changed:
+            save_locked(lib)
+    pretty_json({"ok": True, "changed": len(paths)})
+
+
+def cmd_set_cover(args):
+    album = args[0] if args else ""
+    path = args[1] if len(args) > 1 else ""
+    with locked():
+        lib = load_locked()
+        if path and any(e.get("path") == path and e.get("album") == album for e in lib["entries"]):
+            lib["covers"][album] = path
+        else:
+            lib["covers"].pop(album, None)
+        save_locked(lib)
+    pretty_json({"ok": True})
+
+
+def cmd_set_align(args):
+    album = args[0] if args else ""
+    align = args[1] if len(args) > 1 else "center"
+    if align not in ("top", "center", "bottom"):
+        align = "center"
+    with locked():
+        lib = load_locked()
+        lib["aligns"][album] = align
+        save_locked(lib)
+    pretty_json({"ok": True})
+
+
+def cmd_rotate(args):
+    path = args[0] if args else ""
+    rot = 0
+    with locked():
+        lib = load_locked()
+        for e in lib["entries"]:
+            if e["path"] == path:
+                e["rot"] = (int(e.get("rot", 0)) + 90) % 360
+                rot = e["rot"]
+                save_locked(lib)
+                break
+    pretty_json({"ok": True, "rot": rot})
+
+
+def cmd_delete(args):
+    paths = parse_paths(args[0]) if args else []
+    deleted_names = set()
+    with locked():
+        lib = load_locked()
+        drop = set()
+        for item in paths:
+            target = abs_for_lib(item)
+            if target is None:
+                continue
+            if target.is_file():
+                deleted_names.add(target.name)
+                try:
+                    target.unlink()
+                except OSError:
+                    pass
+            drop.add(item)
+        if drop:
+            lib["entries"] = [e for e in lib["entries"] if e["path"] not in drop]
+            for album, cover in list(lib["covers"].items()):
+                if cover in drop:
+                    lib["covers"].pop(album, None)
+            save_locked(lib)
+        record_deleted(deleted_names)
+    pretty_json({"ok": True, "deleted": len(drop)})
+
+
+def cmd_dedupe(args):
+    removed = 0
+    with locked():
+        lib = load_locked()
+        seen = set()
+        kept = []
+        dropped = set()
+        for e in lib["entries"]:
+            target = abs_for_lib(e["path"])
+            keep = True
+            if target is not None and target.is_file():
+                h = hashlib.sha256()
+                try:
+                    with open(target, "rb") as f:
+                        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                            h.update(chunk)
+                    digest = h.hexdigest()
+                    if digest in seen:
+                        keep = False
+                    else:
+                        seen.add(digest)
+                except Exception:
+                    pass
+            if keep:
+                kept.append(e)
+            else:
+                dropped.add(e["path"])
+                removed += 1
+        if removed:
+            lib["entries"] = kept
+            for album, cover in list(lib["covers"].items()):
+                if cover in dropped:
+                    lib["covers"].pop(album, None)
+            save_locked(lib)
+    pretty_json({"ok": True, "removed": removed})
+
+
+def cmd_import_legacy(args):
+    if not args:
+        pretty_json({"ok": False})
+        return
+    try:
+        legacy = json.loads(Path(args[0]).read_text())
+    except Exception:
+        legacy = {}
+    if not isinstance(legacy, dict):
+        legacy = {}
+    paths = legacy.get("paths") if isinstance(legacy.get("paths"), list) else []
+    albums = legacy.get("albums") if isinstance(legacy.get("albums"), list) else []
+    favs = legacy.get("favorites") if isinstance(legacy.get("favorites"), list) else []
+    covers = legacy.get("covers") if isinstance(legacy.get("covers"), dict) else {}
+    aligns = legacy.get("aligns") if isinstance(legacy.get("aligns"), dict) else {}
+    rots = legacy.get("rotations") if isinstance(legacy.get("rotations"), dict) else {}
+    with locked():
+        lib = load_locked()
+        by_path = {e["path"]: e for e in lib["entries"]}
+        for i, p in enumerate(paths):
+            if not isinstance(p, str) or not p:
+                continue
+            e = by_path.get(p)
+            if e is None:
+                e = {"path": p, "album": "general", "fav": False, "rot": 0}
+                by_path[p] = e
+            if i < len(albums):
+                al = albums[i]
+                e["album"] = al if isinstance(al, str) and al else "general"
+            if p in rots:
+                try:
+                    e["rot"] = int(rots[p]) % 360
+                except Exception:
+                    pass
+        for p in favs:
+            if isinstance(p, str) and p in by_path:
+                by_path[p]["fav"] = True
+        order = []
+        seen = set()
+        for p in paths:
+            if isinstance(p, str) and p in by_path and p not in seen:
+                seen.add(p)
+                order.append(by_path[p])
+        for e in lib["entries"]:
+            if e["path"] not in seen:
+                seen.add(e["path"])
+                order.append(e)
+        lib["entries"] = order
+        for k, v in covers.items():
+            if isinstance(k, str) and isinstance(v, str) and v:
+                lib["covers"][k] = v
+        for k, v in aligns.items():
+            if isinstance(k, str) and v in ("top", "center", "bottom"):
+                lib["aligns"][k] = v
+        save_locked(lib)
+    pretty_json({"ok": True})
+
+
+def cmd_init(args):
+    with locked():
+        load_locked()
+    pretty_json({"ok": True})
+
+
+def main():
+    if len(sys.argv) < 2:
+        pretty_json({"ok": False})
+        return
+    cmd = sys.argv[1]
+    args = sys.argv[2:]
+    if cmd == "page":
+        cmd_page(args)
+    elif cmd == "set-album":
+        cmd_set_album(args)
+    elif cmd == "set-fav":
+        cmd_set_fav(args)
+    elif cmd == "set-cover":
+        cmd_set_cover(args)
+    elif cmd == "set-align":
+        cmd_set_align(args)
+    elif cmd == "rotate":
+        cmd_rotate(args)
+    elif cmd == "delete":
+        cmd_delete(args)
+    elif cmd == "dedupe":
+        cmd_dedupe(args)
+    elif cmd == "import-legacy":
+        cmd_import_legacy(args)
+    elif cmd == "init":
+        cmd_init(args)
+    else:
+        pretty_json({"ok": False, "error": "unknown command"})
+
+
+if __name__ == "__main__":
+    main()
+PHOTOS_LIBRARY_PY
+      printf '%s' '5' > "$d/.version"
+    fi
+    python3 "$d/photos-sync.py"
+  """) every 1m json timeout 180s
+
+  state albums = [] persist
+  state photoList = [] persist
+  state photoAlbum = [] persist
+  state favorites = [] persist
+
+  state tab = "albums"
+  state photoPage = 0 persist
+  state confirmDelete = []
+  state deleteFromViewer = false
+  state gridCols = 3 persist
+  state sortNewest = true persist
+
+  state openAlbum = "" persist
+  state viewPath = ""
+  state viewList = []
+  state draftAlbum = ""
+  state targetAlbum = "" persist
+  state selectMode = false
+  state selected = []
+  state chooseFor = ""
+  state chosen = []
+  state showAlbumMenu = false
+  state viewerFullscreen = false
+  state dragX = 0
+  state zoom = 1
+  state fingers = []
+  state pinchBase = 0
+  state pinchStartZoom = 1
+  state pinching = false
+  state swipeStartX = 0
+  state lastFingerX = 0
+  state gestureMode = ""
+  state panX = 0
+  state panY = 0
+  state panAnchorX = 0
+  state panAnchorY = 0
+  state panStartPanX = 0
+  state panStartPanY = 0
+  state reorderAlbums = false
+  state coverMode = false
+  state albumCovers = {} persist
+  state albumAligns = {} persist
+  state rotations = {} persist
+  state migratedGeneral = false persist
+  state migratedLibrary = false persist
+
+  source libPage = cmd("d=\"$HOME/.cache/photo-gallery\"; if [ -f \"$d/photos-library.py\" ]; then python3 \"$d/photos-library.py\" page ${int(photoPage)} ${sh(sortNewest ? "newest" : "oldest")} ${sh(chooseFor != "" ? "all" : (openAlbum == "" ? "all" : openAlbum))} 180 ${sh(viewPath)}; else echo '{\"ok\":false,\"library_total\":0,\"total\":0,\"page\":0,\"pages\":1,\"items\":[],\"fav_count\":0,\"fav_cover\":null,\"albums\":{},\"view\":null}'; fi") every 10s json timeout 20s
+
+  // При каждом открытии/возврате в приложение всегда показываем «Альбомы».
+  on resumeClock first {
+    if old == null || value - old > 1.5 {
+      tab = "albums"
+      openAlbum = ""
+      viewPath = ""
+      viewList = []
+      selectMode = false
+      selected = []
+      chooseFor = ""
+      chosen = []
+      showAlbumMenu = false
+      viewerFullscreen = false
+      dragX = 0
+      reorderAlbums = false
+    }
+  }
+
+  // Один раз создаём стандартный альбом «Общий» и переносим туда фото без альбома.
+  when !migratedGeneral {
+    let g = find(albums, a => a.id == "general" || lower(a.name) == lower(str.generalAlbum) || lower(a.name) == lower("общий"))
+    let gid = g == null ? "general" : g.id
+    if g == null {
+      albums = [{id: "general", name: str.generalAlbum}] + albums
+    }
+    photoAlbum = photoAlbum.map(al => al == "" ? gid : al)
+    migratedGeneral = true
+  }
+
+
+  // Синхронизация сама обновляет .library.json; после первого запуска
+  // переносим старые persist-данные в файл библиотеки один раз.
+  on gallerySync first {
+    if !migratedLibrary {
+      if gallerySync != null {
+        let legacy = toJson({
+          paths: photoList,
+          albums: photoAlbum,
+          favorites: favorites,
+          covers: albumCovers,
+          aligns: albumAligns,
+          rotations: rotations
+        })
+        run("d=\"$HOME/.cache/photo-gallery\"; mkdir -p \"$d\"; if [ -f \"$d/photos-library.py\" ]; then printf '%s' ${sh(legacy)} > \"$d/legacy.json\" && python3 \"$d/photos-library.py\" import-legacy \"$d/legacy.json\"; fi")
+        photoList = []
+        photoAlbum = []
+        favorites = []
+        albumCovers = {}
+        albumAligns = {}
+        rotations = {}
+      }
+      migratedLibrary = true
+    }
+  }
+
+  let openAlbumObj = find(albums, a => a.id == openAlbum)
+  let albumName = openAlbum == "all" ? str.allPhotos : (openAlbum == "fav" ? str.favorites : (openAlbumObj == null ? str.albumFallback : openAlbumObj.name))
+  let libItems = libPage != null && libPage.ok == true && libPage.items != null ? libPage.items : []
+  let libAlbums = libPage != null && libPage.albums != null ? libPage.albums : {}
+  let pagePhotos = libItems.map(p => p.path)
+  let pageAlbum = libItems.map(p => p.album == null ? "" : p.album)
+  let pageFav = libItems.map(p => p.fav == true)
+  let pageRots = libItems.map(p => num(p.rot ?? 0, 0))
+  let totalPhotos = libPage != null && libPage.library_total != null ? libPage.library_total : 0
+  let totalPages = libPage != null && libPage.pages != null ? max(1, libPage.pages) : 1
+  let page = libPage != null && libPage.page != null ? libPage.page : 0
+  let items = range(len(libItems))
+  let favCount = libPage != null && libPage.fav_count != null ? libPage.fav_count : 0
+  let favCover = libPage != null ? libPage.fav_cover : null
+  let openAlbumStat = get(libAlbums, openAlbum, null)
+  let viewInfo = libPage != null && libPage.view != null ? libPage.view : null
+  let currentPhoto = viewPath != "" ? viewPath : null
+  let currentAlbum = viewInfo != null && viewInfo.album != null ? viewInfo.album : ""
+  let currentAlbumObj = find(albums, a => a.id == currentAlbum)
+  let currentAlbumName = currentAlbum == "" ? str.noAlbum : (currentAlbumObj == null ? str.albumFallback : currentAlbumObj.name)
+  let isFav = viewInfo != null && viewInfo.fav == true
+  let viewPos = indexOf(viewList, viewPath)
+  let viewTotal = len(viewList)
+  let gridCellHeight = gridCols == 2 ? 158 : (gridCols == 4 ? 82 : 112)
+  let chooseAlbumObj = find(albums, a => a.id == chooseFor)
+  let chooseName = chooseAlbumObj == null ? str.albumFallback : chooseAlbumObj.name
+  let chooseList = range(len(pagePhotos)).filter(i => pageAlbum[i] != chooseFor).map(i => pagePhotos[i])
+  let currentRotation = currentPhoto == null ? 0 : (viewInfo != null ? num(viewInfo.rot ?? 0, 0) : 0)
+  let currentDisplay = currentPhoto == null ? null : (startsWith(currentPhoto, "~/") ? replace(currentPhoto, "omalauncher-photos/", "omalauncher-photos/thumbs/display/") + ".webp" : currentPhoto)
+  let panW = screenWidth ?? 400
+  let panH = screenHeight ?? 800
+  let maxPanX = panW * (zoom - 1) / 2
+  let maxPanY = panH * (zoom - 1) / 2
+  let syncNeedsFolders = gallerySync != null && (gallerySync.ok != true || !any(gallerySync.folders ?? [], f => contains(lower(f), "pictures")))
+
+  component Thumb(p) {
+    let entry = atlas == null ? null : get(atlas.items, p, null)
+    if entry != null {
+      Canvas {
+        fill: true
+        clip(0, 0, width, height) {
+          translate(-entry.col * width, -entry.row * width) {
+            image(entry.sheet, 0, 0, atlas.cols * width, atlas.cols * width)
+          }
+        }
+      }
+    } else {
+      let fallback = startsWith(p, "~/") ? replace(p, "omalauncher-photos/", "omalauncher-photos/thumbs/") + ".webp" : p
+      Image { src: fallback; fit: cover; fill: true }
+    }
+  }
+
+  component AlbumCard(cid, cardName, cardCount, cover, align) {
+    let coverSrc = cover == null ? null : (startsWith(cover, "~/") ? replace(cover, "omalauncher-photos/", "omalauncher-photos/thumbs/covers/") + "-" + align + ".webp" : cover)
+    Box {
+      fill: width
+      height: 124
+      radius: 14 * corners
+      clip: true
+      background: surface
+      border: 1
+      borderColor: alpha(border, 0.5)
+      onTap: {
+        if !reorderAlbums {
+          openAlbum = cid
+          photoPage = 0
+          selectMode = false
+          selected = []
+        }
+      }
+
+      Column {
+        fill: true
+        gap: 0
+
+        Box {
+          fill: width
+          weight: 1
+          clip: true
+          background: linear(0, 0, 1, 1, [alpha(accent, 0.16), alpha(border, 0.22)])
+          if coverSrc != null {
+            Image { src: coverSrc; fit: cover; fill: true }
+          } else {
+            Column {
+              fill: true
+              align: center
+              justify: center
+              gap: 3
+              Text { text: "▧"; fontSize: 24; color: alpha(muted, 0.65); align: center }
+              Text { text: str.empty; fontSize: 9; color: muted; align: center }
+            }
+          }
+        }
+
+        Row {
+          fill: width
+          gap: 4
+          padding: [7, 7]
+          align: center
+          background: surface
+          Text { text: cardName; weight: 1; fontSize: 12; fontWeight: 600; color: foreground; maxLines: 1 }
+          Text { text: "${cardCount}"; fontSize: 10; fontWeight: 600; color: muted }
+        }
+      }
+    }
+  }
+
+  component GalleryPane(items) {
+    let cellH = gridCols == 2 ? 158 : (gridCols == 4 ? 82 : 112)
+
+    Column {
+      fill: true
+      gap: 10
+      padding: [12, 10]
+
+      Row {
+        fill: width
+        gap: 8
+        align: center
+        if selectMode {
+          Text { text: str.selectedCount(len(selected)); fontSize: 13; fontWeight: 600; color: accent; weight: 1 }
+          Box {
+            width: 88
+            padding: [11, 8]
+            radius: 12 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(border, 0.6)
+            onTap: {
+              let allPageSel = len(pagePhotos) > 0 && count(pagePhotos, p => contains(selected, p)) == len(pagePhotos)
+              if allPageSel { selected = selected.filter(p => !contains(pagePhotos, p)) }
+              else { selected = selected + pagePhotos.filter(p => !contains(selected, p)) }
+            }
+            Text { text: len(pagePhotos) > 0 && count(pagePhotos, p => contains(selected, p)) == len(pagePhotos) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+          }
+          Box {
+            width: 88
+            padding: [11, 8]
+            radius: 12 * corners
+            background: accent
+            onTap: { selectMode = false; selected = [] }
+            Text { text: str.done; fontSize: 12; fontWeight: 700; color: background; align: center }
+          }
+        } else {
+          Text { text: str.pageInfo(page + 1, totalPages, len(items)); fontSize: 13; color: muted; weight: 1 }
+          if len(items) > 0 {
+            Box {
+              width: 88
+              padding: [11, 8]
+              radius: 12 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.6)
+              onTap: { selectMode = true; selected = [] }
+              Text { text: str.select; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            }
+          }
+          if openAlbum == "" || openAlbum == "all" || openAlbum == "fav" {
+            Box {
+              width: 126
+              padding: [11, 8]
+              radius: 12 * corners
+              background: accent
+              onTap: refresh()
+              Text { text: str.refresh; fontSize: 12; fontWeight: 700; color: background; align: center }
+            }
+          } else {
+            Box {
+              width: 126
+              padding: [11, 8]
+              radius: 12 * corners
+              background: accent
+              onTap: {
+                chooseFor = openAlbum
+                chosen = []
+              }
+              Text { text: str.add; fontSize: 12; fontWeight: 700; color: background; align: center }
+            }
+          }
+        }
+      }
+
+      if totalPages > 1 {
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Box {
+            weight: 1
+            padding: [8, 6]
+            radius: 10 * corners
+            background: page > 0 ? surface : alpha(surface, 0.35)
+            border: 1
+            borderColor: alpha(border, 0.5)
+            onTap: { if page > 0 { photoPage = page - 1; selected = [] } }
+            Text { text: str.prevPage; fontSize: 11; fontWeight: 600; color: page > 0 ? foreground : alpha(muted, 0.4); align: center }
+          }
+          Box {
+            weight: 1
+            padding: [8, 6]
+            radius: 10 * corners
+            background: page < totalPages - 1 ? surface : alpha(surface, 0.35)
+            border: 1
+            borderColor: alpha(border, 0.5)
+            onTap: { if page < totalPages - 1 { photoPage = page + 1; selected = [] } }
+            Text { text: str.nextPage; fontSize: 11; fontWeight: 600; color: page < totalPages - 1 ? foreground : alpha(muted, 0.4); align: center }
+          }
+        }
+      }
+
+      if openAlbum == "" && syncNeedsFolders {
+        Box {
+          fill: width
+          padding: [10, 8]
+          radius: 12 * corners
+          background: alpha(yellow, 0.12)
+          border: 1
+          borderColor: alpha(yellow, 0.5)
+          onTap: launcher("settings")
+          Text {
+            text: gallerySync != null && gallerySync.ok == true ? str.syncNeedPictures : (gallerySync != null && (gallerySync.reason == "no_dcim" || gallerySync.reason == "empty_dcim") ? str.syncNeedDcimPictures : str.syncFailed)
+            fontSize: 11
+            fontWeight: 600
+            color: yellow
+            align: center
+          }
+        }
+      }
+
+      if openAlbum != "" && openAlbum != "all" && openAlbum != "fav" {
+        Row {
+          fill: width
+          gap: 6
+          align: center
+          Box {
+            width: 88
+            padding: [8, 6]
+            radius: 10 * corners
+            background: coverMode ? accent : surface
+            border: 1
+            borderColor: coverMode ? accent : alpha(border, 0.5)
+            onTap: {
+              coverMode = !coverMode
+              selectMode = false
+              selected = []
+            }
+            Text { text: coverMode ? str.done : str.cover; fontSize: 11; fontWeight: 600; color: coverMode ? background : foreground; align: center }
+          }
+          if coverMode {
+            Text { text: str.crop; fontSize: 11; color: muted }
+            let alignNow = openAlbumStat == null ? "center" : (openAlbumStat.align ?? "center")
+            for al in [{id: "top", label: str.alignTop}, {id: "center", label: str.alignCenter}, {id: "bottom", label: str.alignBottom}] key al.id {
+              let onAl = alignNow == al.id
+              Box {
+                weight: 1
+                padding: [8, 5]
+                radius: 8 * corners
+                background: onAl ? accent : surface
+                border: 1
+                borderColor: onAl ? accent : alpha(border, 0.5)
+                onTap: run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-align ${sh(openAlbum)} ${sh(al.id)}")
+                Text { text: al.label; fontSize: 11; fontWeight: 600; color: onAl ? background : foreground; align: center }
+              }
+            }
+          } else {
+            Text { text: str.coverHint; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+          }
+        }
+        if coverMode {
+          Text { text: str.coverTap; fontSize: 11; color: accent; align: center }
+        }
+      }
+
+      if selectMode && len(selected) > 0 {
+        Column {
+          fill: width
+          gap: 6
+          padding: 10
+          radius: 14 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(border, 0.5)
+          Text { text: str.moveToAlbum; fontSize: 12; fontWeight: 600; color: muted }
+          Flow {
+            gap: 6
+            Box {
+              padding: [9, 6]
+              radius: 18 * corners
+              background: background
+              border: 1
+              borderColor: alpha(border, 0.6)
+              onTap: {
+                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson(selected))}")
+                selectMode = false
+                selected = []
+              }
+              Text { text: str.noAlbum; fontSize: 12; color: foreground }
+            }
+            for a in albums key a.id {
+              Box {
+                padding: [9, 6]
+                radius: 18 * corners
+                background: background
+                border: 1
+                borderColor: alpha(border, 0.6)
+                onTap: {
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson(selected))}")
+                  selectMode = false
+                  selected = []
+                }
+                Text { text: a.name; fontSize: 12; color: foreground; maxLines: 1 }
+              }
+            }
+          }
+          Row {
+            gap: 6
+            if openAlbum == "fav" {
+              Box {
+                weight: 1
+                padding: [9, 7]
+                radius: 10 * corners
+                background: background
+                border: 1
+                borderColor: alpha(border, 0.6)
+                onTap: {
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-fav false ${sh(toJson(selected))}")
+                  selectMode = false
+                  selected = []
+                }
+                Text { text: str.removeFromFavorites; fontSize: 11; fontWeight: 600; color: foreground; align: center }
+              }
+            }
+            Box {
+              weight: 1
+              padding: [9, 7]
+              radius: 10 * corners
+              border: 1
+              borderColor: red
+              background: alpha(red, 0.12)
+              onTap: {
+                confirmDelete = selected
+                deleteFromViewer = false
+              }
+              Text { text: str.delete; fontSize: 11; fontWeight: 600; color: red; align: center }
+            }
+          }
+        }
+      }
+
+      if len(items) == 0 {
+        Column {
+          fill: true
+          weight: 1
+          align: center
+          justify: center
+          gap: 8
+          padding: [24, 24]
+          Text { text: openAlbum == "fav" ? str.emptyFavTitle : (openAlbum == "" || openAlbum == "all" ? str.emptyPhotosTitle : str.emptyAlbumTitle); fontSize: 15; fontWeight: 600; color: foreground; align: center }
+          Text { text: openAlbum == "fav" ? str.emptyFavText : str.emptyPhotosText; fontSize: 12; color: muted; align: center }
+        }
+      } else {
+        Grid {
+          columns: gridCols
+          gap: 4
+          lazy: true
+          weight: 1
+          for idx in items key idx {
+            let rawSrc = pagePhotos[idx]
+            let isSel = selectMode && contains(selected, rawSrc)
+            let favHere = pageFav[idx]
+            let chosenCoverHere = openAlbumStat == null ? null : openAlbumStat.chosen
+            let isChosenCover = coverMode && chosenCoverHere == rawSrc
+            Box {
+              height: cellH
+              clip: true
+              radius: 10 * corners
+              background: alpha(border, 0.2)
+              onTap: {
+                if coverMode {
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-cover ${sh(openAlbum)} ${sh(rawSrc)}")
+                } else if selectMode {
+                  selected = contains(selected, rawSrc) ? selected.filter(x => x != rawSrc) : selected + [rawSrc]
+                } else {
+                  viewList = pagePhotos
+                  viewPath = rawSrc
+                  showAlbumMenu = false
+                  viewerFullscreen = false
+                  dragX = 0
+                }
+              }
+              Thumb { p: rawSrc }
+              if isChosenCover {
+                Box {
+                  fill: true
+                  align: topStart
+                  padding: 4
+                  border: 2
+                  borderColor: accent
+                  radius: 8 * corners
+                  Text { text: str.coverBadge; fontSize: 10; fontWeight: 700; color: background; background: accent; padding: [3, 2]; radius: 6 }
+                }
+              }
+              if favHere && !isSel {
+                Box {
+                  fill: true
+                  align: topStart
+                  padding: 4
+                  Text { text: "♥"; fontSize: 14; color: #FF5A7A }
+                }
+              }
+              if isSel {
+                Box {
+                  fill: true
+                  align: topEnd
+                  padding: 4
+                  background: alpha(accent, 0.18)
+                  Box {
+                    size: 23
+                    radius: 12
+                    background: accent
+                    align: center
+                    Text { text: "✓"; fontSize: 13; fontWeight: 700; color: background; align: center }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    background: background
+
+    if chooseFor != "" {
+      // Выбор фото для добавления в альбом: фото, уже лежащие в нём, скрыты.
+      Column {
+        fill: true
+        gap: 10
+        padding: [12, 10]
+
+        Row {
+          fill: width
+          gap: 8
+          align: center
+          Text { text: str.albumTitle(chooseName); fontSize: 15; fontWeight: 700; color: foreground; weight: 1; maxLines: 1 }
+          if len(chooseList) > 0 {
+            Box {
+              width: 88
+              padding: [10, 7]
+              radius: 12 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.6)
+              onTap: { chosen = len(chosen) == len(chooseList) ? [] : chooseList }
+              Text { text: len(chosen) == len(chooseList) ? str.deselect : str.all; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            }
+          }
+        }
+
+        if totalPages > 1 {
+          Row {
+            fill: width
+            gap: 6
+            align: center
+            Box {
+              weight: 1
+              padding: [8, 6]
+              radius: 10 * corners
+              background: page > 0 ? surface : alpha(surface, 0.35)
+              border: 1
+              borderColor: alpha(border, 0.5)
+              onTap: { if page > 0 { photoPage = page - 1; chosen = [] } }
+              Text { text: str.prevPage; fontSize: 11; fontWeight: 600; color: page > 0 ? foreground : alpha(muted, 0.4); align: center }
+            }
+            Box {
+              weight: 1
+              padding: [8, 6]
+              radius: 10 * corners
+              background: page < totalPages - 1 ? surface : alpha(surface, 0.35)
+              border: 1
+              borderColor: alpha(border, 0.5)
+              onTap: { if page < totalPages - 1 { photoPage = page + 1; chosen = [] } }
+              Text { text: str.nextPage; fontSize: 11; fontWeight: 600; color: page < totalPages - 1 ? foreground : alpha(muted, 0.4); align: center }
+            }
+          }
+        }
+
+        Text { text: str.alreadyAddedHidden; fontSize: 11; color: muted }
+
+        if len(chooseList) == 0 {
+          Column {
+            fill: true
+            weight: 1
+            align: center
+            justify: center
+            gap: 8
+            padding: [24, 24]
+            Text { text: str.allAlreadyInAlbum; fontSize: 15; fontWeight: 600; color: foreground; align: center }
+            Text { text: str.newPhotosInGeneral; fontSize: 12; color: muted; align: center }
+          }
+        } else {
+          Grid {
+            columns: gridCols
+            gap: 4
+            lazy: true
+            weight: 1
+            for p in chooseList key p {
+              let raw = p
+              let isCh = contains(chosen, p)
+              Box {
+                height: gridCellHeight
+                clip: true
+                radius: 10 * corners
+                background: alpha(border, 0.2)
+                onTap: { chosen = isCh ? chosen.filter(x => x != p) : chosen + [p] }
+                Thumb { p: raw }
+                if isCh {
+                  Box {
+                    fill: true
+                    align: topEnd
+                    padding: 4
+                    background: alpha(accent, 0.18)
+                    Box {
+                      size: 23
+                      radius: 12
+                      background: accent
+                      align: center
+                      Text { text: "✓"; fontSize: 13; fontWeight: 700; color: background; align: center }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        Row {
+          gap: 8
+          Box {
+            weight: 1
+            padding: [11, 8]
+            radius: 12 * corners
+            background: surface
+            border: 1
+            borderColor: alpha(border, 0.55)
+            onTap: { chooseFor = ""; chosen = [] }
+            Text { text: str.cancel; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+          }
+          Box {
+            weight: 1
+            padding: [11, 8]
+            radius: 12 * corners
+            background: len(chosen) > 0 ? accent : alpha(accent, 0.35)
+            onTap: {
+              if len(chosen) > 0 {
+                run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(chooseFor)} ${sh(toJson(chosen))}")
+                chooseFor = ""
+                chosen = []
+                selectMode = false
+                selected = []
+              }
+            }
+            Text { text: str.addCount(len(chosen)); fontSize: 12; fontWeight: 700; color: len(chosen) > 0 ? background : alpha(background, 0.6); align: center }
+          }
+        }
+      }
+    } else if viewPath != "" {
+      if viewerFullscreen {
+        Box {
+          fill: true
+          background: "#000000"
+          onTouch: {
+            let prev = len(fingers)
+            let n = len(touches)
+            fingers = touches
+            if n >= 2 {
+              pinching = true
+              gestureMode = "pinch"
+              let a = touches[0]
+              let b = touches[1]
+              let d = sqrt(pow(a.x - b.x, 2) + pow(a.y - b.y, 2))
+              if prev < 2 || pinchBase <= 0 {
+                pinchBase = d
+                pinchStartZoom = zoom
+              } else if d > 0 {
+                zoom = clamp(pinchStartZoom * (d / pinchBase), 1, 4)
+              }
+              panX = clamp(panX, -panW * (zoom - 1) / 2, panW * (zoom - 1) / 2)
+              panY = clamp(panY, -panH * (zoom - 1) / 2, panH * (zoom - 1) / 2)
+            } else if n == 1 {
+              pinchBase = 0
+              let f = touches[0]
+              if prev == 0 {
+                swipeStartX = f.x
+                if zoom > 1.02 {
+                  gestureMode = "pan"
+                  panAnchorX = f.x
+                  panAnchorY = f.y
+                  panStartPanX = panX
+                  panStartPanY = panY
+                } else {
+                  gestureMode = "swipe"
+                }
+              } else if prev >= 2 {
+                gestureMode = "pan"
+                panAnchorX = f.x
+                panAnchorY = f.y
+                panStartPanX = panX
+                panStartPanY = panY
+                swipeStartX = f.x
+              }
+              lastFingerX = f.x
+              if gestureMode == "pan" && prev >= 1 {
+                panX = clamp(panStartPanX + (f.x - panAnchorX), -maxPanX, maxPanX)
+                panY = clamp(panStartPanY + (f.y - panAnchorY), -maxPanY, maxPanY)
+              }
+            } else {
+              if gestureMode == "swipe" && prev >= 1 {
+                let dx = lastFingerX - swipeStartX
+                if dx < -60 {
+                  if viewPos >= 0 && viewPos < viewTotal - 1 {
+                    viewPath = viewList[viewPos + 1]
+                    showAlbumMenu = false
+                    zoom = 1
+                    panX = 0
+                    panY = 0
+                  }
+                } else if dx > 60 {
+                  if viewPos > 0 {
+                    viewPath = viewList[viewPos - 1]
+                    showAlbumMenu = false
+                    zoom = 1
+                    panX = 0
+                    panY = 0
+                  }
+                } else if abs(dx) < 12 {
+                  viewerFullscreen = false
+                  zoom = 1
+                  panX = 0
+                  panY = 0
+                }
+              }
+              gestureMode = ""
+              pinching = false
+              pinchBase = 0
+            }
+          }
+          if currentDisplay != null {
+            Image { src: currentDisplay; fit: contain; fill: true; rotation: currentRotation; scale: (currentRotation % 180 == 90 ? 0.72 : 1) * zoom; offset: [panX, panY] }
+          }
+        }
+      } else {
+      // Просмотр с навигацией, избранным и действиями; тап по фото — во весь экран.
+      Box {
+        fill: true
+        background: "#07080B"
+
+        Column {
+          fill: true
+          gap: 10
+          padding: [12, 12]
+
+          Row {
+            fill: width
+            gap: 8
+            align: center
+            Text { text: "${viewPos + 1} / ${viewTotal}"; fontSize: 13; fontWeight: 600; color: muted; weight: 1 }
+            Box {
+              width: 142
+              padding: [8, 6]
+              radius: 12 * corners
+              background: isFav ? alpha(#FF5A7A, 0.18) : surface
+              border: 1
+              borderColor: isFav ? #FF5A7A : alpha(border, 0.5)
+              onTap: {
+                if currentPhoto != null {
+                  let favArg = isFav ? "false" : "true"
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-fav ${sh(favArg)} ${sh(toJson([currentPhoto]))}")
+                }
+              }
+              Text { text: isFav ? str.inFavorites : str.addToFavorites; fontSize: 12; fontWeight: 600; color: isFav ? #FF5A7A : foreground; align: center }
+            }
+            Box {
+              width: 46
+              padding: [7, 5]
+              radius: 12 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.5)
+              onTap: {
+                if currentPhoto != null {
+                  run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" rotate ${sh(currentPhoto)}")
+                }
+              }
+              Text { text: "↻"; fontSize: 19; fontWeight: 700; color: accent; align: center }
+            }
+          }
+
+          Box {
+            fill: width
+            weight: 1
+            clip: true
+            radius: 16 * corners
+            background: "#11151D"
+            align: center
+            onTap: {
+              viewerFullscreen = true
+              dragX = 0
+              zoom = 1
+              panX = 0
+              panY = 0
+              fingers = []
+              pinching = false
+              pinchBase = 0
+              gestureMode = ""
+            }
+            drag: horizontal
+            onDrag: dragX = dragX + dx
+            onDragEnd: {
+              if (dragX < -60 || vx < -600) && viewPos >= 0 && viewPos < viewTotal - 1 {
+                viewPath = viewList[viewPos + 1]
+                showAlbumMenu = false
+              } else if (dragX > 60 || vx > 600) && viewPos > 0 {
+                viewPath = viewList[viewPos - 1]
+                showAlbumMenu = false
+              }
+              dragX = 0
+            }
+            if currentDisplay != null {
+              Image { src: currentDisplay; fit: contain; fill: true; rotation: currentRotation; scale: currentRotation % 180 == 90 ? 0.72 : 1 }
+            }
+          }
+
+          Row {
+            fill: width
+            gap: 8
+            align: center
+            Box {
+              width: 54
+              padding: [10, 7]
+              radius: 12 * corners
+              background: viewPos > 0 ? surface : alpha(surface, 0.25)
+              border: 1
+              borderColor: alpha(border, 0.45)
+              onTap: {
+                if viewPos > 0 { viewPath = viewList[viewPos - 1] }
+              }
+              Text { text: "‹"; fontSize: 22; fontWeight: 700; color: viewPos > 0 ? foreground : alpha(muted, 0.4); align: center }
+            }
+            Column {
+              weight: 1
+              align: center
+              gap: 1
+              Text { text: currentAlbumName; fontSize: 12; fontWeight: 600; color: foreground; align: center; maxLines: 1 }
+              Text { text: str.photo; fontSize: 10; color: muted; align: center }
+            }
+            Box {
+              width: 54
+              padding: [10, 7]
+              radius: 12 * corners
+              background: viewPos >= 0 && viewPos < viewTotal - 1 ? surface : alpha(surface, 0.25)
+              border: 1
+              borderColor: alpha(border, 0.45)
+              onTap: {
+                if viewPos >= 0 && viewPos < viewTotal - 1 { viewPath = viewList[viewPos + 1] }
+              }
+              Text { text: "›"; fontSize: 22; fontWeight: 700; color: viewPos >= 0 && viewPos < viewTotal - 1 ? foreground : alpha(muted, 0.4); align: center }
+            }
+          }
+
+          Box {
+            fill: width
+            padding: [10, 8]
+            radius: 12 * corners
+            background: surface
+            border: 1
+            borderColor: showAlbumMenu ? accent : alpha(border, 0.55)
+            onTap: showAlbumMenu = !showAlbumMenu
+            Row {
+              fill: width
+              gap: 8
+              align: center
+              Text { text: str.inAlbum(currentAlbumName); fontSize: 12; fontWeight: 600; color: foreground; weight: 1; maxLines: 1 }
+              Text { text: showAlbumMenu ? "▴" : "▾"; fontSize: 14; color: muted }
+            }
+          }
+
+          if showAlbumMenu {
+            Column {
+              fill: width
+              gap: 6
+              padding: 10
+              radius: 14 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.5)
+              Grid {
+                columns: 3
+                gap: 6
+                Box {
+                  padding: [9, 6]
+                  radius: 10 * corners
+                  background: currentAlbum == "" ? alpha(accent, 0.22) : background
+                  border: 1
+                  borderColor: currentAlbum == "" ? accent : alpha(border, 0.55)
+                  onTap: {
+                    if currentPhoto != null {
+                      run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album \"\" ${sh(toJson([currentPhoto]))}")
+                    }
+                    showAlbumMenu = false
+                    viewPath = ""
+                    viewList = []
+                  }
+                  Text { text: str.noAlbum; fontSize: 11; fontWeight: currentAlbum == "" ? 700 : 500; color: currentAlbum == "" ? accent : foreground; align: center; maxLines: 1 }
+                }
+                for a in albums key a.id {
+                  Box {
+                    padding: [9, 6]
+                    radius: 10 * corners
+                    background: currentAlbum == a.id ? alpha(accent, 0.22) : background
+                    border: 1
+                    borderColor: currentAlbum == a.id ? accent : alpha(border, 0.55)
+                    onTap: {
+                      if currentPhoto != null {
+                        run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" set-album ${sh(a.id)} ${sh(toJson([currentPhoto]))}")
+                      }
+                      showAlbumMenu = false
+                      viewPath = ""
+                      viewList = []
+                    }
+                    Text { text: a.name; fontSize: 11; fontWeight: currentAlbum == a.id ? 700 : 500; color: currentAlbum == a.id ? accent : foreground; align: center; maxLines: 1 }
+                  }
+                }
+              }
+            }
+          }
+
+          Row {
+            gap: 8
+            Box {
+              weight: 1
+              padding: [10, 8]
+              radius: 12 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.55)
+              onTap: {
+                if currentPhoto != null && startsWith(currentPhoto, "~/") {
+                  let rel = replace(currentPhoto, "~/", "")
+                  run("cd ~ && omalauncher share " + sh(rel))
+                }
+              }
+              Text { text: str.share; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            }
+            Box {
+              weight: 1
+              padding: [10, 8]
+              radius: 12 * corners
+              border: 1
+              borderColor: red
+              background: alpha(red, 0.12)
+              onTap: {
+                if currentPhoto != null {
+                  confirmDelete = [currentPhoto]
+                  deleteFromViewer = true
+                }
+              }
+              Text { text: str.delete; fontSize: 12; fontWeight: 600; color: red; align: center }
+            }
+            Box {
+              weight: 1
+              padding: [10, 8]
+              radius: 12 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.55)
+              onTap: {
+                viewPath = ""
+                viewList = []
+              }
+              Text { text: str.close; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+            }
+          }
+        }
+      }
+      }
+    } else if openAlbum != "" {
+      GalleryPane { items: items }
+    } else {
+      // Главный экран с вкладками: Фото / Альбомы / Настройки.
+      Column {
+        fill: true
+        gap: 0
+
+        Row {
+          fill: width
+          gap: 8
+          padding: [12, 10]
+          for t in [{id: "photos", label: str.tabPhotos}, {id: "albums", label: str.tabAlbums}, {id: "settings", label: str.tabSettings}] key t.id {
+            let onTab = tab == t.id
+            Box {
+              weight: 1
+              padding: [10, 7]
+              radius: 13 * corners
+              background: onTab ? alpha(accent, 0.18) : surface
+              border: 1
+              borderColor: onTab ? accent : alpha(border, 0.45)
+              onTap: {
+                tab = t.id
+                photoPage = 0
+                selectMode = false
+                selected = []
+                reorderAlbums = false
+              }
+              Text { text: t.label; fontSize: 12; fontWeight: onTab ? 700 : 500; color: onTab ? accent : foreground; align: center }
+            }
+          }
+        }
+        Spacer { height: 1; fill: width; background: alpha(border, 0.35) }
+
+        if tab == "photos" {
+          Box {
+            fill: true
+            weight: 1
+            GalleryPane { items: items }
+          }
+        } else if tab == "albums" {
+          Column {
+            fill: true
+            gap: 12
+            padding: [12, 10]
+
+            Row {
+              fill: width
+              gap: 8
+              align: center
+              Input {
+                weight: 1
+                text: draftAlbum
+                placeholder: str.albumNamePlaceholder
+                onChange: draftAlbum = value
+                onSubmit: {
+                  let nm = trim(value)
+                  if nm != "" && !any(albums, a => lower(a.name) == lower(nm)) {
+                    albums = albums + [{id: "a${random(100000000)}", name: nm}]
+                  }
+                  draftAlbum = ""
+                }
+              }
+              Box {
+                width: 110
+                padding: [11, 8]
+                radius: 12 * corners
+                background: accent
+                onTap: {
+                  let nm = trim(draftAlbum)
+                  if nm != "" && !any(albums, a => lower(a.name) == lower(nm)) {
+                    albums = albums + [{id: "a${random(100000000)}", name: nm}]
+                  }
+                  draftAlbum = ""
+                }
+                Text { text: str.create; fontSize: 12; fontWeight: 700; color: background; align: center }
+              }
+            }
+
+            if syncNeedsFolders {
+              Box {
+                fill: width
+                padding: [10, 8]
+                radius: 12 * corners
+                background: alpha(yellow, 0.12)
+                border: 1
+                borderColor: alpha(yellow, 0.5)
+                onTap: launcher("settings")
+                Text { text: gallerySync != null && gallerySync.ok == true ? str.syncNeedPicturesShort : str.syncNeedDcimPicturesShort; fontSize: 11; fontWeight: 600; color: yellow; align: center }
+              }
+            }
+
+            Row {
+              fill: width
+              gap: 8
+              align: center
+              Text { text: str.albumsTitle; fontSize: 17; fontWeight: 700; color: foreground; weight: 1 }
+              Box {
+                width: 84
+                padding: [8, 5]
+                radius: 10 * corners
+                background: reorderAlbums ? accent : surface
+                border: 1
+                borderColor: reorderAlbums ? accent : alpha(border, 0.55)
+                onTap: reorderAlbums = !reorderAlbums
+                Text { text: reorderAlbums ? str.done : str.order; fontSize: 11; fontWeight: 600; color: reorderAlbums ? background : foreground; align: center }
+              }
+              Text { text: "${len(albums) + 1}"; fontSize: 11; color: muted }
+            }
+
+            if reorderAlbums {
+              Text { text: str.reorderHint; fontSize: 11; color: accent; align: center }
+            }
+
+            Column {
+              scroll: true
+              weight: 1
+              gap: 10
+              Grid {
+                columns: 3
+                gap: 8
+                AlbumCard { cid: "fav"; cardName: str.favorites; cardCount: favCount; cover: favCover; align: "center" }
+                for a, ai in albums key a.id {
+                  let ast = get(libAlbums, a.id, null)
+                  let albumCover = ast == null ? null : ast.cover
+                  let coverAlign = ast == null ? "center" : (ast.align ?? "center")
+                  Column {
+                    fill: width
+                    gap: 4
+                    AlbumCard { cid: a.id; cardName: a.name; cardCount: ast == null ? 0 : (ast.count ?? 0); cover: albumCover; align: coverAlign }
+                    if reorderAlbums {
+                      Row {
+                        fill: width
+                        gap: 4
+                        Box {
+                          weight: 1
+                          padding: [6, 5]
+                          radius: 8 * corners
+                          background: ai > 0 ? surface : alpha(surface, 0.35)
+                          border: 1
+                          borderColor: alpha(border, 0.5)
+                          onTap: {
+                            if ai > 0 {
+                              let prev = albums[ai - 1]
+                              albums = set(albums, ai - 1, a)
+                              albums = set(albums, ai, prev)
+                            }
+                          }
+                          Text { text: "←"; fontSize: 15; fontWeight: 700; color: ai > 0 ? foreground : alpha(muted, 0.4); align: center }
+                        }
+                        Box {
+                          weight: 1
+                          padding: [6, 5]
+                          radius: 8 * corners
+                          background: ai < len(albums) - 1 ? surface : alpha(surface, 0.35)
+                          border: 1
+                          borderColor: alpha(border, 0.5)
+                          onTap: {
+                            if ai < len(albums) - 1 {
+                              let nxt = albums[ai + 1]
+                              albums = set(albums, ai, nxt)
+                              albums = set(albums, ai + 1, a)
+                            }
+                          }
+                          Text { text: "→"; fontSize: 15; fontWeight: 700; color: ai < len(albums) - 1 ? foreground : alpha(muted, 0.4); align: center }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              if len(albums) == 0 {
+                Text { text: str.createAlbumHint; fontSize: 12; color: muted; align: center; padding: [8, 10] }
+              }
+            }
+          }
+        } else {
+          Column {
+            fill: true
+            gap: 12
+            padding: [12, 10]
+            scroll: true
+
+            Text { text: str.tabSettings; fontSize: 18; fontWeight: 700; color: foreground }
+
+            Column {
+              fill: width
+              gap: 8
+              padding: 12
+              radius: 14 * corners
+              background: surface
+              border: 1
+              borderColor: !syncNeedsFolders ? alpha(border, 0.5) : alpha(yellow, 0.5)
+              Text { text: str.syncTitle; fontSize: 13; fontWeight: 600; color: foreground }
+              Text {
+                text: gallerySync == null ? str.checkingAccess : (gallerySync.ok == true && !syncNeedsFolders ? str.syncOk(totalPhotos) : (gallerySync.ok == true ? str.syncNeedPicturesDetail : str.syncNeedDcimPicturesDetail))
+                fontSize: 11
+                color: !syncNeedsFolders ? muted : yellow
+              }
+              if syncNeedsFolders {
+                Box {
+                  fill: width
+                  padding: [10, 8]
+                  radius: 10 * corners
+                  background: alpha(yellow, 0.12)
+                  border: 1
+                  borderColor: alpha(yellow, 0.5)
+                  onTap: launcher("settings")
+                  Text { text: str.openLauncherSettings; fontSize: 12; fontWeight: 600; color: yellow; align: center }
+                }
+              }
+            }
+
+            Column {
+              fill: width
+              gap: 8
+              padding: 12
+              radius: 14 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.5)
+              Text { text: str.gridColumns; fontSize: 13; fontWeight: 600; color: foreground }
+              Row {
+                gap: 8
+                for c in [2, 3, 4] key c {
+                  let onC = gridCols == c
+                  Box {
+                    weight: 1
+                    padding: [10, 8]
+                    radius: 10 * corners
+                    background: onC ? accent : background
+                    border: 1
+                    borderColor: onC ? accent : alpha(border, 0.5)
+                    onTap: gridCols = c
+                    Text { text: "${c}"; fontSize: 13; fontWeight: 700; color: onC ? background : foreground; align: center }
+                  }
+                }
+              }
+              Text { text: str.gridColumnsHint(gridCols); fontSize: 10; color: muted }
+            }
+
+            Column {
+              fill: width
+              gap: 8
+              padding: 12
+              radius: 14 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.5)
+              Text { text: str.sorting; fontSize: 13; fontWeight: 600; color: foreground }
+              Row {
+                gap: 8
+                Box {
+                  weight: 1
+                  padding: [10, 7]
+                  radius: 10 * corners
+                  background: sortNewest ? accent : background
+                  border: 1
+                  borderColor: sortNewest ? accent : alpha(border, 0.5)
+                  onTap: { sortNewest = true; photoPage = 0 }
+                  Text { text: str.newestFirst; fontSize: 12; fontWeight: 600; color: sortNewest ? background : foreground; align: center }
+                }
+                Box {
+                  weight: 1
+                  padding: [10, 7]
+                  radius: 10 * corners
+                  background: !sortNewest ? accent : background
+                  border: 1
+                  borderColor: !sortNewest ? accent : alpha(border, 0.5)
+                  onTap: { sortNewest = false; photoPage = 0 }
+                  Text { text: str.oldestFirst; fontSize: 12; fontWeight: 600; color: !sortNewest ? background : foreground; align: center }
+                }
+              }
+            }
+
+            Column {
+              fill: width
+              gap: 8
+              padding: 12
+              radius: 14 * corners
+              background: surface
+              border: 1
+              borderColor: alpha(border, 0.5)
+              Text { text: str.library; fontSize: 13; fontWeight: 600; color: foreground }
+              Row {
+                fill: width
+                gap: 8
+                Text { text: str.photos; fontSize: 12; color: muted; weight: 1 }
+                Text { text: "${totalPhotos}"; fontSize: 12; fontWeight: 600; color: foreground }
+              }
+              Row {
+                fill: width
+                gap: 8
+                Text { text: str.albumsCount; fontSize: 12; color: muted; weight: 1 }
+                Text { text: "${len(albums)}"; fontSize: 12; fontWeight: 600; color: foreground }
+              }
+              Row {
+                fill: width
+                gap: 8
+                Text { text: str.inFavoritesCount; fontSize: 12; color: muted; weight: 1 }
+                Text { text: "${favCount}"; fontSize: 12; fontWeight: 600; color: foreground }
+              }
+              Box {
+                fill: width
+                padding: [10, 8]
+                radius: 10 * corners
+                background: alpha(accent, 0.12)
+                border: 1
+                borderColor: alpha(accent, 0.45)
+                onTap: run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" dedupe")
+                Text { text: str.removeDuplicates; fontSize: 12; fontWeight: 600; color: accent; align: center }
+              }
+              Text { text: str.storageNote; fontSize: 10; color: muted }
+            }
+          }
+        }
+      }
+    }
+
+    if len(confirmDelete) > 0 {
+      Box {
+        fill: true
+        background: alpha("#000000", 0.55)
+        align: center
+        padding: 24
+        Box {
+          fill: width
+          padding: 16
+          radius: 16 * corners
+          background: surface
+          border: 1
+          borderColor: alpha(border, 0.65)
+          Column {
+            gap: 10
+            Text { text: str.deleteConfirmTitle; fontSize: 15; fontWeight: 700; color: foreground; align: center }
+            Text { text: str.deleteConfirmText(len(confirmDelete)); fontSize: 12; color: muted; align: center }
+            Row {
+              fill: width
+              gap: 8
+              Box {
+                weight: 1
+                padding: [10, 8]
+                radius: 12 * corners
+                background: background
+                border: 1
+                borderColor: alpha(border, 0.55)
+                onTap: { confirmDelete = []; deleteFromViewer = false }
+                Text { text: str.cancel; fontSize: 12; fontWeight: 600; color: foreground; align: center }
+              }
+              Box {
+                weight: 1
+                padding: [10, 8]
+                radius: 12 * corners
+                border: 1
+                borderColor: red
+                background: alpha(red, 0.12)
+                onTap: {
+                  let dropPaths = confirmDelete.filter(p => p != "" && p != null)
+                  if len(dropPaths) > 0 {
+                    run("python3 \"$HOME/.cache/photo-gallery/photos-library.py\" delete ${sh(toJson(dropPaths))}")
+                  }
+                  if deleteFromViewer {
+                    viewPath = ""
+                    viewList = []
+                    showAlbumMenu = false
+                    deleteFromViewer = false
+                  }
+                  confirmDelete = []
+                  selectMode = false
+                  selected = []
+                  chosen = []
+                }
+                Text { text: str.delete; fontSize: 12; fontWeight: 600; color: red; align: center }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
