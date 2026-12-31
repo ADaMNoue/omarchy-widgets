@@ -1,8 +1,8 @@
 widget "OwlGuard" {
   size: 6x2
   minSize: 4x2
-  // OwlGuard 1.2.1 by BIGweeed (https://github.com/BIGweeed) · MIT
-  meta { owl: 16; version: "1.2.1"; license: "MIT"; category: "system"; description: "Local checks by @BIGweeed. Read code, compare versions, inspect domains, quarantine files and recover from archive or trash. First run saves the current files as a baseline." }
+  // OwlGuard 1.2.2 by BIGweeed (https://github.com/BIGweeed) · MIT
+  meta { owl: 16; version: "1.2.2"; license: "MIT"; category: "system"; description: "Watches your widget files for changes. Compare versions, see which sites and data a file mentions, quarantine it, or bring back an older copy from the archive or trash" }
   requires { pacman: ["python"] }
   let ru = lang() == "ru"
   let engine = """
@@ -476,8 +476,8 @@ if __name__=='__main__':
           }
           Row {
             align: center
-            Text { text: "+${book.plus}"; color: positiveInk; bold: true }
-            Text { text: "−${book.minus}"; color: negativeInk; bold: true }
+            Text { text: "+${book.plus}"; color: green; bold: true }
+            Text { text: "−${book.minus}"; color: red; bold: true }
             Text { text: legendOpen ? (ru ? "Цвета ▴" : "Colors ▴") : (ru ? "Цвета ▾" : "Colors ▾"); color: muted; fontSize: 12; weight: 1; align: center; padding: [0,8]; onTap: legendOpen = !legendOpen }
             Button { text: "A−"; onTap: zoom = max(9,zoom-1) }
             Button { text: "A+"; onTap: zoom = min(19,zoom+1) }
@@ -536,7 +536,7 @@ if __name__=='__main__':
       padding: 16
       gap: 14
       scroll: true
-      Text { text: "v1.2.1  ·  GitHub @BIGweeed ↗"; style: small; color: accent; onTap: url("https://github.com/BIGweeed") }
+      Text { text: "v1.2.2  ·  GitHub @BIGweeed ↗"; style: small; color: accent; onTap: url("https://github.com/BIGweeed") }
       Text { text: status; style: title; color: tint }
       if valid {
         Row {
@@ -722,8 +722,8 @@ if __name__=='__main__':
             if item.allow {
               Row {
                 align: center
-                Text { text: "+${item.plus}"; color: positiveInk; bold: true }
-                Text { text: "−${item.minus}"; color: negativeInk; bold: true }
+                Text { text: "+${item.plus}"; color: green; bold: true }
+                Text { text: "−${item.minus}"; color: red; bold: true }
                 Button { text: (ru ? "Сравнить" : "Compare"); onTap: { decision = ""; pending = ""; selected = item.id; result = ""; chunk = 0; reveal = false; mode = "diff"; reading = item.id } }
               }
             } else { Text { text: item.detail; color: red } }
