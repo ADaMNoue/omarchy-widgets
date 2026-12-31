@@ -1651,14 +1651,7 @@ PHOTOS_LIBRARY_PY
   state migratedGeneral = false persist
   state migratedLibrary = false persist
 
-  source libPage = cmd("""
-    d="$HOME/.cache/photo-gallery"
-    if [ -f "$d/photos-library.py" ]; then
-      python3 "$d/photos-library.py" page ${int(photoPage)} ${sh(sortNewest ? "newest" : "oldest")} ${sh(chooseFor != "" ? "all" : (openAlbum == "" ? "all" : openAlbum))} 180 ${sh(viewPath)}
-    else
-      echo '{"ok":false,"library_total":0,"total":0,"page":0,"pages":1,"items":[],"fav_count":0,"fav_cover":null,"albums":{},"view":null}'
-    fi
-  """) every 10s json timeout 20s
+  source libPage = cmd("d=\"$HOME/.cache/photo-gallery\"; if [ -f \"$d/photos-library.py\" ]; then python3 \"$d/photos-library.py\" page ${int(photoPage)} ${sh(sortNewest ? "newest" : "oldest")} ${sh(chooseFor != "" ? "all" : (openAlbum == "" ? "all" : openAlbum))} 180 ${sh(viewPath)}; else echo '{\"ok\":false,\"library_total\":0,\"total\":0,\"page\":0,\"pages\":1,\"items\":[],\"fav_count\":0,\"fav_cover\":null,\"albums\":{},\"view\":null}'; fi") every 10s json timeout 20s
 
   // При каждом открытии/возврате в приложение всегда показываем «Альбомы».
   on resumeClock first {
