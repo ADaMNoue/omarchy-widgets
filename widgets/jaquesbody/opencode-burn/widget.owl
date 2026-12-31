@@ -18,7 +18,7 @@ widget "opencode-burn" {
   meta {
     owl: 16
     description: "Tracks OpenCode's shared daily free-model quota and each model's 5-hour window, with a per-machine chart and a paid key's balance in sats or your currency."
-    version: "2.0.0"
+    version: "2.0.1"
     license: "MIT"
     category: "dev"
   }
@@ -544,7 +544,9 @@ if [ -z "$url" ] && [ "$oclive" -eq 1 ]; then
             and ((((.settings.baseURL // "") | ascii_downcase) | test("opencode\\.ai")) | not))
         | [(.id // ""), (.settings.baseURL // ""),
            ((.settings.apiKey // "") | if type == "string" then . else "" end)] | @tsv' 2>/dev/null \
-    | while IFS="$(printf '\t')" read -r pid purl pkey; do
+    | tr '\t' '\037' | while IFS="$(printf '\037')" read -r pid purl pkey; do
+        # read drops empty fields between tabs, which put the key of a provider
+        # without an address where the address belongs; \037 keeps them
         [ -n "$purl" ] || continue
         pm=''
         if [ -n "$sess" ]; then
@@ -610,8 +612,10 @@ fi
 # them, the first stays, so the switch and the error both have a subject.
 if [ -z "$url" ] && [ -s "$cands" ]; then
   pick=''
-  while IFS="$(printf '\t')" read -r cpid cu ckey cmdl; do
-    [ -n "$cu" ] || continue
+  tr '\t' '\037' < "$cands" > "$cands.us"
+  while IFS="$(printf '\037')" read -r cpid cu ckey cmdl; do
+    # only an address is ever asked, never a key or a model's name
+    case "$cu" in http://*|https://*) ;; *) continue ;; esac
     [ -n "$pick" ] || pick=$(printf '%s\t%s\t%s\t%s' "$cpid" "$cu" "$ckey" "$cmdl")
     # a loopback address on the machine this widget runs on is right here; one
     # on another machine is asked over ssh, which the pick cannot do
@@ -643,7 +647,7 @@ if [ -z "$url" ] && [ -s "$cands" ]; then
       pick=$(printf '%s\t%s\t%s\t%s' "$cpid" "$cu" "$ckey" "$cmdl")
       break
     fi
-  done < "$cands"
+  done < "$cands.us"
   [ -n "$provider" ] || provider=$(printf '%s' "$pick" | cut -f1)
   [ -n "$url" ] || url=$(printf '%s' "$pick" | cut -f2)
   [ -n "$key" ] || key=$(printf '%s' "$pick" | cut -f3)
