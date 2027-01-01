@@ -5178,6 +5178,14 @@
         "description": "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."
       }
     },
+    "adamnoue/ai-workstation-mobile": {
+      "name": "AI WorkStation Mobile",
+      "description": "OpenCode AI 智能体的移动客户端：聊天、话题、工具活动和用量限制，另有计算器、天气、日历、加密货币图表和你的 GitHub 拉取请求通知",
+      "source": {
+        "name": "AI WorkStation Mobile",
+        "description": "Mobile client for the OpenCode AI agent: chats, topics, tool activity and limits, with a calculator, weather, calendar, crypto chart and your GitHub pull request notifications"
+      }
+    },
     "adamnoue/photo-gallery": {
       "name": "照片图库",
       "description": "照片图库：同步手机的 DCIM 和 Pictures 文件夹，支持收藏、相册、封面、旋转和可缩放的全屏查看",

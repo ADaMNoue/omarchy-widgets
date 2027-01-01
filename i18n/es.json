@@ -5178,6 +5178,14 @@
         "description": "For Steam: your library and profile, game search with prices, and the playtime of the games you follow."
       }
     },
+    "adamnoue/ai-workstation-mobile": {
+      "name": "AI WorkStation Mobile",
+      "description": "Cliente móvil para el agente de IA OpenCode: chats, temas, actividad de herramientas y límites, con calculadora, tiempo, calendario, gráfico cripto y tus avisos de pull requests de GitHub",
+      "source": {
+        "name": "AI WorkStation Mobile",
+        "description": "Mobile client for the OpenCode AI agent: chats, topics, tool activity and limits, with a calculator, weather, calendar, crypto chart and your GitHub pull request notifications"
+      }
+    },
     "adamnoue/photo-gallery": {
       "name": "Galería de fotos",
       "description": "Galería de fotos: sincroniza las carpetas DCIM y Pictures del teléfono, con favoritos, álbumes, portadas, rotación y un visor a pantalla completa con zoom",
