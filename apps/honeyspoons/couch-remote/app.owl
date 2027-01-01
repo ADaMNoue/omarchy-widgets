@@ -1,7 +1,7 @@
-app "TV Remote" {
+app "couch remote" {
   meta {
     description: "Remote for Apple TV with 60fps touchpad, D-pad, power wake, volume, live TV keyboard, now playing, app launcher, and in-app pairing."
-    version: "1.0.0"
+    version: "1.0.1"
     license: "MIT"
     category: "media"
     owl: 29
@@ -673,15 +673,15 @@ app "TV Remote" {
                     proto,
                     self.loop,
                     storage=self.storage,
-                    name="TV Remote",
+                    name="Couch Remote",
                 )
                 await handler.begin()
                 self.pairing_handler = handler
                 provides = bool(handler.device_provides_pin)
                 pin_shown = ""
                 if not provides:
-                    # We pick a 4-digit PIN to show the user
-                    pin_shown = "1234"
+                    # We pick a random 4-digit PIN to show the user
+                    pin_shown = str(secrets.randbelow(9000) + 1000)
                     handler.pin(pin_shown)
                 self.pairing_info = {
                     "active": True,

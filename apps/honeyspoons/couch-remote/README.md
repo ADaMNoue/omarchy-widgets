@@ -1,4 +1,4 @@
-# TV Remote
+# Couch Remote
 
 A theme-native remote for Apple TV in Omalauncher, powered by `pyatv` over an authenticated local on-demand WebSocket bridge (runs only while the app is open).
 
