@@ -808,6 +808,14 @@
         "description": "F1 calendar: next race countdown, results, driver and team standings"
       }
     },
+    "debuatomik/poem": {
+      "name": "诗歌",
+      "description": "每日一首英文诗，来自英国及世界各地的译作；均属公有领域",
+      "source": {
+        "name": "poem",
+        "description": "A poem of the day in English, from England and the world in translation; all public domain"
+      }
+    },
     "defiraider/phone-thermal": {
       "name": "手机温度",
       "description": "来自 Android 的手机电量和温度，38 °C 起显示琥珀色，42 °C 起显示红色，发热一目了然。",
@@ -5064,6 +5072,14 @@
         "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
       }
     },
+    "xqqwex3-blip/clear-monitor": {
+      "name": "透明监视器",
+      "description": "系统监视器 btop 铺满半透明磁贴：在壁纸上显示 CPU、内存、网络和进程",
+      "source": {
+        "name": "clear monitor",
+        "description": "btop, the system monitor, filling a see-through tile: CPU, memory, network and processes over your wallpaper"
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "lexicon",
       "description": "你正在学的词：在小部件上输入或口述添加，查看 AI 助手使用它们的次数，打开可查看完整列表、解释并编辑。",
@@ -6226,6 +6242,14 @@
       "source": {
         "name": "SYZYGY",
         "description": "Moving ribbons of phosphor on curved glass. Tap to tune a new channel."
+      }
+    },
+    "bordenavefab-commits/omadulo": {
+      "name": "OMADULO",
+      "description": "交互式模乘实验室、弦线艺术工坊、动画工作室和视觉收藏",
+      "source": {
+        "name": "OMADULO",
+        "description": "Interactive modulo multiplication lab, String Art workshop, animation studio and visual collection"
       }
     },
     "breakneck-git/phosphor-deck": {

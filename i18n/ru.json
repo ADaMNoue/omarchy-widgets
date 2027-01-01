@@ -808,6 +808,14 @@
         "description": "F1 calendar: next race countdown, results, driver and team standings"
       }
     },
+    "debuatomik/poem": {
+      "name": "стихотворение",
+      "description": "Стихотворение дня на английском: из Англии и со всего мира в переводе; всё в общественном достоянии",
+      "source": {
+        "name": "poem",
+        "description": "A poem of the day in English, from England and the world in translation; all public domain"
+      }
+    },
     "defiraider/phone-thermal": {
       "name": "температура телефона",
       "description": "Заряд и температура батареи телефона из Android: жёлтый от 38 °C и красный от 42 °C, чтобы перегрев был заметен.",
@@ -5064,6 +5072,14 @@
         "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
       }
     },
+    "xqqwex3-blip/clear-monitor": {
+      "name": "прозрачный монитор",
+      "description": "Системный монитор btop на полупрозрачной плитке: процессор, память, сеть и процессы поверх обоев",
+      "source": {
+        "name": "clear monitor",
+        "description": "btop, the system monitor, filling a see-through tile: CPU, memory, network and processes over your wallpaper"
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "лексикон",
       "description": "Слова, которые вы учите: добавляйте их текстом или голосом прямо на плитке, смотрите, как часто их использует ИИ-ассистент, и открывайте полный список, объяснения и правку.",
@@ -6226,6 +6242,14 @@
       "source": {
         "name": "SYZYGY",
         "description": "Moving ribbons of phosphor on curved glass. Tap to tune a new channel."
+      }
+    },
+    "bordenavefab-commits/omadulo": {
+      "name": "OMADULO",
+      "description": "Интерактивная лаборатория умножения по модулю, мастерская стринг-арта, студия анимации и коллекция изображений",
+      "source": {
+        "name": "OMADULO",
+        "description": "Interactive modulo multiplication lab, String Art workshop, animation studio and visual collection"
       }
     },
     "breakneck-git/phosphor-deck": {

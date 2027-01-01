@@ -808,6 +808,14 @@
         "description": "F1 calendar: next race countdown, results, driver and team standings"
       }
     },
+    "debuatomik/poem": {
+      "name": "puisi",
+      "description": "Satu puisi berbahasa Inggris setiap hari, dari Inggris dan terjemahan dari seluruh dunia; semuanya domain publik",
+      "source": {
+        "name": "poem",
+        "description": "A poem of the day in English, from England and the world in translation; all public domain"
+      }
+    },
     "defiraider/phone-thermal": {
       "name": "suhu ponsel",
       "description": "Level baterai dan suhu ponsel dari Android, kuning mulai 38 °C dan merah mulai 42 °C agar ponsel yang panas terlihat.",
@@ -5064,6 +5072,14 @@
         "description": "Chat with OpenCode 2, attach images, select models and manage or delete sessions. Starts the local service and saves chats on the device."
       }
     },
+    "xqqwex3-blip/clear-monitor": {
+      "name": "monitor bening",
+      "description": "btop, pemantau sistem, memenuhi petak tembus pandang: CPU, memori, jaringan, dan proses di atas wallpaper",
+      "source": {
+        "name": "clear monitor",
+        "description": "btop, the system monitor, filling a see-through tile: CPU, memory, network and processes over your wallpaper"
+      }
+    },
     "yoshkin-code/lexicon": {
       "name": "lexicon",
       "description": "Kata yang sedang kamu pelajari: tambahkan dengan mengetik atau mendikte di ubin, lihat seberapa sering asisten AI memakainya, dan buka untuk daftar lengkap, penjelasan, dan pengeditan.",
@@ -6226,6 +6242,14 @@
       "source": {
         "name": "SYZYGY",
         "description": "Moving ribbons of phosphor on curved glass. Tap to tune a new channel."
+      }
+    },
+    "bordenavefab-commits/omadulo": {
+      "name": "OMADULO",
+      "description": "Lab interaktif perkalian modulo, bengkel seni benang, studio animasi, dan koleksi visual",
+      "source": {
+        "name": "OMADULO",
+        "description": "Interactive modulo multiplication lab, String Art workshop, animation studio and visual collection"
       }
     },
     "breakneck-git/phosphor-deck": {
