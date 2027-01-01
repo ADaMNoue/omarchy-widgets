@@ -1,9 +1,8 @@
 app "sheet" {
-  meta { owl: 29; description: "A minimal spreadsheet that fits on one screen, follows the phone's tilt, and shows count, sum and average for numeric columns"; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 29; description: "A minimal spreadsheet that fits on one screen and shows count, sum and average for numeric columns"; version: "1.0.1"; license: "MIT"; category: "productivity" }
   title: ""
   statusBar: false
   edge: true
-  fps: 30
   icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
     <rect width="256" height="256" rx="56" fill="#1A1B26"/>
     <rect x="36" y="44" width="184" height="168" rx="16" fill="#24283B" stroke="#414868" stroke-width="6"/>
@@ -30,6 +29,7 @@ app "sheet" {
   state sel = 0
   state editing = false
   state picked = []
+  state asked = false
 
   let rowsN = 9
   let colsN = 5
@@ -91,7 +91,7 @@ app "sheet" {
         underline: false
         focus: editing
         onTap: editing = true
-        onChange: editing = true
+        onChange: { editing = true; cells = set(cells, sel, value) }
         onSubmit: { cells = set(cells, sel, value); if sel < len(cells) - colsN { sel = sel + colsN } }
       }
       Box {
@@ -146,7 +146,7 @@ app "sheet" {
               background: isPicked ? alpha(accent, 0.35) : (isSel ? alpha(accent, 0.18) : (c == 0 ? transparent : alpha(foreground, 0.03)))
               border: (isSel || isPicked) ? 1 : 0
               borderColor: isPicked ? accent : alpha(accent, 0.6)
-              onTap: { sel = idx; editing = true }
+              onTap: { sel = idx; editing = true; asked = false }
               onLongPress: { picked = contains(picked, idx) ? remove(picked, idx) : flatten([picked, [idx]]) }
               Text {
                 text: cells[idx] ?? ""
@@ -214,8 +214,8 @@ app "sheet" {
       Box {
         width: 54; align: center; padding: [6, 4]; radius: 6
         background: alpha(surface, 0.8)
-        onTap: { cells = starter; sel = 0; editing = false; picked = [] }
-        Text { text: "reset"; fontSize: 12; color: muted; align: center }
+        onTap: { if asked { cells = starter; sel = 0; editing = false; picked = []; asked = false } else { asked = true } }
+        Text { text: asked ? "sure?" : "reset"; fontSize: 12; color: asked ? red : muted; align: center }
       }
     }
   }
