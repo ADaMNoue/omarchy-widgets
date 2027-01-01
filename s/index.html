@@ -9,7 +9,8 @@
 <title>Omalauncher store</title>
 <!--
   Where the launcher's store links land without the launcher: ?entry=widgets/<author>/<name> (or faces, apps,
-  panels, wallpapers) for one entry, ?author=<author> for everything by one author. The format is
+  panels, wallpapers) for one entry, ?author=<author> for everything by one author,
+  with the community themes (themes.json) in that GitHub account. The format is
   StoreLink.kt in omalauncher.
 -->
 <style>
@@ -31,6 +32,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .card { background: var(--surface); color: var(--fg); padding: 8px; text-decoration: none; overflow-wrap: anywhere; }
   .card img { display: block; width: 100%; height: 130px; object-fit: contain; margin-bottom: 6px; }
+  .card img.theme { height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -61,6 +63,12 @@
     const r = await fetch("../" + KINDS[kind].file);
     if (!r.ok) throw new Error("HTTP " + r.status);
     return (await r.json())[kind];
+  }
+
+  async function themesBy(name) {
+    const r = await fetch("../themes.json");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json()).themes.filter((t) => t.repo.toLowerCase().startsWith("https://github.com/" + name + "/"));
   }
 
   function title(text) {
@@ -107,30 +115,53 @@
     return a;
   }
 
+  function themeCard(t) {
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = t.repo;
+    if (t.thumb) {
+      const img = document.createElement("img");
+      img.className = "theme";
+      img.src = t.thumb;
+      img.alt = "";
+      img.loading = "lazy";
+      a.append(img);
+    }
+    a.append(t.title);
+    return a;
+  }
+
+  function section(name, cards) {
+    const h = document.createElement("h2");
+    h.textContent = name + " " + cards.length;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    grid.append(...cards);
+    $("entries").append(h, grid);
+  }
+
   async function showAuthor(name) {
     openIn("author=" + name);
     title(name);
     const kinds = Object.keys(KINDS);
-    const lists = await Promise.all(kinds.map(catalog));
+    // Themes come from another catalog: without it, the author's entries still show.
+    const [themes, ...lists] = await Promise.all([themesBy(name).catch(() => []), ...kinds.map(catalog)]);
     let count = 0;
     kinds.forEach((kind, i) => {
       const mine = lists[i].filter((e) => e.author === name);
       if (!mine.length) return;
       count += mine.length;
-      const h = document.createElement("h2");
-      h.textContent = KINDS[kind].many + " " + mine.length;
-      const grid = document.createElement("div");
-      grid.className = "grid";
-      grid.append(...mine.map((e) => card(kind, e)));
-      $("entries").append(h, grid);
+      section(KINDS[kind].many, mine.map((e) => card(kind, e)));
     });
+    if (themes.length) section("themes", themes.map(themeCard));
+    count += themes.length;
     $("info").textContent = count ? count + " in the store" : "Nothing in the store by this author.";
   }
 
   async function main() {
     const query = new URLSearchParams(location.search);
     const entry = (query.get("entry") || "").match(ENTRY);
-    const author = query.get("author") || "";
+    const author = (query.get("author") || "").toLowerCase();
     try {
       if (entry) await showEntry(entry[1], entry[2]);
       else if (AUTHOR.test(author)) await showAuthor(author);
