@@ -20,13 +20,13 @@ restarting the local server if it is already running are the only permission/pro
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
 - Dashboard: language picker, calculator, GitHub PR notifications, clock, weather, calendar tasks and Binance crypto chart.
 - Themes, fonts, panel appearance and OpenCode connection diagnostics (OpenCode is the only supported backend).
-- Six interface languages: English, Russian, German, Japanese, Chinese and French. The first bottom widget tab on the left is the language tab, showing the active language flag; it opens the language picker. The choice is stored in the browser and can also be set with `?lang=en|ru|de|ja|zh|fr`.
-- Calculator tab (buttons and keyboard) and PR notifications tab (GitHub notifications for pull requests, unread badge, refresh and open in phone browser).
+- Six interface languages: English, Russian, German, Japanese, Chinese and French, including chat welcome, permission cards, questions and errors. The first bottom widget tab on the left is the language tab, showing the active language flag; it opens the language picker. The choice is stored in the browser and can also be set with `?lang=en|ru|de|ja|zh|fr`.
+- Calculator tab (buttons and keyboard) and PR notifications tab (GitHub notifications for pull requests, unread badge, refresh and open in phone browser). The GitHub token is read from `~/.git-credentials` only when the PR notifications tab is opened, never at launch.
 - Bottom widget tabs are separate rounded tabs spaced evenly: 3 mm from the screen edges and 3 mm between tabs; they can be reordered by dragging and the saved order is kept in the browser.
 - Per-start random access token: every request without it is rejected, including `/config/` and `/pick-photo`.
 - Model switching leaves `opencode.json` unchanged and reports an error when the file cannot be parsed as JSON.
 - Built-in donation link and SVG QR code in settings and sidebar.
-- Automatic local OpenCode service startup, connection recovery and crash-restarting Chromium wrapper.
+- Automatic local OpenCode service startup, connection recovery, single-instance launch (the local server stops when the window closes) and one crash restart.
 
 ## Requirements
 
