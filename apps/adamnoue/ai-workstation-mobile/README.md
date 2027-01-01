@@ -1,6 +1,6 @@
 # AI WorkStation Mobile
 
-Mobile client for the [OpenCode](https://github.com/SimonSchubert/omalauncher) AI agent for Omalauncher.
+Mobile client for the [OpenCode](https://opencode.ai) AI agent for Omalauncher.
 
 AI WorkStation Mobile runs a small local server on `127.0.0.1:8741` and opens a Chromium window with
 chats, topics, tool activity, usage limits and home-screen widgets. The OWL app is a self-contained
