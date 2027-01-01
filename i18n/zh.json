@@ -904,6 +904,14 @@
         "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
+    "djoystick/octodeck": {
+      "name": "octodeck",
+      "description": "GitHub 控制台：收件箱、审查请求、仓库、Actions 和个人资料，支持小组件和全屏",
+      "source": {
+        "name": "octodeck",
+        "description": "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"
+      }
+    },
     "doodlewhale/auto-theme-switcher": {
       "name": "自动主题切换",
       "description": "在当地日出和日落时切换 Omarchy 主题，离线计算",
@@ -3784,6 +3792,14 @@
         "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
+    "sijerous/weekly-freebies": {
+      "name": "每周免费游戏",
+      "description": "Epic Games Store 当前和即将免费赠送的游戏，附图片和日期，并标明在俄罗斯能否领取",
+      "source": {
+        "name": "weekly freebies",
+        "description": "Games the Epic Games Store gives away now and next, with artwork and dates. Marks whether each can be claimed in Russia"
+      }
+    },
     "simonschubert/air-and-pollen": {
       "name": "空气与花粉",
       "description": "你所在地的空气质量和今日花粉，数据来自 Open-Meteo（Copernicus），通过手机、IP 或输入的城市经 wttr.in 定位。点按查看未来 24 小时、各项污染物和所有花粉类型",
@@ -4184,6 +4200,14 @@
         "description": "Verses of encouragement and faith, a new one every 5 minutes: Almeida (ACF) in Portuguese or King James (KJV) in English, by the phone's language. Tap to read the chapter, browse or draw another"
       }
     },
+    "simple-rail/clicker": {
+      "name": "点击计数器",
+      "description": "一个机械按键，用红色 LED 记录点击次数。谷歌翻译的语音会读出每个数字（需要联网，数字会发送给谷歌）；点按显示屏可播放号角声",
+      "source": {
+        "name": "clicker",
+        "description": "A mechanical key that counts taps in red LEDs. Google Translate's voice says each number (needs internet, the number is sent to Google); tap the display for a fanfare"
+      }
+    },
     "simple-rail/cronometro": {
       "name": "秒表",
       "description": "效率秒表：为每项任务计时，对照目标累计当天时长，提醒你休息，并保存本周记录。葡萄牙语",
@@ -4470,6 +4494,14 @@
       "source": {
         "name": "xai",
         "description": "xAI subscription name, Cursor plan, X verification, and weekly usage from the local Grok and Cursor logins"
+      }
+    },
+    "thefifedawg/eam-alert": {
+      "name": "EAM Alert",
+      "description": "EAM 风格的提醒：美国最新军事打击，以及伊朗、古巴和其他热点地区的新闻。消息会一直显示，直到你清除。",
+      "source": {
+        "name": "EAM Alert",
+        "description": "EAM-style alerts for new US military strikes and news on Iran, Cuba, and other hotspots. A message stays up until it is cleared."
       }
     },
     "thefifedawg/vpn-toggle": {
@@ -5394,6 +5426,14 @@
         "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
+    "gustig/sheet": {
+      "name": "表格",
+      "description": "一屏就能放下的极简电子表格，显示数字列的计数、总和与平均值",
+      "source": {
+        "name": "sheet",
+        "description": "A minimal spreadsheet that fits on one screen and shows count, sum and average for numeric columns"
+      }
+    },
     "hermes-os/die-trying": {
       "name": "die trying",
       "description": "精准平台跳跃：在十个布满尖刺和锯片的房间中奔跑、跳跃和蹬墙跳。一死就立刻回到起点。每个房间记录你的最佳时间。",
@@ -5528,6 +5568,14 @@
       "source": {
         "name": "now playing",
         "description": "What's playing, full screen: cover art, the track, a seek bar and the player's own buttons from its notification. Made for Yandex Music, works with any player."
+      }
+    },
+    "omm687/time-log": {
+      "name": "时间记录",
+      "description": "时间记录主页的记录簿：按天查看、搜索和编辑记录，含活动热力图、连续天数、目标、主题和共享设置。读写 Download 中的每月文件。",
+      "source": {
+        "name": "time log",
+        "description": "Record book behind the Time Log face: sessions by day, searchable and editable, with activity heatmap, streak, goals, subjects, depth and shared settings. Reads and writes monthly files in Download."
       }
     },
     "perminder-klair/pocket-blocks": {
@@ -6682,6 +6730,14 @@
       "source": {
         "name": "agent-workspace",
         "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
+      }
+    },
+    "omm687/time-log": {
+      "name": "时间记录",
+      "description": "全屏时间表：番茄钟、秒表、定时记录与补录、每日和每周目标、主题、备注和七天图表。与时间记录应用共享每月文件和设置。",
+      "source": {
+        "name": "timelog",
+        "description": "A whole-screen timesheet with Pomodoro, stopwatch, timed sessions and backfill, daily and weekly goals, subjects, notes and a seven-day chart. Shares monthly files and settings with the Time Log app."
       }
     },
     "omnium8/voice-full": {

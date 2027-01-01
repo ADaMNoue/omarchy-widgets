@@ -904,6 +904,14 @@
         "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
+    "djoystick/octodeck": {
+      "name": "octodeck",
+      "description": "GitHub-Steuerpult: Posteingang, Review-Anfragen, Repositories, Actions und Profil auf einer Kachel und im Vollbild",
+      "source": {
+        "name": "octodeck",
+        "description": "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"
+      }
+    },
     "doodlewhale/auto-theme-switcher": {
       "name": "automatischer themenwechsel",
       "description": "Wechselt das Omarchy-Theme bei Sonnenauf- und -untergang am Standort, offline berechnet",
@@ -3784,6 +3792,14 @@
         "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
+    "sijerous/weekly-freebies": {
+      "name": "gratisspiele der woche",
+      "description": "Spiele, die der Epic Games Store jetzt und als Nächstes verschenkt, mit Bildern und Terminen. Zeigt, ob man sie in Russland abholen kann",
+      "source": {
+        "name": "weekly freebies",
+        "description": "Games the Epic Games Store gives away now and next, with artwork and dates. Marks whether each can be claimed in Russia"
+      }
+    },
     "simonschubert/air-and-pollen": {
       "name": "luft und pollen",
       "description": "Luftqualität und heutiger Pollenflug bei dir, von Open-Meteo (Copernicus), Ort per Handy, IP oder eingetippter Stadt über wttr.in. Tippe für die nächsten 24 Stunden, Schadstoffe und alle Pollenarten",
@@ -4184,6 +4200,14 @@
         "description": "Verses of encouragement and faith, a new one every 5 minutes: Almeida (ACF) in Portuguese or King James (KJV) in English, by the phone's language. Tap to read the chapter, browse or draw another"
       }
     },
+    "simple-rail/clicker": {
+      "name": "klickzähler",
+      "description": "Eine mechanische Taste zählt Tipper in roten LEDs. Die Stimme von Google Translate sagt jede Zahl (braucht Internet, die Zahl geht an Google); Tipp auf die Anzeige spielt eine Fanfare",
+      "source": {
+        "name": "clicker",
+        "description": "A mechanical key that counts taps in red LEDs. Google Translate's voice says each number (needs internet, the number is sent to Google); tap the display for a fanfare"
+      }
+    },
     "simple-rail/cronometro": {
       "name": "stoppuhr",
       "description": "Produktivitäts-Stoppuhr: misst jede Aufgabe, summiert den Tag gegen ein Ziel, erinnert an Pausen und speichert die Woche. Auf Portugiesisch",
@@ -4470,6 +4494,14 @@
       "source": {
         "name": "xai",
         "description": "xAI subscription name, Cursor plan, X verification, and weekly usage from the local Grok and Cursor logins"
+      }
+    },
+    "thefifedawg/eam-alert": {
+      "name": "EAM Alert",
+      "description": "Meldungen im EAM-Stil zu neuen US-Militärschlägen und Nachrichten aus Iran, Kuba und anderen Krisenherden. Eine Meldung bleibt stehen, bis sie gelöscht wird.",
+      "source": {
+        "name": "EAM Alert",
+        "description": "EAM-style alerts for new US military strikes and news on Iran, Cuba, and other hotspots. A message stays up until it is cleared."
       }
     },
     "thefifedawg/vpn-toggle": {
@@ -5394,6 +5426,14 @@
         "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
+    "gustig/sheet": {
+      "name": "tabelle",
+      "description": "Eine schlichte Tabelle, die auf einen Bildschirm passt und Anzahl, Summe und Durchschnitt für Zahlenspalten zeigt",
+      "source": {
+        "name": "sheet",
+        "description": "A minimal spreadsheet that fits on one screen and shows count, sum and average for numeric columns"
+      }
+    },
     "hermes-os/die-trying": {
       "name": "die trying",
       "description": "Ein Präzisions-Plattformer: Lauf, spring und spring von Wänden durch zehn Räume voller Stacheln und Sägen. Stirbst du, geht's sofort zurück zum Start. Jeder Raum merkt sich deine Bestzeit.",
@@ -5528,6 +5568,14 @@
       "source": {
         "name": "now playing",
         "description": "What's playing, full screen: cover art, the track, a seek bar and the player's own buttons from its notification. Made for Yandex Music, works with any player."
+      }
+    },
+    "omm687/time-log": {
+      "name": "zeitprotokoll",
+      "description": "Das Buch zum Zeitprotokoll-Face: Sitzungen nach Tagen, durchsuchbar und bearbeitbar, mit Heatmap, Serie, Zielen, Themen und Einstellungen. Liest und schreibt Monatsdateien in Download.",
+      "source": {
+        "name": "time log",
+        "description": "Record book behind the Time Log face: sessions by day, searchable and editable, with activity heatmap, streak, goals, subjects, depth and shared settings. Reads and writes monthly files in Download."
       }
     },
     "perminder-klair/pocket-blocks": {
@@ -6682,6 +6730,14 @@
       "source": {
         "name": "agent-workspace",
         "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
+      }
+    },
+    "omm687/time-log": {
+      "name": "zeitprotokoll",
+      "description": "Ein Stundenzettel über den ganzen Bildschirm: Pomodoro, Stoppuhr, Zeitsitzungen, Nachträge, Tages- und Wochenziele, Themen, Notizen und 7-Tage-Diagramm. Teilt Dateien mit der Zeitprotokoll-App.",
+      "source": {
+        "name": "timelog",
+        "description": "A whole-screen timesheet with Pomodoro, stopwatch, timed sessions and backfill, daily and weekly goals, subjects, notes and a seven-day chart. Shares monthly files and settings with the Time Log app."
       }
     },
     "omnium8/voice-full": {

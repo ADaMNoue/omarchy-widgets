@@ -904,6 +904,14 @@
         "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
+    "djoystick/octodeck": {
+      "name": "octodeck",
+      "description": "Panel de control de GitHub: bandeja, revisiones pedidas, repositorios, Actions y perfil, en un widget y a pantalla completa",
+      "source": {
+        "name": "octodeck",
+        "description": "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"
+      }
+    },
     "doodlewhale/auto-theme-switcher": {
       "name": "cambio automático de tema",
       "description": "Cambia el tema de Omarchy al amanecer y al atardecer locales, calculados sin conexión",
@@ -3784,6 +3792,14 @@
         "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
+    "sijerous/weekly-freebies": {
+      "name": "juegos gratis de la semana",
+      "description": "Los juegos que la Epic Games Store regala ahora y próximamente, con imágenes y fechas. Indica si se pueden reclamar en Rusia",
+      "source": {
+        "name": "weekly freebies",
+        "description": "Games the Epic Games Store gives away now and next, with artwork and dates. Marks whether each can be claimed in Russia"
+      }
+    },
     "simonschubert/air-and-pollen": {
       "name": "aire y polen",
       "description": "Calidad del aire y polen de hoy, de Open-Meteo (Copernicus), ubicado por el teléfono, su IP o la ciudad que escribas, vía wttr.in. Toca para ver 24 horas, contaminantes y cada tipo de polen",
@@ -4184,6 +4200,14 @@
         "description": "Verses of encouragement and faith, a new one every 5 minutes: Almeida (ACF) in Portuguese or King James (KJV) in English, by the phone's language. Tap to read the chapter, browse or draw another"
       }
     },
+    "simple-rail/clicker": {
+      "name": "contador de clics",
+      "description": "Una tecla mecánica que cuenta toques en LED rojos. La voz de Google Translate dice cada número (necesita internet, el número se envía a Google); toca la pantalla para oír una fanfarria",
+      "source": {
+        "name": "clicker",
+        "description": "A mechanical key that counts taps in red LEDs. Google Translate's voice says each number (needs internet, the number is sent to Google); tap the display for a fanfare"
+      }
+    },
     "simple-rail/cronometro": {
       "name": "cronómetro",
       "description": "Cronómetro de productividad: mide cada tarea, suma el día frente a una meta, te recuerda tomar descansos y guarda el historial de la semana. En portugués",
@@ -4470,6 +4494,14 @@
       "source": {
         "name": "xai",
         "description": "xAI subscription name, Cursor plan, X verification, and weekly usage from the local Grok and Cursor logins"
+      }
+    },
+    "thefifedawg/eam-alert": {
+      "name": "EAM Alert",
+      "description": "Alertas al estilo EAM sobre nuevos ataques militares de EE. UU. y noticias de Irán, Cuba y otros puntos calientes. El mensaje se queda hasta que lo borras.",
+      "source": {
+        "name": "EAM Alert",
+        "description": "EAM-style alerts for new US military strikes and news on Iran, Cuba, and other hotspots. A message stays up until it is cleared."
       }
     },
     "thefifedawg/vpn-toggle": {
@@ -5394,6 +5426,14 @@
         "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
+    "gustig/sheet": {
+      "name": "hoja",
+      "description": "Una hoja de cálculo mínima que cabe en una pantalla y muestra cuenta, suma y media de las columnas numéricas",
+      "source": {
+        "name": "sheet",
+        "description": "A minimal spreadsheet that fits on one screen and shows count, sum and average for numeric columns"
+      }
+    },
     "hermes-os/die-trying": {
       "name": "die trying",
       "description": "Un plataformas de precisión: corre, salta y rebota en paredes por diez salas de pinchos y sierras. Si mueres, vuelves directo al inicio. Cada sala guarda tu mejor tiempo.",
@@ -5528,6 +5568,14 @@
       "source": {
         "name": "now playing",
         "description": "What's playing, full screen: cover art, the track, a seek bar and the player's own buttons from its notification. Made for Yandex Music, works with any player."
+      }
+    },
+    "omm687/time-log": {
+      "name": "registro de tiempo",
+      "description": "El libro de la cara registro de tiempo: sesiones por día, con búsqueda y edición, mapa de actividad, racha, metas, temas y ajustes comunes. Lee y escribe archivos mensuales en Download.",
+      "source": {
+        "name": "time log",
+        "description": "Record book behind the Time Log face: sessions by day, searchable and editable, with activity heatmap, streak, goals, subjects, depth and shared settings. Reads and writes monthly files in Download."
       }
     },
     "perminder-klair/pocket-blocks": {
@@ -6682,6 +6730,14 @@
       "source": {
         "name": "agent-workspace",
         "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
+      }
+    },
+    "omm687/time-log": {
+      "name": "registro de tiempo",
+      "description": "Hoja de horas a pantalla completa con Pomodoro, cronómetro, sesiones, metas diarias y semanales, temas, notas y gráfico de 7 días. Comparte archivos mensuales y ajustes con su app.",
+      "source": {
+        "name": "timelog",
+        "description": "A whole-screen timesheet with Pomodoro, stopwatch, timed sessions and backfill, daily and weekly goals, subjects, notes and a seven-day chart. Shares monthly files and settings with the Time Log app."
       }
     },
     "omnium8/voice-full": {

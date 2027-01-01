@@ -904,6 +904,14 @@
         "description": "Monitor availability and TTFT of models on up to three OpenAI-compatible API providers; each slot has its own Base URL, key and threads"
       }
     },
+    "djoystick/octodeck": {
+      "name": "octodeck",
+      "description": "GitHub kontrol paneli: gelen kutusu, inceleme istekleri, depolar, Actions ve profil, hem widget'ta hem tam ekranda",
+      "source": {
+        "name": "octodeck",
+        "description": "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"
+      }
+    },
     "doodlewhale/auto-theme-switcher": {
       "name": "otomatik tema değiştirici",
       "description": "Omarchy temasını yerel gün doğumu ve gün batımında değiştirir, çevrimdışı hesaplanır",
@@ -3784,6 +3792,14 @@
         "description": "Pixel-art mobile and Wi-Fi traffic widget with daily/monthly totals and graphs."
       }
     },
+    "sijerous/weekly-freebies": {
+      "name": "haftanın ücretsiz oyunları",
+      "description": "Epic Games Store'un şimdi ve sırada ücretsiz verdiği oyunlar, görselleri ve tarihleriyle. Rusya'da alınıp alınamadığını gösterir",
+      "source": {
+        "name": "weekly freebies",
+        "description": "Games the Epic Games Store gives away now and next, with artwork and dates. Marks whether each can be claimed in Russia"
+      }
+    },
     "simonschubert/air-and-pollen": {
       "name": "hava ve polen",
       "description": "Bulunduğun yerde hava kalitesi ve bugünkü polen, Open-Meteo'dan (Copernicus); konum telefondan, IP'den ya da yazdığın şehirden, wttr.in ile. Dokun: sonraki 24 saat, kirleticiler ve tüm polen türleri",
@@ -4184,6 +4200,14 @@
         "description": "Verses of encouragement and faith, a new one every 5 minutes: Almeida (ACF) in Portuguese or King James (KJV) in English, by the phone's language. Tap to read the chapter, browse or draw another"
       }
     },
+    "simple-rail/clicker": {
+      "name": "tıklama sayacı",
+      "description": "Dokunuşları kırmızı LED'lerle sayan mekanik bir tuş. Her sayıyı Google Çeviri'nin sesi söyler (internet gerekir, sayı Google'a gönderilir); fanfar için ekrana dokunun",
+      "source": {
+        "name": "clicker",
+        "description": "A mechanical key that counts taps in red LEDs. Google Translate's voice says each number (needs internet, the number is sent to Google); tap the display for a fanfare"
+      }
+    },
     "simple-rail/cronometro": {
       "name": "kronometre",
       "description": "Verimlilik kronometresi: her görevi zamanlar, günü bir hedefe göre toplar, mola vermeni hatırlatır ve haftanın geçmişini tutar. Portekizce",
@@ -4470,6 +4494,14 @@
       "source": {
         "name": "xai",
         "description": "xAI subscription name, Cursor plan, X verification, and weekly usage from the local Grok and Cursor logins"
+      }
+    },
+    "thefifedawg/eam-alert": {
+      "name": "EAM Alert",
+      "description": "Yeni ABD askeri saldırıları ile İran, Küba ve diğer sıcak bölgelerden haberler için EAM tarzı uyarılar. Mesaj silinene kadar ekranda kalır.",
+      "source": {
+        "name": "EAM Alert",
+        "description": "EAM-style alerts for new US military strikes and news on Iran, Cuba, and other hotspots. A message stays up until it is cleared."
       }
     },
     "thefifedawg/vpn-toggle": {
@@ -5394,6 +5426,14 @@
         "description": "Simple money manager with category icons, totals, date ranges and custom categories"
       }
     },
+    "gustig/sheet": {
+      "name": "tablo",
+      "description": "Tek ekrana sığan, sayı sütunlarının adedini, toplamını ve ortalamasını gösteren sade bir hesap tablosu",
+      "source": {
+        "name": "sheet",
+        "description": "A minimal spreadsheet that fits on one screen and shows count, sum and average for numeric columns"
+      }
+    },
     "hermes-os/die-trying": {
       "name": "die trying",
       "description": "Hassas bir platform oyunu: diken ve testerelerle dolu on odada koş, zıpla ve duvardan seke. Ölürsen hemen başa dönersin. Her oda en iyi süreni saklar.",
@@ -5528,6 +5568,14 @@
       "source": {
         "name": "now playing",
         "description": "What's playing, full screen: cover art, the track, a seek bar and the player's own buttons from its notification. Made for Yandex Music, works with any player."
+      }
+    },
+    "omm687/time-log": {
+      "name": "zaman kaydı",
+      "description": "Zaman kaydı yüzünün defteri: güne göre oturumlar, arama ve düzenleme, etkinlik haritası, seri, hedefler, konular ve ortak ayarlar. Download'daki aylık dosyaları okur ve yazar.",
+      "source": {
+        "name": "time log",
+        "description": "Record book behind the Time Log face: sessions by day, searchable and editable, with activity heatmap, streak, goals, subjects, depth and shared settings. Reads and writes monthly files in Download."
       }
     },
     "perminder-klair/pocket-blocks": {
@@ -6682,6 +6730,14 @@
       "source": {
         "name": "agent-workspace",
         "description": "An opencode workspace: service, sessions, plugins, agents, skills, models, usage and config files, with service start and stop, plugin and skill management, and a session one tap away."
+      }
+    },
+    "omm687/time-log": {
+      "name": "zaman kaydı",
+      "description": "Tam ekran zaman çizelgesi: Pomodoro, kronometre, süreli oturumlar, günlük ve haftalık hedefler, konular, notlar ve 7 günlük grafik. Aylık dosyaları ve ayarları uygulamasıyla paylaşır.",
+      "source": {
+        "name": "timelog",
+        "description": "A whole-screen timesheet with Pomodoro, stopwatch, timed sessions and backfill, daily and weekly goals, subjects, notes and a seven-day chart. Shares monthly files and settings with the Time Log app."
       }
     },
     "omnium8/voice-full": {
