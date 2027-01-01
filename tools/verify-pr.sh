@@ -76,6 +76,8 @@ for dir in $(echo "$folders" | tr ' ' '\n' | sort -u); do
       */$kind.owl|*/preview.png|*/README.md|*/previews/*.webp) ;;
       # An app's, a face's or a widget's other screens: what to draw, and their pictures in each theme.
       */screens.txt|*/screens/[0-9]*/*.webp) ;;
+      # What a widget's sources and states held for its picture: launchers from 2.6.0 draw the preview themselves from it, in the user's colors (owl.jar checks it).
+      widgets/*/preview.json) ;;
       # What it goes with: the store offers to install them together.
       */with.txt) ;;
       # A face's other pages.

@@ -234,6 +234,10 @@ version, and launchers from before this install just the one that was picked.
 - One folder per widget, and only `widget.owl`, `preview.png`, `README.md`, `previews/<theme>.webp`, `screens.txt`,
   `with.txt` and `screens/<n>/<theme>.webp` in it (`face.owl` for a face, with its `page-2.owl`, ... if it has several pages;
   `app.owl` for an app, `panel.owl` for a panel, `wallpaper.owl` for an animated wallpaper).
+  A widget may also have `preview.json`: the tile's size and what its sources and states held, as
+  `{"dp": [width, height], "values": {"<source or state>": ...}}` (under 256 KB). Launchers from 2.6.0 draw the
+  preview from it themselves, in the user's own colors, and older ones keep showing the pictures. Not for a widget
+  with a Terminal, a Browser or pictures from the web.
 - You can only add or change widgets, faces, apps, panels and wallpapers under your own username.
 - `meta` needs a `description` (10-200 characters), a `version` and a `license`. Add a `category`
   (`news`, `dev`, `productivity`, `drawer`, `time`, `world`, `sport`, `finance`, `media`, `games`, `pets`, `fun`, `home` or `system`) so it shows under that tab in the store; without one it goes under "other".
