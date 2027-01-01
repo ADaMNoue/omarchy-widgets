@@ -7,7 +7,7 @@ widget "EAM Alert" {
   meta {
     owl: 16
     description: "EAM-style alerts for new US military strikes and news on Iran, Cuba, and other hotspots. A message stays up until it is cleared."
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "news"
   }
@@ -390,10 +390,6 @@ def tidy_summary(summary, title):
         return ""
     if len(s) < 50:
         return ""
-    for i in range(81, len(s) - 1):
-        if s[i] == " " and s[i - 1].islower() and s[i + 1].isupper():
-            s = s[:i].rstrip() + "."
-            break
     if len(s) > 460:
         cut = s[:460]
         stop = cut.rfind(". ")
@@ -491,7 +487,7 @@ if __name__ == "__main__":
     sys.stdout.write("\n")
 
 PY
-""") every 5m json timeout 45s status
+""") every 15m json timeout 45s status
 
   state primed = false persist
   state seen = [] persist
@@ -502,9 +498,7 @@ PY
   let precColor = active == null ? muted : active.prec == "FLASH" ? red : active.prec == "IMMEDIATE" ? orange : accent
   let holding = len(queue)
   let ago = active == null || active.published == null || active.published == "" ? null : fmtAgo(parseTime(active.published), now)
-  let rawBody = active == null || active.summary == null ? "" : active.summary
-  let bodyCut = match(rawBody, "^(.{80,}?[a-z]) [A-Z]")
-  let body = bodyCut == null ? rawBody : "${bodyCut[0]}."
+  let body = active == null || active.summary == null ? "" : active.summary
   let sweep = feed == null ? null : feed.down > 0 ? str.sweepDown(feed.dtg, feed.up, feed.down) : str.sweepUp(feed.dtg, feed.up)
 
   on feed first {
