@@ -1,9 +1,9 @@
 widget "octodeck" {
-  meta { owl: 24; description: "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"; version: "0.4.1"; license: "MIT"; category: "dev" }
+  meta { owl: 24; description: "GitHub control deck: inbox, review requests, repositories, Actions and profile on a home tile and full screen"; version: "0.4.2"; license: "MIT"; category: "dev" }
   size: 6x3
   minSize: 3x2
   background: hudTheme == 1 ? #f2ece0 : hudTheme == 2 ? #060405 : transparent
-  fps: (modes ?? {}).saver == true ? 10 : 30
+  fps: (modes ?? {}).saver == true ? 10 : 20
   requires { pacman: ["github-cli", "jq"] }
 
   strings {
@@ -94,7 +94,7 @@ widget "octodeck" {
       themeTitle: "Interface palette"; themeBody: "STD follows the launcher theme. PAPER and AMBER are fixed control-deck palettes."
       back: "Back"; openDeck: "Open deck"
       rateValue: (r, l) => "${r} / ${l} remaining"; dataWarnings: "Some GitHub data could not be loaded:"
-      settingsData: "Data & privacy"; settingsDataBody: "All GitHub data comes through the gh CLI. octodeck never stores your token; the last snapshot is cached at ~/.cache/octodeck/dash.json."
+      settingsData: "Data & privacy"; settingsDataBody: "GitHub data comes through the gh CLI; search asks api.github.com directly, without your account. octodeck never stores your token; the last snapshot is cached at ~/.cache/octodeck/dash.json."
       terminalHint: "Runs in the terminal."; signInHint: "gh will prompt for login in the terminal."; signOutHint: "Removes the gh token from this machine. octodeck keeps no token."
     }
     ru {
@@ -184,13 +184,13 @@ widget "octodeck" {
       themeTitle: "Палитра интерфейса"; themeBody: "СТД следует теме лаунчера. БУМАГА и ЯНТАРЬ — фиксированные палитры пульта."
       back: "Назад"; openDeck: "Открыть пульт"
       rateValue: (r, l) => "осталось ${r} / ${l}"; dataWarnings: "Часть данных GitHub не загрузилась:"
-      settingsData: "Данные и приватность"; settingsDataBody: "Все данные идут через gh CLI. octodeck не хранит токен; последний снимок кэшируется в ~/.cache/octodeck/dash.json."
+      settingsData: "Данные и приватность"; settingsDataBody: "Данные GitHub идут через gh CLI; поиск обращается к api.github.com напрямую, без вашего аккаунта. octodeck не хранит токен; последний снимок кэшируется в ~/.cache/octodeck/dash.json."
       terminalHint: "Выполняется в терминале."; signInHint: "gh запросит вход в терминале."; signOutHint: "Удалит токен gh с этой машины. octodeck токен не хранит."
     }
   }
 
   state tab = "deck" persist
-  state selRepo = "" persist
+  state selRepo = ""
   state rsec = "overview" persist
   state isect = "notif" persist
   state watch = [] persist
@@ -251,7 +251,7 @@ if ! command -v gh >/dev/null 2>&1; then
   printf '{"ok":false,"auth":false,"error":"github-cli (gh) is not installed","ts":%s,"notifications":[],"reviews":[],"prs":[],"issues":[],"topRepos":[],"languages":[],"contributions":{"total":0,"currentStreak":0,"longestStreak":0,"activeDays":0,"weeks":[]},"errors":[]}\n' "$now_ts"
   exit 0
 fi
-if ! gh auth status >/dev/null 2>&1; then
+if ! gh auth token >/dev/null 2>&1; then
   printf '{"ok":false,"auth":false,"error":"Not signed in to GitHub","ts":%s,"notifications":[],"reviews":[],"prs":[],"issues":[],"topRepos":[],"languages":[],"contributions":{"total":0,"currentStreak":0,"longestStreak":0,"activeDays":0,"weeks":[]},"errors":[]}\n' "$now_ts"
   exit 0
 fi
@@ -412,7 +412,7 @@ if [ -z "$WATCH" ] || [ "$WATCH" = "null" ] || [ "$WATCH" = "[]" ]; then empty_o
 if ! command -v gh >/dev/null 2>&1; then
   printf '{"ok":false,"ts":%s,"repos":[],"errors":["github-cli (gh) is not installed"],"error":"github-cli (gh) is not installed"}\n' "$now_ts"; exit 0
 fi
-if ! gh auth status >/dev/null 2>&1; then
+if ! gh auth token >/dev/null 2>&1; then
   printf '{"ok":false,"auth":false,"ts":%s,"repos":[],"errors":[],"error":"Not signed in to GitHub"}\n' "$now_ts"; exit 0
 fi
 repos=$(printf '%s' "$WATCH" | jq -r '.[]? | strings' 2>/dev/null || true)
@@ -475,7 +475,7 @@ esac
 owner=${R%%/*}; name=${R#*/}
 if [ -z "$owner" ] || [ -z "$name" ]; then fail "Invalid repository name"; exit 0; fi
 if ! command -v gh >/dev/null 2>&1; then fail "github-cli (gh) is not installed"; exit 0; fi
-if ! gh auth status >/dev/null 2>&1; then fail "Not signed in to GitHub"; exit 0; fi
+if ! gh auth token >/dev/null 2>&1; then fail "Not signed in to GitHub"; exit 0; fi
 tmp=$(mktemp -d 2>/dev/null) || { fail "Could not create a temporary folder"; exit 0; }
 trap 'rm -rf "$tmp"' EXIT
 GQL='query($owner: String!, $name: String!) {
@@ -565,7 +565,7 @@ case "$N" in ""|*[!0-9]*|0) fail "Invalid number"; exit 0 ;; esac
 owner=${R%%/*}; name=${R#*/}
 if [ -z "$owner" ] || [ -z "$name" ]; then fail "Invalid repository name"; exit 0; fi
 if ! command -v gh >/dev/null 2>&1; then fail "github-cli (gh) is not installed"; exit 0; fi
-if ! gh auth status >/dev/null 2>&1; then fail "Not signed in to GitHub"; exit 0; fi
+if ! gh auth token >/dev/null 2>&1; then fail "Not signed in to GitHub"; exit 0; fi
 tmp=$(mktemp -d 2>/dev/null) || { fail "Could not create a temporary folder"; exit 0; }
 trap 'rm -rf "$tmp"' EXIT
 echo '[]' > "$tmp/files.json"
@@ -1869,7 +1869,7 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
               SectionHead { titleText: upper(str.secNotifications); detailText: "${unreadCount}" }
             }
             if unreadCount > 0 {
-              Text { text: str.markAll; font: mono; fontSize: 9; bold: true; maxLines: 1; letterSpacing: 0.3; padding: [7, 4]; border: 1; borderColor: uiLine; radius: 2 * corners; background: alpha(uiAccent, 0.14); color: uiAccent; onTap: { act = "readall"; haptic("light") } }
+              Text { text: str.markAll; font: mono; fontSize: 9; bold: true; maxLines: 1; letterSpacing: 0.3; padding: [7, 4]; border: 1; borderColor: uiLine; radius: 2 * corners; background: alpha(uiAccent, 0.14); color: uiAccent; onTap: { warn = ""; confirm = "readall"; confirmLabel = str.markAll; haptic("light") } }
             }
           }
           if len(notifs) == 0 { Empty { kind: "inbox"; title: str.noNotifs; hint: str.noNotifsHint } }
@@ -2608,7 +2608,7 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
           }
         } else if verb == "readall" {
           actMsg = str.markingAll
-          actClose = false
+          actClose = true
           actAddPin = ""
           actRunning = true
           actRes = "pending"
@@ -2743,7 +2743,7 @@ jq -n --argjson ts "$now_ts" --arg repo "$R" --arg kind "$K" --argjson num "$N" 
             actRunning = true
             actRes = "pending"
             if verb == "watch" {
-              actRes = run("o=$(gh api -X PUT repos/${sh(arg)}/subscription -f subscribed=true -f ignored=false 2>&1) && printf 'OCTO_OK\\n' || printf 'OCTO_ERR\\n%s\\n' \"$o\"")
+              actRes = run("o=$(gh api -X PUT repos/${sh(arg)}/subscription -F subscribed=true -F ignored=false 2>&1) && printf 'OCTO_OK\\n' || printf 'OCTO_ERR\\n%s\\n' \"$o\"")
             } else {
               actRes = run("o=$(gh api -X DELETE repos/${sh(arg)}/subscription 2>&1) && printf 'OCTO_OK\\n' || printf 'OCTO_ERR\\n%s\\n' \"$o\"")
             }
