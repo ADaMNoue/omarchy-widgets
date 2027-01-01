@@ -1,0 +1,1 @@
+{"dp":[399.23809814453125,207.23809814453125],"values":{"live":"","probe":{"installed":false,"has_repo":false,"has_venv":false,"has_ffmpeg":true,"running":false,"url":"http://127.0.0.1:5050","provider":"groq","model":"whisper-large-v3-turbo","has_key":false,"phase":"idle","progress":0,"step_msg":"","error":""},"openWhenReady":false,"shareLink":""}}

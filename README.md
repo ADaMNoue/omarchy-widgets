@@ -235,9 +235,12 @@ version, and launchers from before this install just the one that was picked.
   `with.txt` and `screens/<n>/<theme>.webp` in it (`face.owl` for a face, with its `page-2.owl`, ... if it has several pages;
   `app.owl` for an app, `panel.owl` for a panel, `wallpaper.owl` for an animated wallpaper).
   A widget may also have `preview.json`: the tile's size and what its sources and states held, as
-  `{"dp": [width, height], "values": {"<source or state>": ...}}` (under 256 KB). Launchers from 2.6.0 draw the
-  preview from it themselves, in the user's own colors, and older ones keep showing the pictures. Not for a widget
-  with a Terminal, a Browser or pictures from the web.
+  `{"dp": [width, height], "values": {"<source or state>": ...}}` (under 512 KB). Launchers from 2.6.0 draw the
+  preview from it themselves, in the user's own colors, and older ones keep showing the pictures. The screens of
+  `screens.txt` after the first go in `"screens": [{"dp": [width, height], "screen": true, "values": {...}}]`, one
+  for each, with only the values that differ from the tile's; `"screen": true` is the widget's `screen { }`. Not for a
+  widget with a Terminal, a Browser or pictures from the web, and never with anyone's own place, accounts or messages
+  in it: the file is public.
 - You can only add or change widgets, faces, apps, panels and wallpapers under your own username.
 - `meta` needs a `description` (10-200 characters), a `version` and a `license`. Add a `category`
   (`news`, `dev`, `productivity`, `drawer`, `time`, `world`, `sport`, `finance`, `media`, `games`, `pets`, `fun`, `home` or `system`) so it shows under that tab in the store; without one it goes under "other".

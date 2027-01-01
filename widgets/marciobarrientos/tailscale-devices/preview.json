@@ -1,0 +1,1 @@
+{"dp":[264.0,278.0952453613281],"values":{"authorization":"","configuring":false,"updatedAt":0,"interval":0,"draftInterval":0,"draftKey":"","refreshFlash":false,"devices":{"out":{"message":"API token invalid"},"err":"Unauthorized","code":401,"ok":false},"now":1798834599}}

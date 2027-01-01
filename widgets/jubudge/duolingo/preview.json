@@ -1,0 +1,1 @@
+{"dp":[264.0,136.0],"values":{"now":1798834168,"user":"","remind":true,"remindHour":20,"remindedDay":"","duo":{"out":{"error":"BAD_REQUEST_SCHEMA","details":"Exactly one of \"email\" or \"username\" must be provided."},"err":"Unprocessable Entity","code":422,"ok":false}},"screens":[{"dp":[411.4285583496094,923.4285888671875],"screen":true,"values":{}}]}

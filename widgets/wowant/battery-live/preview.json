@@ -1,0 +1,1 @@
+{"dp":[399.23809814453125,64.76190185546875],"values":{"bat":{"level":100,"charging":true,"status":"charging","temp":26.1,"voltage":4.451,"health":null,"plugged":"ac","technology":"Li-ion","cycles":12},"p":{"current":7812,"currentAvg":-1562,"watts":34.77,"charge":5105,"chargeTime":0,"maxCurrent":3000,"maxVoltage":5}}}
