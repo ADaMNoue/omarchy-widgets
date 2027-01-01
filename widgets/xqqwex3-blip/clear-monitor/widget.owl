@@ -1,0 +1,23 @@
+widget "clear monitor" {
+  size: 6x12
+  minSize: 6x6
+  padding: 0
+
+  meta { owl: 13; description: "btop, the system monitor, filling a see-through tile: CPU, memory, network and processes over your wallpaper"; version: "1.0.1"; license: "MIT"; category: "system" }
+
+  requires { pacman: ["btop"] }
+
+  // Translucent tile; btop runs with its own config, theme_background = False,
+  // so its uncolored areas stay see-through and the wallpaper shows through.
+  background: alpha(background, 0.12)
+
+  Box {
+    fill: true
+    frost: 18
+    Terminal {
+      command: "d=\"$HOME/.local/state/clear-monitor\"; mkdir -p \"$d\"; [ -s \"$d/btop.conf\" ] || echo 'theme_background = False' > \"$d/btop.conf\"; exec btop -u 5000 --config \"$d/btop.conf\""
+      fill: true
+      fontSize: 4
+    }
+  }
+}
