@@ -5234,6 +5234,14 @@
         "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
+    "alphariusem/solar-system": {
+      "name": "sonnensystem",
+      "description": "Die wahren Positionen der Planeten um die Sonne mit Tierkreisring – astronomisch, astrologisch (tropisch oder siderisch) oder beides, für jedes Datum",
+      "source": {
+        "name": "Solar System",
+        "description": "The planets' real positions around the Sun with the zodiac ring — astronomical, astrological (tropical or sidereal) or both, for any date"
+      }
+    },
     "alqtest/miami-night-call": {
       "name": "Miami · Night Call",
       "description": "Ein Top-down-Shooter mit einem einzigen Motel-Level, Neon und einstellbarem Dauerfeuer. Code und Karte sind zum Bearbeiten gemacht, jeder kann sie ändern. Braucht Python und Pygame. Auf Spanisch",
@@ -5456,6 +5464,14 @@
       "source": {
         "name": "bandplan-dl",
         "description": "Amateur radio band plan for Germany after IARU Region 1 and the AFuV: HF, 6 m, 2 m, 70 cm and 23 cm, with license class, mode and a frequency check. In German"
+      }
+    },
+    "honeyspoons/couch-remote": {
+      "name": "sofa-fernbedienung",
+      "description": "Fernbedienung für Apple TV mit 60-fps-Touchpad, Steuerkreuz, Ein/Aus, Lautstärke, Live-Tastatur, aktueller Wiedergabe, App-Starter und Kopplung in der App.",
+      "source": {
+        "name": "couch remote",
+        "description": "Remote for Apple TV with 60fps touchpad, D-pad, power wake, volume, live TV keyboard, now playing, app launcher, and in-app pairing."
       }
     },
     "jaquesbody/scribio": {

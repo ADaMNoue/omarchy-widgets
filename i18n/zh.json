@@ -5234,6 +5234,14 @@
         "description": "Turns videos from your phone into animated wallpapers for the home and lock screen, shows the ones you picked, and lets you delete them"
       }
     },
+    "alphariusem/solar-system": {
+      "name": "太阳系",
+      "description": "行星围绕太阳的真实位置与黄道十二宫环：天文、占星（回归或恒星黄道）或两者同时显示，支持任意日期",
+      "source": {
+        "name": "Solar System",
+        "description": "The planets' real positions around the Sun with the zodiac ring — astronomical, astrological (tropical or sidereal) or both, for any date"
+      }
+    },
     "alqtest/miami-night-call": {
       "name": "Miami · Night Call",
       "description": "俯视角射击游戏，只有一个汽车旅馆关卡，霓虹风格，自动开火可调。代码和地图专为修改而设计，人人都能改动。需要 Python 和 Pygame。西班牙语",
@@ -5456,6 +5464,14 @@
       "source": {
         "name": "bandplan-dl",
         "description": "Amateur radio band plan for Germany after IARU Region 1 and the AFuV: HF, 6 m, 2 m, 70 cm and 23 cm, with license class, mode and a frequency check. In German"
+      }
+    },
+    "honeyspoons/couch-remote": {
+      "name": "沙发遥控器",
+      "description": "Apple TV 遥控器：60fps 触控板、方向键、电源唤醒、音量、实时电视键盘、正在播放、应用启动器，以及应用内配对。",
+      "source": {
+        "name": "couch remote",
+        "description": "Remote for Apple TV with 60fps touchpad, D-pad, power wake, volume, live TV keyboard, now playing, app launcher, and in-app pairing."
       }
     },
     "jaquesbody/scribio": {
