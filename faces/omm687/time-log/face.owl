@@ -12,7 +12,7 @@ face "timelog" {
   // because a theme may be one colour, every "goal met" carries a word or a
   // check as well as a tint.
 
-  meta { owl: 23; description: "A whole-screen timesheet with Pomodoro, stopwatch, timed sessions and backfill, daily and weekly goals, subjects, notes and a seven-day chart. Shares monthly files and settings with the Time Log app."; version: "1.0"; license: "MIT"; category: "productivity" }
+  meta { owl: 23; description: "A whole-screen timesheet with Pomodoro, stopwatch, timed sessions and backfill, daily and weekly goals, subjects, notes and a seven-day chart. Shares monthly files and settings with the Time Log app."; version: "1.0.1"; license: "MIT"; category: "productivity" }
   requires { pacman: ["jq", "util-linux"] }
 
   state subject = "work" persist
@@ -75,8 +75,8 @@ face "timelog" {
   // Each month is its own list file, so neither the file nor the list ever
   // hits the launcher's 1000-item limit. The read-only command returns a map
   // month -> records, ignoring missing or damaged files.
-  source store = cmd("d=/sdcard/Download; printf '{'; s=; for f in \"$d\"/timelog-????-??.json; do [ -f \"$f\" ] || continue; v=$(jq -c 'select(type == \"array\")' \"$f\" 2>/dev/null) || continue; [ -n \"$v\" ] || continue; m=$(basename \"$f\" .json); m=$(printf %s \"$m\" | sed 's/^timelog-//'); printf '%s\"%s\":%s' \"$s\" \"$m\" \"$v\"; s=,; done; printf '}'") every 10s json
-  source storeAll = cmd("d=/sdcard/Download; printf '['; s=; for f in \"$d\"/timelog-????-??.json; do [ -f \"$f\" ] || continue; m=$(basename \"$f\" .json); m=$(printf %s \"$m\" | sed 's/^timelog-//'); printf '%s\"%s\"' \"$s\" \"$m\"; s=,; done; printf ']'") every 10s json
+  source store = cmd("d=/sdcard/Download; printf '{'; s=; for f in \"$d\"/timelog-????-??.json; do [ -f \"$f\" ] || continue; v=$(jq -c 'select(type == \"array\")' \"$f\" 2>/dev/null) || continue; [ -n \"$v\" ] || continue; m=$(basename \"$f\" .json); m=$(printf %s \"$m\" | sed 's/^timelog-//'); printf '%s\"%s\":%s' \"$s\" \"$m\" \"$v\"; s=,; done; printf '}'") every 60s json
+  source storeAll = cmd("d=/sdcard/Download; printf '['; s=; for f in \"$d\"/timelog-????-??.json; do [ -f \"$f\" ] || continue; m=$(basename \"$f\" .json); m=$(printf %s \"$m\" | sed 's/^timelog-//'); printf '%s\"%s\"' \"$s\" \"$m\"; s=,; done; printf ']'") every 60s json
   source cfgFile = file("/sdcard/Download/timelog-settings.json") json
 
   let palette = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#ef4444", "#84cc16", "#6366f1", "#14b8a6", "#d946ef", "#eab308", "#f97316", "#64748b"]
@@ -157,7 +157,7 @@ face "timelog" {
   let barPct = progress * 100
   let sessions = len(today)
   let sessionWord = sessions == 1 ? "entry" : "entries"
-  let wide = (tileWidth ?? 0) > (tileHeight ?? 1)
+  let wide = (tileWidth ?? 0) > (tileHeight ?? 1) && (tileHeight ?? 0) >= 600
   let pulse = floor(now) % 2 == 0
   let subjectName = trim(subject) != "" ? trim(subject) : (trim(cfg.activeSubject ?? "") != "" ? trim(cfg.activeSubject ?? "") : "work")
   let dateShort = upper(fmtTime(now, "EEE d MMM", null, "en"))
@@ -539,10 +539,8 @@ mv -f "$f" "$f.migrated-$(date +%s)"
 
   // Edits made outside the face (more than 5 s after its last write) are
   // adopted, month by month, never dropping a month the files don't hold.
-  when storeSeen && queuedPatch == null && now - lastWriteAt > 5 && (toJson(storeLog) != toJson(synced) || (storeAllReady && toJson(storeKeys) != toJson(syncedAll)) || (storeAllReady && now - lastWriteAt > 15 && count(keys(savedLog), k => indexOf(storeKeys, k) < 0) > 0)) {
-    let validKeys = keys(storeLog)
-    let keep = keys(savedLog).filter(k => indexOf(validKeys, k) >= 0 || !storeAllReady || indexOf(storeKeys, k) >= 0 || now - lastWriteAt <= 15)
-    let next = keep.reduce((acc, k) => set(acc, k, indexOf(validKeys, k) >= 0 ? get(storeLog, k, []) : get(savedLog, k, [])), {})
+  when storeSeen && queuedPatch == null && now - lastWriteAt > 5 && (toJson(storeLog) != toJson(synced) || (storeAllReady && toJson(storeKeys) != toJson(syncedAll))) {
+    let next = keys(storeLog).reduce((acc, k) => set(acc, k, get(storeLog, k, [])), savedLog)
     if toJson(next) != toJson(savedLog) {
       log = next
     }
