@@ -1,0 +1,222 @@
+app "sheet" {
+  meta { owl: 29; description: "A minimal spreadsheet that fits on one screen, follows the phone's tilt, and shows count, sum and average for numeric columns"; version: "1.0"; license: "MIT"; category: "productivity" }
+  title: ""
+  statusBar: false
+  edge: true
+  fps: 30
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#1A1B26"/>
+    <rect x="36" y="44" width="184" height="168" rx="16" fill="#24283B" stroke="#414868" stroke-width="6"/>
+    <path d="M36 88H220M36 132H220M36 176H220M92 44V212M148 44V212M204 44V212" stroke="#414868" stroke-width="4"/>
+    <rect x="92" y="88" width="56" height="44" fill="#7AA2F7" fill-opacity="0.35" stroke="#7AA2F7" stroke-width="6"/>
+    <path d="M112 152h32l-16 24 16 24h-32" fill="none" stroke="#9ECE6A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="40" y="48" width="48" height="36" rx="4" fill="#BB9AF7"/>
+    <path d="M52 66h24M64 54v24" stroke="#1A1B26" stroke-width="6" stroke-linecap="round"/>
+  </svg>"""
+
+  let starter = [
+    "item", "qty", "price", "cost", "days",
+    "apples", "3", "2.5", "7.5", "1",
+    "bread", "2", "3", "6", "1",
+    "milk", "4", "1.5", "6", "2",
+    "cheese", "1", "5.5", "5.5", "3",
+    "coffee", "2", "4", "8", "2",
+    "tea", "3", "2", "6", "1",
+    "rice", "1", "6", "6", "4",
+    "eggs", "2", "2.5", "5", "1"
+  ]
+
+  state cells = starter persist
+  state sel = 0
+  state editing = false
+  state picked = []
+
+  let rowsN = 9
+  let colsN = 5
+  let letters = ["A", "B", "C", "D", "E"]
+  let selRow = floor(sel / colsN)
+  let selCol = sel % colsN
+  let selRef = "${letters[selCol]}${selRow + 1}"
+  let compact = (screenHeight ?? 795) < 560
+  let cellFont = compact ? 10 : 13
+
+  // A column's numeric cells: text that parses as a number, whatever else is in it.
+  // Count, sum and average are worked out from these, so any column becomes a number column.
+  let dataRows = chunk(cells, colsN)
+  let colText = [0, 1, 2, 3, 4].map(c => dataRows.map(r => r[c]))
+  let colNum = colText.map(col => col.filter(s => s != null && trim(s) != "" && num(replace(trim(s), ",", ""), null) != null).map(s => num(replace(trim(s), ",", ""))))
+  let colCount = colNum.map(v => len(v))
+  let colSum = colNum.map(v => sum(v))
+  let colAvg = colNum.map(v => len(v) > 0 ? sum(v) / len(v) : null)
+
+  // Multi-select: long-press cells to toggle them into the selection.
+  // Stats are computed from the numeric values among the selected cells.
+  let pickedNums = picked.map(i => cells[i]).filter(s => s != null && trim(s) != "" && num(replace(trim(s), ",", ""), null) != null).map(s => num(replace(trim(s), ",", "")))
+  let pickedCount = len(pickedNums)
+  let pickedSum = sum(pickedNums)
+  let pickedAvg = pickedCount > 0 ? pickedSum / pickedCount : null
+  let hasPick = len(picked) > 0
+
+  Column {
+    fill: true
+    padding: [10, screenTop + 8, 10, screenInset + 8]
+    gap: 8
+
+    // Header
+    Row {
+      align: center
+      gap: 8
+      Text { text: "sheet"; fontSize: 21; fontWeight: 700 }
+      Spacer { weight: 1 }
+      Text { text: "long-press to select cells"; fontSize: 11; color: muted; maxLines: 1 }
+    }
+
+    // Edit bar for the selected cell
+    Row {
+      align: center
+      gap: 6
+      padding: [6, 5]
+      background: alpha(surface, 0.9); border: 1; borderColor: border; radius: 8
+      Box {
+        width: 40; height: 28; radius: 5
+        background: alpha(accent, 0.22)
+        Text { text: selRef; fontSize: 13; bold: true; color: accent; align: center }
+      }
+      Input {
+        weight: 1
+        text: cells[sel] ?? ""
+        placeholder: "value…"
+        font: "mono"
+        fontSize: cellFont + 1
+        underline: false
+        focus: editing
+        onTap: editing = true
+        onChange: editing = true
+        onSubmit: { cells = set(cells, sel, value); if sel < len(cells) - colsN { sel = sel + colsN } }
+      }
+      Box {
+        width: 48; align: center; padding: [6, 4]; radius: 5
+        onTap: editing = !editing
+        Text { text: editing ? "hide" : "edit"; fontSize: 12; color: accent; align: center }
+      }
+    }
+
+    // The grid. Tap to edit a cell; long-press to add/remove it from the selection.
+    Column {
+      weight: 1
+      padding: 5
+      gap: 2
+      background: alpha(surface, 0.85); border: 1; borderColor: border; radius: 10 * corners
+
+      Row {
+        gap: 2
+        height: compact ? 20 : 24
+        Box {
+          width: 30; radius: 4
+          background: alpha(accent, 0.12)
+          Text { text: "#"; fontSize: cellFont - 2; color: muted; align: center }
+        }
+        for c in range(colsN) {
+          Box {
+            weight: c == 0 ? 1.7 : 1; radius: 4
+            background: c == selCol ? alpha(accent, 0.22) : alpha(foreground, 0.04)
+            onTap: { sel = selRow * colsN + c; editing = false }
+            Text { text: letters[c]; fontSize: cellFont - 2; bold: true; color: c == selCol ? accent : muted; align: center }
+          }
+        }
+      }
+
+      for r in range(rowsN) {
+        Row {
+          weight: 1
+          gap: 2
+          Box {
+            width: 30; radius: 4
+            background: r == selRow ? alpha(accent, 0.18) : alpha(foreground, 0.03)
+            Text { text: "${r + 1}"; fontSize: cellFont - 2; color: muted; align: center }
+          }
+          for c in range(colsN) {
+            let idx = r * colsN + c
+            let isSel = idx == sel
+            let isPicked = contains(picked, idx)
+            Box {
+              weight: c == 0 ? 1.7 : 1
+              padding: [5, 0]
+              radius: 4
+              background: isPicked ? alpha(accent, 0.35) : (isSel ? alpha(accent, 0.18) : (c == 0 ? transparent : alpha(foreground, 0.03)))
+              border: (isSel || isPicked) ? 1 : 0
+              borderColor: isPicked ? accent : alpha(accent, 0.6)
+              onTap: { sel = idx; editing = true }
+              onLongPress: { picked = contains(picked, idx) ? remove(picked, idx) : flatten([picked, [idx]]) }
+              Text {
+                text: cells[idx] ?? ""
+                font: "mono"; fontSize: cellFont; maxLines: 1
+                align: c == 0 ? "start" : "end"
+                color: (isSel || isPicked) ? bright_foreground : foreground
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Stats for the selected cells (long-press to toggle). Falls back to column stats.
+    Column {
+      padding: [8, 6]
+      gap: 4
+      background: alpha(surface, 0.9); border: 1; borderColor: border; radius: 10 * corners
+      Row {
+        align: center
+        gap: 8
+        Text { text: hasPick ? "selection (${len(picked)} cells)" : "column ${letters[selCol]}"; fontSize: 11; bold: true; color: accent }
+        Spacer { weight: 1 }
+        if hasPick {
+          Box {
+            align: center; padding: [5, 4]; radius: 5
+            background: alpha(surface, 0.8)
+            onTap: picked = []
+            Text { text: "clear"; fontSize: 11; color: muted; align: center }
+          }
+        }
+      }
+      Row {
+        gap: 6
+        for stat in ["count", "sum", "avg"] {
+          Box {
+            weight: 1; padding: [8, 6]; radius: 6
+            background: alpha(foreground, 0.04)
+            let v = hasPick
+              ? (stat == "count" ? pickedCount : (stat == "sum" ? pickedSum : pickedAvg))
+              : (stat == "count" ? colCount[selCol] : (stat == "sum" ? colSum[selCol] : colAvg[selCol]))
+            let has = hasPick ? pickedCount > 0 : colCount[selCol] > 0
+            Column {
+              gap: 2
+              Text { text: stat; fontSize: 10; color: muted; align: center }
+              Text {
+                text: has ? (stat == "count" ? str(v) : (abs(v) >= 10000 ? fmtNum(round(v)) : str(round(v, 2)))) : "–"
+                font: "mono"; fontSize: 14; bold: true; color: foreground; align: center; maxLines: 1
+              }
+            }
+          }
+        }
+      }
+      Text {
+        text: hasPick ? "long-press a cell to add/remove · clear to deselect" : "long-press cells to select them for sum/count/avg"
+        fontSize: 10; color: muted; align: center; maxLines: 1
+      }
+    }
+
+    // Reset
+    Row {
+      align: center
+      gap: 8
+      Text { text: "tap to edit · long-press to select"; fontSize: 11; color: muted; weight: 1; maxLines: 1 }
+      Box {
+        width: 54; align: center; padding: [6, 4]; radius: 6
+        background: alpha(surface, 0.8)
+        onTap: { cells = starter; sel = 0; editing = false; picked = [] }
+        Text { text: "reset"; fontSize: 12; color: muted; align: center }
+      }
+    }
+  }
+}
