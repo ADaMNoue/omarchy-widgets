@@ -2,7 +2,7 @@ app "Solar System" {
   meta {
     owl: 18
     description: "The planets' real positions around the Sun with the zodiac ring — astronomical, astrological (tropical or sidereal) or both, for any date"
-    version: "1.0"
+    version: "1.0.1"
     license: "MIT"
     category: "world"
   }
@@ -81,7 +81,8 @@ app "Solar System" {
   when step != 0 {
     if dTs != null {
       if unit == "d" {
-        dateStr = fmtTime(dTs + step * 86400, "yyyy-MM-dd")
+        // From noon, so the 23 and 25 hour days of a clock change still step by one.
+        dateStr = fmtTime(dTs + 43200 + step * 86400, "yyyy-MM-dd")
       } else {
         let y = int(fmtTime(dTs, "yyyy"))
         let m = int(fmtTime(dTs, "MM"))
@@ -181,6 +182,8 @@ app "Solar System" {
       let ringOut = S * 0.94
       let ringIn = S * 0.79
       let signR = S * 0.865
+      // Full names need a ring wide enough for the longest one.
+      let longNames = ringOut - ringIn > 64
 
       // the zodiac ring
       circle(cx, cy, ringOut, stroke: muted, width: 1)
@@ -195,7 +198,7 @@ app "Solar System" {
         let mid = lam + 15
         let tx = cx - signR * cos(rad(mid))
         let ty = cy + signR * sin(rad(mid))
-        text(signs[i], tx, ty, size: 9, align: center, color: muted)
+        text(longNames ? signs[i] : take(signs[i], 3), tx, ty, size: 9, align: center, color: muted)
       }
       for i in range(72) {
         let lam = i * 5
@@ -315,6 +318,8 @@ app "Solar System" {
         Text { text: "+1 month"; padding: [10, 5]; radius: 6 * corners; background: surface; color: foreground; onTap: { unit = "m"; step = 1 } }
         Text { text: "+1 year"; padding: [10, 5]; radius: 6 * corners; background: surface; color: foreground; onTap: { unit = "y"; step = 1 } }
       }
+      // keeps the last row off the screen's edge
+      Spacer { height: 8 }
     }
   }
 
