@@ -1,6 +1,6 @@
 // Poem of the day — a public-domain poem in English, from England and the world.
 //
-// 72 English poems (Shakespeare to the First World War) and 17 translations:
+// 71 English poems (Shakespeare to the First World War) and 17 translations:
 // Khayyam in FitzGerald's rendering, Dante in Cary's, Tagore's Gitanjali, and
 // renderings of Goethe, Heine, Rilke, Verlaine, Baudelaire, Pushkin, Basho,
 // Sappho and Li Bai. Everything here is public domain.
@@ -10,7 +10,7 @@ widget "poem" {
   meta {
     owl: 17
     description: "A poem of the day in English, from England and the world in translation; all public domain"
-    version: "1.1"
+    version: "1.1.1"
     license: "MIT"
     category: "world"
   }
@@ -1359,20 +1359,6 @@ For thy delight each May morning:
 If these delights thy mind may move,
 Then live with me, and be my love.
 ---
-The Young Soldier|Wilfred Owen
-It is not death
-Without hereafter
-To one in dearth
-Of life and its laughter,
-Nor the sweet murder
-Dealt slow and even
-Unto the martyr
-Smiling at heaven:
-It is the smile
-Faint as a (waning) myth,
-Faint, and exceeding small
-On a boy's murdered mouth.
----
 Wanderer's Night Song II|Johann Wolfgang von Goethe
 Over every hilltop
 there is quiet;
@@ -1550,7 +1536,8 @@ All else will I relate discover'd there."""
   let authors = heads.map(h => trim(split(h, "|")[1] ?? "Anonymous"))
   let bodies = blocks.map(b => drop(lines(trim(b)), 1).filter(l => len(trim(l)) > 0))
 
-  let day = floor((now ?? 0) / 86400)
+  // Whole days up to the local date, so the poem changes at local midnight.
+  let day = floor(((parseTime(fmtTime(now ?? 0, "yyyy-MM-dd", null, "en") + " 12:00", "yyyy-MM-dd HH:mm")) ?? 0) / 86400)
   let idx = (day + offset) % count
   let title = titles[idx] ?? ""
   let author = authors[idx] ?? ""

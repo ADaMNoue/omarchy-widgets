@@ -2,9 +2,9 @@
 
 A poem of the day in English, from England and from the rest of the world in translation.
 
-89 public-domain poems: 72 English ones (Shakespeare, Keats, Shelley, Blake, Wordsworth,
+88 public-domain poems: 71 English ones (Shakespeare, Keats, Shelley, Blake, Wordsworth,
 Coleridge, Tennyson, Hopkins, Donne, Milton, Herrick, Whitman, Dickinson, Poe, Longfellow,
-Byron, Rossetti, Browning, Henley, Burns, Marlowe, Owen and others) and 17 translations:
+Byron, Rossetti, Browning, Henley, Burns, Marlowe and others) and 17 translations:
 Khayyam in FitzGerald's rendering, Dante in Cary's, Tagore's *Gitanjali*, and renderings of
 Goethe, Heine, Rilke, Verlaine, Baudelaire, Pushkin, Bashō, Sappho and Li Bai.
 
