@@ -2,7 +2,7 @@ widget "weekly freebies" {
   meta {
     owl: 22
     description: "Games the Epic Games Store gives away now and next, with artwork and dates. Marks whether each can be claimed in Russia"
-    version: "1.5"
+    version: "1.5.1"
     license: "MIT"
     category: "games"
   }
@@ -62,6 +62,9 @@ widget "weekly freebies" {
   let elementsUS = promoUS.ok ? (promoUS.out.data.Catalog.searchStore.elements ?? []) : []
   let elementsRU = promoRU.ok ? (promoRU.out.data.Catalog.searchStore.elements ?? []) : []
 
+  // A narrow tile has room for the day only.
+  let dateForm = (tileWidth ?? 300) < 300 ? "d MMM" : "d MMM, HH:mm"
+
   let gamesUS = map(elementsUS, e => {
     title: e.title ?? "",
     slug: (e.catalogNs.mappings ?? []).find(m => m.pageType == "productHome").pageSlug
@@ -117,8 +120,8 @@ widget "weekly freebies" {
   let link = p0 != null ? p0.link : "https://store.epicgames.com/${locale}/free-games"
   let displayTitle = p0 == null || p0.title == "" ? str.heading : p0.title
   let whenText = p0 == null ? null : (p0.isCurrent
-    ? (p0.endAt == null ? str.freeNow : str.freeUntil(fmtTime(p0.endAt, "d MMM, HH:mm")))
-    : (p0.startAt == null ? str.comingSoon : str.fromDate(fmtTime(p0.startAt, "d MMM, HH:mm"))))
+    ? (p0.endAt == null ? str.freeNow : str.freeUntil(fmtTime(p0.endAt, dateForm)))
+    : (p0.startAt == null ? str.comingSoon : str.fromDate(fmtTime(p0.startAt, dateForm))))
   let inRU = p0 != null ? p0.inRU : false
   let ruNote = (p0 == null || !ruKnown) ? null : (inRU ? str.availableRu : str.unavailableRu)
 
@@ -251,8 +254,8 @@ widget "weekly freebies" {
             spans: [
               { text: "● ", color: info != null && info.isCurrent ? "#79f0a6" : "#ffd166", fontWeight: 900 },
               { text: info == null ? "" : (info.isCurrent
-                ? (info.endAt == null ? str.freeNow : str.untilDate(fmtTime(info.endAt, "d MMM, HH:mm")))
-                : (info.startAt == null ? str.comingSoon : str.fromDate(fmtTime(info.startAt, "d MMM, HH:mm")))), color: alpha("#ffffff", 0.86), fontWeight: 600 }
+                ? (info.endAt == null ? str.freeNow : str.untilDate(fmtTime(info.endAt, dateForm)))
+                : (info.startAt == null ? str.comingSoon : str.fromDate(fmtTime(info.startAt, dateForm)))), color: alpha("#ffffff", 0.86), fontWeight: 600 }
             ]
           }
         }
