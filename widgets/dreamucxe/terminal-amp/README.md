@@ -1,4 +1,4 @@
-# cliamp
+# terminal amp
 
 A home-screen tile for [cliamp](https://github.com/bjarneo/cliamp), the retro terminal music player.
 

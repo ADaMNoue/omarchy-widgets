@@ -1,11 +1,11 @@
-widget "cliamp" {
+widget "terminal amp" {
   page: 5
   order: 1
   size: 5x4
   minSize: 4x3
   padding: 0
 
-  meta { owl: 12; description: "cliamp, the retro terminal music player: song name, visualizer bars, settings and up next on the tile, tap to expand the full player"; version: "1.2.1"; license: "MIT"; category: "media" }
+  meta { owl: 12; description: "For cliamp, the retro terminal music player: song name, visualizer bars, settings and up next on the tile, tap to expand the full player"; version: "1.2.2"; license: "MIT"; category: "media" }
 
   requires { pacman: ["tmux"] }
 
@@ -20,14 +20,14 @@ widget "cliamp" {
 
   // The tile shows what cliamp is playing: track name, Bars visualizer,
   // settings and the next two tracks, read from cliamp's own API.
-  source st = cmd("cliamp status --json") every 1s json status
+  source st = cmd("cliamp status --json") every 5s json status
   source vis = stream("while true; do cliamp visstream --fps 15 2>/dev/null || sleep 1; done") json
 
   let ok = st != null && st.ok && st.out != null
   let track = ok ? st.out.track : null
   let queue = ok ? st.out.queue : null
   let settings = ok ? st.out.settings : null
-  let song = st == null ? "…" : !st.ok ? "tap to open cliamp" : (track != null && track.title != null && track.title != "" ? track.title : "no track loaded")
+  let song = st == null ? "…" : !st.ok ? "install cliamp from the app list" : (track != null && track.title != null && track.title != "" ? track.title : "no track loaded")
   let bands = vis != null && vis.bands != null ? vis.bands : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   let sourceName = track != null && track.path != null ? (startsWith(track.path, "spotify:") ? "Spotify" : (startsWith(track.path, "http") ? "Radio" : "Local")) : "—"
   let volDb = settings != null && settings.volume != null ? settings.volume : 0
@@ -37,7 +37,7 @@ widget "cliamp" {
   let rptText = queue != null && queue.repeat != null ? capitalize(str(queue.repeat)) : "Off"
   let spdText = settings != null && settings.speed != null ? fixed(settings.speed, 1) + "x" : "1.0x"
   let nextOffset = queue != null && queue.index != null && queue.index >= 0 ? int(queue.index) + 1 : 0
-  source nx = cmd("cliamp remote call queue.list offset=${int(nextOffset)} limit=3") every 2s json status
+  source nx = cmd("cliamp remote call queue.list offset=${int(nextOffset)} limit=3") every 10s json status
   let nextItems = nx != null && nx.ok && nx.out != null && nx.out.items != null ? nx.out.items.take(2) : []
 
   // The terminal key bar shown in the expanded view, since the launcher's
