@@ -944,6 +944,14 @@
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
       }
     },
+    "dreamucxe/terminal-amp": {
+      "name": "terminal amp",
+      "description": "Retro terminal müzik çalar cliamp için: döşemede şarkı adı, görselleştirici çubukları, ayarlar ve sıradakiler; tam oynatıcıyı açmak için dokunun",
+      "source": {
+        "name": "terminal amp",
+        "description": "For cliamp, the retro terminal music player: song name, visualizer bars, settings and up next on the tile, tap to expand the full player"
+      }
+    },
     "dreamucxe/vault-graph": {
       "name": "kasa grafiği",
       "description": "Obsidian kasanızın klasörünü girin: notlar nokta, wiki bağlantıları dönen 3D kürede iplik olur; küre kendini günceller. Döndürmek için sürükleyin, odaklamak için bir noktaya dokunun.",
@@ -3648,6 +3656,14 @@
         "description": "Beta community Todoist list: filters, priorities, due dates, adding and completing tasks."
       }
     },
+    "rwdpena/notification-planes": {
+      "name": "bildirim uçakları",
+      "description": "Deniz kıyısında bildirimler: her biri, kapatılana kadar gökyüzünde dolaşan piksel uçağın çektiği bir pankart. Açmak için pankarta, kapatmak için kırmızı ×'e dokunun.",
+      "source": {
+        "name": "notification planes",
+        "description": "Seaside notifications: each one is a banner towed by a pixel-art plane looping across the sky until dismissed. Tap the banner to open, or the red × to dismiss."
+      }
+    },
     "rwdpena/widget-drain": {
       "name": "widget tüketimi",
       "description": "owl-usage ile widget başına tahmini pil tüketimi: animasyon, komutlar, ağ ve terminaller. Modeli incelemek ve komutları ölçmek için dokun",
@@ -4536,6 +4552,14 @@
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
       }
     },
+    "tlubowe/home-folder": {
+      "name": "ana ekran klasörü",
+      "description": "3x3 mini simge önizlemeli, adı altında yazan ve sayfaları kaydırılan ana ekran uygulama klasörü",
+      "source": {
+        "name": "home folder",
+        "description": "Home screen app folder with a 3x3 mini-icon preview, folder label underneath, and swipeable paginated pages"
+      }
+    },
     "tlubowe/market-tape": {
       "name": "borsa bandı",
       "description": "Yahoo Finance'ten kayan hisse fiyatları ve yüzde değişimler. En fazla 12 hisseyi, renkleri ve hızı düzenlemek için dokun.",
@@ -5046,6 +5070,14 @@
       "source": {
         "name": "TRIP VIEW",
         "description": "Animated pixel scene templates for your home screen. Describe a mood in one sentence and your agent generates an animated scene, which you can also set as your wallpaper."
+      }
+    },
+    "wfgm5k2d/volume": {
+      "name": "ses düzeyi",
+      "description": "Ana ekranda sistem ses düzeyi kaydırıcısı ve tüm kanallar için eksiksiz bir mikser",
+      "source": {
+        "name": "Volume",
+        "description": "System volume slider on the home screen with a full multi-stream mixer"
       }
     },
     "wolfguy001/tty-clock": {
@@ -5648,6 +5680,14 @@
       "source": {
         "name": "irc",
         "description": "An IRC client with TLS, channels, DMs, nick lists, saved networks, and slash commands. Stays connected in the background until you disconnect"
+      }
+    },
+    "pinkpamax/dom": {
+      "name": "dom",
+      "description": "Ev merkezi: aile için ortak görevler, alışveriş ve harcamalar.",
+      "source": {
+        "name": "dom",
+        "description": "Домашний центр: общие задачи, покупки и расходы для семьи."
       }
     },
     "placq/reader": {

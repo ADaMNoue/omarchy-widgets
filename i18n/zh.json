@@ -944,6 +944,14 @@
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
       }
     },
+    "dreamucxe/terminal-amp": {
+      "name": "terminal amp",
+      "description": "为复古终端音乐播放器 cliamp 而做：磁贴上显示歌曲名、频谱柱、设置和接下来的曲目，点按展开完整播放器",
+      "source": {
+        "name": "terminal amp",
+        "description": "For cliamp, the retro terminal music player: song name, visualizer bars, settings and up next on the tile, tap to expand the full player"
+      }
+    },
     "dreamucxe/vault-graph": {
       "name": "笔记库图谱",
       "description": "设置 Obsidian 笔记库文件夹：笔记化为圆点，双向链接化为丝线，组成自动更新的旋转 3D 球体。拖动旋转，点按圆点聚焦。",
@@ -3648,6 +3656,14 @@
         "description": "Beta community Todoist list: filters, priorities, due dates, adding and completing tasks."
       }
     },
+    "rwdpena/notification-planes": {
+      "name": "通知飞机",
+      "description": "海边的通知：每条通知都是一面横幅，由像素风飞机拖着在天空中盘旋，直到被清除。点按横幅打开，点红色 × 清除。",
+      "source": {
+        "name": "notification planes",
+        "description": "Seaside notifications: each one is a banner towed by a pixel-art plane looping across the sky until dismissed. Tap the banner to open, or the red × to dismiss."
+      }
+    },
     "rwdpena/widget-drain": {
       "name": "小组件耗电",
       "description": "通过 owl-usage 估算每个小组件的耗电：动画、命令、网络和终端。轻点查看模型并对命令进行基准测试",
@@ -4536,6 +4552,14 @@
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
       }
     },
+    "tlubowe/home-folder": {
+      "name": "主屏幕文件夹",
+      "description": "主屏幕应用文件夹：3x3 小图标预览，下方显示文件夹名称，可滑动翻页",
+      "source": {
+        "name": "home folder",
+        "description": "Home screen app folder with a 3x3 mini-icon preview, folder label underneath, and swipeable paginated pages"
+      }
+    },
     "tlubowe/market-tape": {
       "name": "股市行情带",
       "description": "滚动显示 Yahoo Finance 的股价和涨跌幅。点按即可编辑最多 12 只股票、颜色和速度。",
@@ -5046,6 +5070,14 @@
       "source": {
         "name": "TRIP VIEW",
         "description": "Animated pixel scene templates for your home screen. Describe a mood in one sentence and your agent generates an animated scene, which you can also set as your wallpaper."
+      }
+    },
+    "wfgm5k2d/volume": {
+      "name": "音量",
+      "description": "主屏幕上的系统音量滑块，附带完整的多通道混音器",
+      "source": {
+        "name": "Volume",
+        "description": "System volume slider on the home screen with a full multi-stream mixer"
       }
     },
     "wolfguy001/tty-clock": {
@@ -5648,6 +5680,14 @@
       "source": {
         "name": "irc",
         "description": "An IRC client with TLS, channels, DMs, nick lists, saved networks, and slash commands. Stays connected in the background until you disconnect"
+      }
+    },
+    "pinkpamax/dom": {
+      "name": "dom",
+      "description": "家庭中心：全家共享的任务、购物清单和开销。",
+      "source": {
+        "name": "dom",
+        "description": "Домашний центр: общие задачи, покупки и расходы для семьи."
       }
     },
     "placq/reader": {

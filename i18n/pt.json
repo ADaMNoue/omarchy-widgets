@@ -944,6 +944,14 @@
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
       }
     },
+    "dreamucxe/terminal-amp": {
+      "name": "terminal amp",
+      "description": "Para o cliamp, o player de música retrô de terminal: música, barras do visualizador, ajustes e as próximas faixas no bloco; toque para abrir o player completo",
+      "source": {
+        "name": "terminal amp",
+        "description": "For cliamp, the retro terminal music player: song name, visualizer bars, settings and up next on the tile, tap to expand the full player"
+      }
+    },
     "dreamucxe/vault-graph": {
       "name": "grafo do vault",
       "description": "Informe a pasta do seu vault do Obsidian: as notas viram pontos e os wikilinks, fios de uma esfera 3D giratória que se atualiza sozinha. Arraste para girar; toque num ponto para focar.",
@@ -3648,6 +3656,14 @@
         "description": "Beta community Todoist list: filters, priorities, due dates, adding and completing tasks."
       }
     },
+    "rwdpena/notification-planes": {
+      "name": "avião das notificações",
+      "description": "Notificações à beira-mar: cada uma é uma faixa rebocada por um avião em pixel art que cruza o céu até ser dispensada. Toque na faixa para abrir ou no × vermelho para dispensar.",
+      "source": {
+        "name": "notification planes",
+        "description": "Seaside notifications: each one is a banner towed by a pixel-art plane looping across the sky until dismissed. Tap the banner to open, or the red × to dismiss."
+      }
+    },
     "rwdpena/widget-drain": {
       "name": "consumo dos widgets",
       "description": "Consumo de bateria estimado por widget via owl-usage: animação, comandos, rede e terminais. Toque para inspecionar o modelo e fazer benchmark dos comandos",
@@ -4536,6 +4552,14 @@
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
       }
     },
+    "tlubowe/home-folder": {
+      "name": "pasta da tela inicial",
+      "description": "Pasta de apps para a tela inicial com prévia de 3x3 mini-ícones, o nome embaixo e páginas para deslizar",
+      "source": {
+        "name": "home folder",
+        "description": "Home screen app folder with a 3x3 mini-icon preview, folder label underneath, and swipeable paginated pages"
+      }
+    },
     "tlubowe/market-tape": {
       "name": "fita da bolsa",
       "description": "Preços de ações e variações percentuais do Yahoo Finance em uma fita. Toque para editar até 12 papéis, as cores e a velocidade.",
@@ -5046,6 +5070,14 @@
       "source": {
         "name": "TRIP VIEW",
         "description": "Animated pixel scene templates for your home screen. Describe a mood in one sentence and your agent generates an animated scene, which you can also set as your wallpaper."
+      }
+    },
+    "wfgm5k2d/volume": {
+      "name": "volume",
+      "description": "Controle deslizante do volume do sistema na tela inicial, com um mixer completo de todos os canais",
+      "source": {
+        "name": "Volume",
+        "description": "System volume slider on the home screen with a full multi-stream mixer"
       }
     },
     "wolfguy001/tty-clock": {
@@ -5648,6 +5680,14 @@
       "source": {
         "name": "irc",
         "description": "An IRC client with TLS, channels, DMs, nick lists, saved networks, and slash commands. Stays connected in the background until you disconnect"
+      }
+    },
+    "pinkpamax/dom": {
+      "name": "dom",
+      "description": "Central da casa: tarefas compartilhadas, compras e despesas da família.",
+      "source": {
+        "name": "dom",
+        "description": "Домашний центр: общие задачи, покупки и расходы для семьи."
       }
     },
     "placq/reader": {

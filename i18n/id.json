@@ -944,6 +944,14 @@
         "description": "A photo slideshow from a phone folder: random, in order or newest first, at the interval you choose. Tap for controls."
       }
     },
+    "dreamucxe/terminal-amp": {
+      "name": "terminal amp",
+      "description": "Untuk cliamp, pemutar musik terminal bergaya retro: judul lagu, batang visualizer, pengaturan, dan lagu berikutnya di ubin; ketuk untuk membuka pemutar lengkap",
+      "source": {
+        "name": "terminal amp",
+        "description": "For cliamp, the retro terminal music player: song name, visualizer bars, settings and up next on the tile, tap to expand the full player"
+      }
+    },
     "dreamucxe/vault-graph": {
       "name": "grafik vault",
       "description": "Atur folder vault Obsidian: catatan menjadi titik dan wikilink menjadi benang di bola 3D yang berputar dan diperbarui otomatis. Seret untuk memutar; ketuk titik untuk memfokuskannya.",
@@ -3648,6 +3656,14 @@
         "description": "Beta community Todoist list: filters, priorities, due dates, adding and completing tasks."
       }
     },
+    "rwdpena/notification-planes": {
+      "name": "pesawat notifikasi",
+      "description": "Notifikasi di tepi laut: tiap notifikasi adalah spanduk yang ditarik pesawat pixel art melintasi langit sampai ditutup. Ketuk spanduk untuk membuka, atau × merah untuk menutup.",
+      "source": {
+        "name": "notification planes",
+        "description": "Seaside notifications: each one is a banner towed by a pixel-art plane looping across the sky until dismissed. Tap the banner to open, or the red × to dismiss."
+      }
+    },
     "rwdpena/widget-drain": {
       "name": "widget drain",
       "description": "Perkiraan konsumsi baterai per widget via owl-usage: animasi, perintah, jaringan, dan terminal. Ketuk untuk memeriksa model dan benchmark perintah",
@@ -4536,6 +4552,14 @@
         "description": "A pet jumping spider: it wanders a scrolling meadow, grooms, looks around, courts, blinks, and pounces on a fly you drop with a tap. Left alone, it falls asleep and wakes on a double tap."
       }
     },
+    "tlubowe/home-folder": {
+      "name": "folder layar utama",
+      "description": "Folder aplikasi di layar utama dengan pratinjau 3x3 ikon mini, nama folder di bawahnya, dan halaman yang bisa digeser",
+      "source": {
+        "name": "home folder",
+        "description": "Home screen app folder with a 3x3 mini-icon preview, folder label underneath, and swipeable paginated pages"
+      }
+    },
     "tlubowe/market-tape": {
       "name": "pita bursa",
       "description": "Harga saham dan perubahan persentase dari Yahoo Finance yang bergulir. Ketuk untuk mengubah hingga 12 saham, warna, dan kecepatan.",
@@ -5046,6 +5070,14 @@
       "source": {
         "name": "TRIP VIEW",
         "description": "Animated pixel scene templates for your home screen. Describe a mood in one sentence and your agent generates an animated scene, which you can also set as your wallpaper."
+      }
+    },
+    "wfgm5k2d/volume": {
+      "name": "volume",
+      "description": "Penggeser volume sistem di layar utama dengan mixer lengkap untuk semua saluran",
+      "source": {
+        "name": "Volume",
+        "description": "System volume slider on the home screen with a full multi-stream mixer"
       }
     },
     "wolfguy001/tty-clock": {
@@ -5648,6 +5680,14 @@
       "source": {
         "name": "irc",
         "description": "An IRC client with TLS, channels, DMs, nick lists, saved networks, and slash commands. Stays connected in the background until you disconnect"
+      }
+    },
+    "pinkpamax/dom": {
+      "name": "dom",
+      "description": "Pusat rumah tangga: tugas bersama, belanja, dan pengeluaran untuk keluarga.",
+      "source": {
+        "name": "dom",
+        "description": "Домашний центр: общие задачи, покупки и расходы для семьи."
       }
     },
     "placq/reader": {
