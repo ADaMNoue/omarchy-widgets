@@ -1627,7 +1627,7 @@ if BROWSER="$(find_browser)"; then
   # this launch returns at once and cleanup stops the server. The /usr/local/bin/chromium
   # wrapper already passes --user-data-dir=... from CHROMIUM_USER_DATA_DIR; avoid a duplicate
   # --user-data-dir argument when using that wrapper.
-  if [ "$BROWSER" = "/usr/local/bin/chromium" ]; then
+  if [ "$BROWSER" = "/usr/local/bin/chromium" ] || [ "$(command -v "$BROWSER" 2>/dev/null)" = "/usr/local/bin/chromium" ]; then
     CHROMIUM_USER_DATA_DIR="$DIR/browser-profile"
     export CHROMIUM_USER_DATA_DIR
   else
