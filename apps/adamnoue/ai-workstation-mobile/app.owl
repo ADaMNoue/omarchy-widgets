@@ -1605,7 +1605,7 @@ if ! ping_ok; then
     # keep the old log for debugging instead of growing a single file forever
     tail -n 200 "$DIR/server.log" > "$DIR/server.log.old" 2>/dev/null || true
   fi
-  nohup python3 "$DIR/server.py" >"$DIR/server.log" 2>&1 9>&- &
+  nohup python3 -u "$DIR/server.py" >"$DIR/server.log" 2>&1 9>&- &
   SERVER_PID=$!
   for i in $(seq 1 30); do
     if ping_ok; then break; fi
@@ -1617,7 +1617,7 @@ APP_URL="$URL/?token=$TOKEN"
 
 # Keep the phone's AI Memory synchronized with Yandex Disk while the app is open.
 if [ -f "$DIR/tools/sync_memory.py" ] && command -v rclone >/dev/null 2>&1; then
-  nohup python3 "$DIR/tools/sync_memory.py" --loop >> "$DIR/memory-sync.log" 2>&1 9>&- &
+  nohup python3 -u "$DIR/tools/sync_memory.py" --loop >> "$DIR/memory-sync.log" 2>&1 9>&- &
   MEMORY_SYNC_PID=$!
 fi
 
@@ -1661,7 +1661,7 @@ if BROWSER="$(find_browser)"; then
     if [ -n "${MEMORY_SYNC_PID:-}" ]; then
       kill "$MEMORY_SYNC_PID" >/dev/null 2>&1 || true
     fi
-    pkill -f "^python3 $DIR/server.py$" >/dev/null 2>&1 || true
+    pkill -f "$DIR/server.py" >/dev/null 2>&1 || true
     rm -f "$TOKEN_FILE" "${TOKEN_FILE}.tmp" 2>/dev/null || true
   }
   trap cleanup 0
@@ -8313,7 +8313,7 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_6'
   startI18nObserver();
 })();
 AIWS_EOF_APP_JS_6
-chmod 700 "$D/run.sh" "$D/server.py"
+chmod u=rwx,go= "$D/run.sh" "$D/server.py"
 rm -f "$D"/.install.*
 pkill -f '/root/.local/share/ai-workstation-mobile/server.py' >/dev/null 2>&1 || true
 """)
