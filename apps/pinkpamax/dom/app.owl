@@ -1,5 +1,5 @@
 app "dom" {
-  meta { owl: 33; description: "Домашний центр: общие задачи, покупки и расходы для семьи."; version: "0.2"; license: "MIT"; category: "productivity" }
+  meta { owl: 33; description: "Домашний центр: общие задачи, покупки и расходы для семьи."; version: "0.2.1"; license: "MIT"; category: "productivity" }
 
   title: "дом"
   edge: true
@@ -85,7 +85,7 @@ app "dom" {
               Text { text: task; weight: 1 }
               Button {
                 text: "Готово"
-                color: foreground
+                color: background
                 background: accent
                 onTap: tasks = tasks.take(i) + tasks.drop(i + 1)
               }
@@ -124,7 +124,7 @@ app "dom" {
               Text { text: item; weight: 1 }
               Button {
                 text: "Куплено"
-                color: foreground
+                color: background
                 background: accent
                 onTap: shopping = shopping.take(i) + shopping.drop(i + 1)
               }
@@ -171,16 +171,18 @@ app "dom" {
             text: expenseName
             placeholder: "Назначение"
             weight: 1
+            onChange: expenseName = value
           }
           Input {
             text: expenseAmount
             placeholder: "₽"
             width: 90
+            onChange: expenseAmount = value
           }
         }
         Button {
           text: "Добавить расход"
-          color: foreground
+          color: background
           background: accent
           onTap: {
             let amount = num(expenseAmount)
@@ -257,7 +259,7 @@ app "dom" {
         padding: 10
         radius: 10 * corners
         background: tab == "tasks" ? accent : surface
-        color: tab == "tasks" ? foreground : muted
+        color: tab == "tasks" ? background : muted
         onTap: tab = "tasks"
       }
       Text {
@@ -267,7 +269,7 @@ app "dom" {
         padding: 10
         radius: 10 * corners
         background: tab == "shopping" ? accent : surface
-        color: tab == "shopping" ? foreground : muted
+        color: tab == "shopping" ? background : muted
         onTap: tab = "shopping"
       }
       Text {
@@ -277,7 +279,7 @@ app "dom" {
         padding: 10
         radius: 10 * corners
         background: tab == "expenses" ? accent : surface
-        color: tab == "expenses" ? foreground : muted
+        color: tab == "expenses" ? background : muted
         onTap: tab = "expenses"
       }
     }
