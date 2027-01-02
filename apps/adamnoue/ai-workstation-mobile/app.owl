@@ -1696,6 +1696,7 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
   <title>AI WorkStation Mobile</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <style>.app.preload .sidebar,.app.preload .inspector{display:none!important}</style>
 </head>
 <body>
   <div class="app sidebar-hidden inspector-hidden preload" id="app">
@@ -8169,12 +8170,10 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_6'
     applyGraffitiTheme(savedGraffitiId());
     applyTabStyle(savedTabStyle());
     try {
-      const savedSidebar = localStorage.getItem('oc-chat-sidebar-hidden');
-      const savedInspector = localStorage.getItem('oc-chat-insp-hidden');
       const savedWidgets = localStorage.getItem('oc-chat-widgets-hidden');
-      // On a fresh profile panels start closed; only an explicit saved choice opens them.
-      sideSetHidden(savedSidebar === null ? true : savedSidebar === '1', { exclusive: false });
-      insSetHidden(savedInspector === null ? true : savedInspector === '1', { exclusive: false });
+      // Side panels always start closed at launch (as designed); they open only on a user tap.
+      sideSetHidden(true, { exclusive: false });
+      insSetHidden(true, { exclusive: false });
       dashSetHidden(savedWidgets === '1');
       topSetHidden(localStorage.getItem('oc-chat-top-hidden') === '1');
       insApplyFilter(localStorage.getItem('oc-chat-insp-filter') || 'all');
