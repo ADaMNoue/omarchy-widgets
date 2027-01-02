@@ -1624,8 +1624,16 @@ if BROWSER="$(find_browser)"; then
     EXTRA="--no-sandbox --test-type"
   fi
   # Own Chromium profile: with the shared one, an already-open Chromium takes the window over,
-  # this launch returns at once and cleanup stops the server.
-  EXTRA="$EXTRA --user-data-dir=$DIR/browser-profile --no-first-run --no-default-browser-check --disable-infobars --disable-session-crashed-bubble --disable-gpu --chrome-for-testing-config=$DIR/chrome-for-testing-config.json"
+  # this launch returns at once and cleanup stops the server. The /usr/local/bin/chromium
+  # wrapper already passes --user-data-dir=... from CHROMIUM_USER_DATA_DIR; avoid a duplicate
+  # --user-data-dir argument when using that wrapper.
+  if [ "$BROWSER" = "/usr/local/bin/chromium" ]; then
+    CHROMIUM_USER_DATA_DIR="$DIR/browser-profile"
+    export CHROMIUM_USER_DATA_DIR
+  else
+    EXTRA="$EXTRA --user-data-dir=$DIR/browser-profile"
+  fi
+  EXTRA="$EXTRA --no-first-run --no-default-browser-check --disable-infobars --disable-session-crashed-bubble --disable-gpu --chrome-for-testing-config=$DIR/chrome-for-testing-config.json"
   if [ -n "${WAYLAND_DISPLAY:-}" ]; then
     EXTRA="$EXTRA --ozone-platform=wayland"
   fi
@@ -1654,22 +1662,23 @@ if BROWSER="$(find_browser)"; then
   trap 'exit 130' INT
   trap 'exit 129' HUP
   if [ "${AI_WS_MOBILE_LAUNCHER:-0}" = "1" ]; then
-    # Launch Chromium once. Closing the window ends the app; only a crash
-    # (non-zero exit) gets a single restart, not an endless reopen loop.
-    set +e
-    log_run "starting chromium"
-    "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --start-maximized "$@" >> "$RUN_LOG" 2>&1
-    code=$?
-    log_run "chromium exited code=$code"
-    if [ "$code" -ne 0 ] && [ "$code" -ne 143 ] && [ "$code" -ne 130 ]; then
-      sleep 2
-      log_run "chromium crashed (code=$code); restarting once"
-      "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --start-maximized "$@" >> "$RUN_LOG" 2>&1
-      log_run "chromium exited code=$? after crash restart"
-    fi
-    exit 0
+    SIZE_ARGS="--start-maximized"
+  else
+    SIZE_ARGS="--window-size=1160,840"
   fi
-  "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile --window-size=1160,840 "$@" >> "$RUN_LOG" 2>&1
+  # Launch Chromium once. Closing the window ends the app; only a crash
+  # (non-zero exit) gets a single restart, not an endless reopen loop.
+  set +e
+  log_run "starting chromium"
+  "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile $SIZE_ARGS "$@" >> "$RUN_LOG" 2>&1
+  code=$?
+  log_run "chromium exited code=$code"
+  if [ "$code" -ne 0 ] && [ "$code" -ne 143 ] && [ "$code" -ne 130 ]; then
+    sleep 2
+    log_run "chromium crashed (code=$code); restarting once"
+    "$BROWSER" $EXTRA --app="$APP_URL" --class=ai-workstation-mobile $SIZE_ARGS "$@" >> "$RUN_LOG" 2>&1
+    log_run "chromium exited code=$? after crash restart"
+  fi
   exit 0
 elif command -v xdg-open >/dev/null 2>&1; then
   exec xdg-open "$URL"
