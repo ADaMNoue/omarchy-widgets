@@ -1588,7 +1588,7 @@ if ! ping_ok; then
   done
 fi
 TOKEN="$(read_token)"
-APP_URL="$URL/?token=$TOKEN"
+APP_URL="$URL/?token=$TOKEN&v=$(date +%s)"
 
 # Optional local/cloud memory sync (Settings → Learning). Off by default: only starts when a
 # team/memory learning mode is explicitly enabled in ~/.config/ai-workstation/team.json.
@@ -2206,7 +2206,9 @@ button:disabled { opacity: .4; cursor: default; }
 .app.sidebar-hidden .sidebar {
   margin-left: calc(-1 * var(--panel-w) - var(--panel-gap));
   overflow: visible;
+  visibility: hidden;
 }
+.app.sidebar-hidden .sidebar .edge-tab { visibility: visible; }
 .side-reopen {
   display: none !important;
   position: fixed; left: 14px; bottom: 14px; z-index: 45;
@@ -2433,7 +2435,9 @@ button:disabled { opacity: .4; cursor: default; }
 .app.inspector-hidden .inspector {
   margin-right: calc(-1 * var(--insp-w) - var(--panel-gap));
   overflow: visible;
+  visibility: hidden;
 }
+.app.inspector-hidden .inspector .edge-tab { visibility: visible; }
 .insp-reopen {
   display: none !important;
   position: fixed; right: 14px; bottom: 14px; z-index: 45;
@@ -3735,11 +3739,13 @@ button.cal-cell:hover { background: rgba(255,255,255,.08); }
     transition: transform .22s ease;
   }
   .app.sidebar-hidden .sidebar {
-    margin-left: 0; transform: translateX(-100%); pointer-events: none;
+    margin-left: 0; transform: translateX(-100%); pointer-events: none; visibility: hidden;
   }
   .app.inspector-hidden .inspector {
-    margin-right: 0; transform: translateX(100%); pointer-events: none;
+    margin-right: 0; transform: translateX(100%); pointer-events: none; visibility: hidden;
   }
+  .app.sidebar-hidden .sidebar .edge-tab,
+  .app.inspector-hidden .inspector .edge-tab { visibility: visible; }
   .app.sidebar-hidden .sidebar .edge-tab,
   .app.inspector-hidden .inspector .edge-tab { pointer-events: auto; }
   .side-reopen, .insp-reopen { display: none !important; }
