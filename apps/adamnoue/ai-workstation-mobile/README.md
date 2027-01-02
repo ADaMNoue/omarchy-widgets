@@ -18,7 +18,7 @@ restarting the local server if it is already running are the only permission/pro
 - Activity panel ("Ход работы") with reasoning, tool calls and events.
 - Top limit bar: active model selector, DeepSeek balance and daily/weekly spend converted to the currency of the selected language (Russian ₽ RUB, English $ USD, German/French € EUR, Japanese ¥ JPY, Chinese ¥ CNY).
 - Photo gallery attachments (`omalauncher pick`) and file attachments, emoji picker.
-- Dashboard: themes and icon-field style, calculator, GitHub PR notifications, clock, weather, calendar tasks and Binance crypto chart.
+- Dashboard: themes and icon-field style, calculator, GitHub PR notifications, clock, weather (default city from the device time zone, geocoded; polling pauses while the window is hidden), calendar tasks and Binance crypto chart.
 - Themes (including 10 graffiti styles), fonts, panel appearance, icon-field style (Normal / Transparent) and OpenCode connection diagnostics (OpenCode is the only supported backend).
 - Six interface languages: English, Russian, German, Japanese, Chinese and French, including chat welcome, permission cards, questions and errors. The active language flag is a compact button in the top row of the chat screen; it opens a compact two-column language picker. The choice is stored in the browser and can also be set with `?lang=en|ru|de|ja|zh|fr`. Languages are not in the bottom icon bar; themes live on their own 🎨 tab.
 - Calculator tab (buttons and keyboard) and PR notifications tab (GitHub notifications for pull requests, unread badge, refresh and open in phone browser). The GitHub token is read from `~/.git-credentials` only when the PR notifications tab is opened, never at launch.
@@ -26,6 +26,8 @@ restarting the local server if it is already running are the only permission/pro
 - Per-start random access token: every request without it is rejected, including `/config/` and `/pick-photo`.
 - Model switching leaves `opencode.json` unchanged and reports an error when the file cannot be parsed as JSON.
 - Built-in donation link and SVG QR code in settings and sidebar.
+- One-time setup key (`AIWM1-…`) in Settings → Connection: writes the provider/model and agent to `opencode.json`, preserving the rest of the file, and switches the active session. It does not add `instructions` or any `~/AI Memory` paths. A separate **DeepSeek API key** field saves the key to OpenCode via `/api/credential` (never into AIWM settings).
+- Optional **Settings → Learning** (shared work-structure and memory-handling exchange): both toggles are **off by default**. Only when one is enabled does `run.sh` start `tools/sync_memory.py` (needs `rclone` with a configured remote and cloud folder); local files stay when disabled. The setup key and the store version do not create or require an `AI Memory` setup.
 - Automatic local OpenCode service startup, connection recovery, single-instance launch (the local server stops when the window closes) and one crash restart.
 
 ## Requirements
@@ -34,6 +36,7 @@ restarting the local server if it is already running are the only permission/pro
 - `python`, `curl`, `chromium` (declared in `requires`).
 - Only the local OpenCode service is supported; OpenAI-compatible/custom API modes were removed.
 - OpenCode installed and its background service running for full chat functionality.
+- Optional: `rclone` for Settings → Learning cloud sync (off by default).
 
 ## Important: Russian keyboard input and Chromium for Testing 161
 
