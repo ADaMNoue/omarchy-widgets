@@ -1689,7 +1689,7 @@ cat > "$D/index.html" <<'AIWS_EOF_INDEX_HTML'
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="app sidebar-hidden inspector-hidden" id="app">
+  <div class="app sidebar-hidden inspector-hidden preload" id="app">
     <aside class="sidebar" id="sidebar" aria-label="Conversations">
       <div class="side-header">
         <div class="side-title">
@@ -2172,6 +2172,10 @@ button:disabled { opacity: .4; cursor: default; }
   background-size: 24px 24px;
   background-blend-mode: overlay;
 }
+
+/* Until the first init pass finishes, panels must not animate from their pre-render state. */
+.app.preload .sidebar,
+.app.preload .inspector { transition: none !important; }
 
 /* ---------- Left sidebar: conversation topics ---------- */
 .sidebar {
@@ -8155,17 +8159,18 @@ cat >> "$D/app.js" <<'AIWS_EOF_APP_JS_6'
       (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     applyGraffitiTheme(savedGraffitiId());
     applyTabStyle(savedTabStyle());
-    const narrowScreen = matchMedia('(max-width: 820px)').matches;
     try {
       const savedSidebar = localStorage.getItem('oc-chat-sidebar-hidden');
       const savedInspector = localStorage.getItem('oc-chat-insp-hidden');
       const savedWidgets = localStorage.getItem('oc-chat-widgets-hidden');
-      sideSetHidden(savedSidebar === null ? narrowScreen : savedSidebar === '1', { exclusive: false });
-      insSetHidden(savedInspector === null ? narrowScreen : savedInspector === '1', { exclusive: false });
+      // On a fresh profile panels start closed; only an explicit saved choice opens them.
+      sideSetHidden(savedSidebar === null ? true : savedSidebar === '1', { exclusive: false });
+      insSetHidden(savedInspector === null ? true : savedInspector === '1', { exclusive: false });
       dashSetHidden(savedWidgets === '1');
       topSetHidden(localStorage.getItem('oc-chat-top-hidden') === '1');
       insApplyFilter(localStorage.getItem('oc-chat-insp-filter') || 'all');
     } catch (_) {}
+    requestAnimationFrame(() => els.app.classList.remove('preload'));
     insRenderMeta();
     renderWelcome();
     renderLimit();
